@@ -247,7 +247,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 <!-- ВЫДАЧА -->
 <section class="page" id="page-tools">
   <div class="top"><div><h1>Для клиентов</h1></div></div>
-  <div class="seg" id="tools-seg"><button class="active" onclick="setToolMode('link')">Ссылка</button><button onclick="setToolMode('promo')">Промокоды</button></div>
+  <div class="seg" id="tools-seg"><button class="active" onclick="setToolMode('link')">Ссылка</button><button onclick="setToolMode('promo')">Промокоды</button><button onclick="setToolMode('partners')">Партнёры</button></div>
   <div id="tool-link">
     <div class="card">
       <div class="label">Время работы после открытия клиентом</div>
@@ -264,6 +264,10 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
     </div>
     <div class="card-h" style="margin:4px 4px 8px">Список промокодов</div>
     <div id="promo-codes-container"></div>
+  </div>
+  <div id="tool-partners" class="hide">
+    <div class="card-h" style="margin:4px 4px 8px">Партнёры (<span id="partners-count">0</span>)</div>
+    <div id="partners-container"></div>
   </div>
 </section>
 
@@ -626,6 +630,7 @@ function goTab(t) {
     if (t === 'orders') loadOrdersList();
     if (t === 'home') renderStats();
     if (t === 'tools' && toolMode === 'promo') loadPromoCodesList();
+    if (t === 'tools' && toolMode === 'partners') loadPartnersList();
     tg.HapticFeedback.selectionChanged();
 }
 function openSheet(id) { closeSheets(false); $(id).classList.add('open'); tg.BackButton.show(); }
@@ -639,10 +644,13 @@ function setSeg(id, btn) { document.querySelectorAll('#' + id + ' button').forEa
 function setAppsMode(m, btn) { appsMode = m; setSeg('apps-seg', btn); $('mass-panel').classList.toggle('hide', m !== 'promo'); renderAppsList(); }
 function setToolMode(m) {
     toolMode = m;
-    document.querySelectorAll('#tools-seg button').forEach((b, i) => b.classList.toggle('active', (i === 0) === (m === 'link')));
+    const modes = ['link', 'promo', 'partners'];
+    document.querySelectorAll('#tools-seg button').forEach((b, i) => b.classList.toggle('active', modes[i] === m));
     $('tool-link').classList.toggle('hide', m !== 'link');
     $('tool-promo').classList.toggle('hide', m !== 'promo');
+    $('tool-partners').classList.toggle('hide', m !== 'partners');
     if (m === 'promo') loadPromoCodesList();
+    if (m === 'partners') loadPartnersList();
 }
 function setStatPeriod(p) {
     statPeriod = p;
@@ -937,6 +945,7 @@ async function approveOrderFromAdmin(orderId) {
             });
 
             if (res !== null) {
+                await creditPartnerForOrder(order);
                 showToast("Оплата подтверждена! Ссылка выдана.");
                 loadOrdersList(true);
             } else {
@@ -1382,6 +1391,78 @@ try {
     const savedTab = localStorage.getItem('apprestore_admin_tab');
     if (savedTab && savedTab !== 'home' && document.getElementById('page-' + savedTab)) goTab(savedTab);
 } catch (e) {}
+
+// ===== Партнёры =====
+const PARTNER_BONUS_PERCENT = 50; // % от суммы заказа приглашённого, начисляется партнёру
+const ptEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function creditPartnerForOrder(order) {
+    try {
+        if (!order || !order.ref_code || order.ref_paid) return;
+        const ps = await sbFetch(`partners?ref_code=eq.${encodeURIComponent(order.ref_code)}&select=*`);
+        if (!Array.isArray(ps) || !ps.length) return;
+        const p = ps[0];
+        const mark = await sbFetch(`orders?id=eq.${order.id}&ref_paid=eq.false`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ ref_paid: true }) });
+        if (!Array.isArray(mark) || !mark.length) return;
+        let isNew = true;
+        if (order.device_id) {
+            const prev = await sbFetch(`orders?ref_code=eq.${encodeURIComponent(order.ref_code)}&device_id=eq.${encodeURIComponent(order.device_id)}&ref_paid=eq.true&id=neq.${order.id}&select=id&limit=1`);
+            isNew = !(Array.isArray(prev) && prev.length);
+        }
+        const bonus = Math.round((Number(order.total_price) || 0) * PARTNER_BONUS_PERCENT / 100);
+        await sbFetch(`partners?id=eq.${p.id}`, { method: 'PATCH', body: JSON.stringify({ balance: (p.balance || 0) + bonus, invited: (p.invited || 0) + (isNew ? 1 : 0) }) });
+        showToast(`Партнёру ${p.login}: +${bonus} ₽`);
+    } catch (e) {}
+}
+
+async function loadPartnersList() {
+    const c = $('partners-container');
+    c.innerHTML = '<div class="empty">Загрузка...</div>';
+    const res = await sbFetch('partners?select=*&order=created_at.desc');
+    if (res === null) { c.innerHTML = '<div class="empty" style="color:#fca5a5">Ошибка загрузки</div>'; return; }
+    $('partners-count').textContent = res.length;
+    if (res.length === 0) { c.innerHTML = '<div class="empty">Партнёров пока нет</div>'; return; }
+    c.innerHTML = res.map(p => `
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+                <b style="font-size:16px">${ptEsc(p.login)}</b>
+                <button class="ob del" onclick="deletePartner(${p.id})">${ic('trash')}</button>
+            </div>
+            <div style="font-size:13px;opacity:.85;line-height:1.6">Пароль: <b>${ptEsc(p.password)}</b><br>Баланс: <b>${p.balance} ₽</b> · Приглашено: <b>${p.invited}</b><br>Реф-код: ${ptEsc(p.ref_code)} · ${new Date(p.created_at).toLocaleDateString('ru-RU')}</div>
+            <div class="row" style="gap:8px;margin-top:10px">
+                <input id="pt-pw-${p.id}" class="field" style="margin:0;flex:1" placeholder="Новый пароль">
+                <button class="btn small" style="width:auto" onclick="changePartnerPassword(${p.id})">Сменить</button>
+            </div>
+            <div class="row" style="gap:8px;margin-top:8px">
+                <input id="pt-bal-${p.id}" class="field" style="margin:0;flex:1" placeholder="Изменить баланс на (±₽)">
+                <button class="btn ghost small" style="width:auto" onclick="adjustPartnerBalance(${p.id})">Применить</button>
+            </div>
+        </div>`).join('');
+}
+
+async function changePartnerPassword(id) {
+    const v = $('pt-pw-' + id).value.trim();
+    if (v.length < 4) { showToast('Пароль: минимум 4 символа'); return; }
+    const res = await sbFetch(`partners?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ password: v }) });
+    if (res === null) showToast('Ошибка смены пароля'); else { showToast('Пароль изменён'); loadPartnersList(); }
+}
+
+async function adjustPartnerBalance(id) {
+    const d = parseInt($('pt-bal-' + id).value.trim(), 10);
+    if (!d) { showToast('Введите сумму, например 100 или -50'); return; }
+    const ps = await sbFetch(`partners?id=eq.${id}&select=balance`);
+    if (!Array.isArray(ps) || !ps.length) return;
+    const nb = Math.max(0, (ps[0].balance || 0) + d);
+    const res = await sbFetch(`partners?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ balance: nb }) });
+    if (res === null) showToast('Ошибка'); else { showToast('Баланс: ' + nb + ' ₽'); loadPartnersList(); }
+}
+
+async function deletePartner(id) {
+    tg.HapticFeedback.impactOccurred('medium');
+    if (!confirm('Удалить профиль партнёра?')) return;
+    const res = await sbFetch(`partners?id=eq.${id}`, { method: 'DELETE' });
+    if (res === null) showToast('Ошибка удаления'); else { showToast('Профиль удалён'); loadPartnersList(); }
+}
 </script>
 </body>
 </html>
