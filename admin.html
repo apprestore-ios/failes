@@ -844,6 +844,7 @@ async function loadOrdersList(silent = false) {
         return;
     }
     allOrdersCache = res;
+    sweepRefOrders(res);
     try {
         const linksRes = await sbFetch("app_links?select=token,is_used,activated_at");
         if (Array.isArray(linksRes)) {
@@ -1396,23 +1397,39 @@ try {
 const PARTNER_BONUS_PERCENT = 50; // % от суммы заказа приглашённого, начисляется партнёру
 const ptEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-async function creditPartnerForOrder(order) {
+
+async function creditRefOrder(order) {
     try {
-        if (!order || !order.ref_code || order.ref_paid) return;
-        const ps = await sbFetch(`partners?ref_code=eq.${encodeURIComponent(order.ref_code)}&select=*`);
-        if (!Array.isArray(ps) || !ps.length) return;
-        const p = ps[0];
+        if (!order || !order.ref_code || order.ref_paid || order.status !== 'approved') return false;
+        const ps = await sbFetch(`partners?ref_code=eq.${encodeURIComponent(order.ref_code)}&select=id`);
+        if (!Array.isArray(ps) || !ps.length) return false;
+        const pid = ps[0].id;
         const mark = await sbFetch(`orders?id=eq.${order.id}&ref_paid=eq.false`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ ref_paid: true }) });
-        if (!Array.isArray(mark) || !mark.length) return;
+        if (!Array.isArray(mark) || !mark.length) return false;
         let isNew = true;
         if (order.device_id) {
             const prev = await sbFetch(`orders?ref_code=eq.${encodeURIComponent(order.ref_code)}&device_id=eq.${encodeURIComponent(order.device_id)}&ref_paid=eq.true&id=neq.${order.id}&select=id&limit=1`);
             isNew = !(Array.isArray(prev) && prev.length);
         }
         const bonus = Math.round((Number(order.total_price) || 0) * PARTNER_BONUS_PERCENT / 100);
-        await sbFetch(`partners?id=eq.${p.id}`, { method: 'PATCH', body: JSON.stringify({ balance: (p.balance || 0) + bonus, invited: (p.invited || 0) + (isNew ? 1 : 0) }) });
-        showToast(`Партнёру ${p.login}: +${bonus} ₽`);
-    } catch (e) {}
+        for (let i = 0; i < 4; i++) {
+            const cur = await sbFetch(`partners?id=eq.${pid}&select=balance,invited`);
+            if (!Array.isArray(cur) || !cur.length) break;
+            const upd = await sbFetch(`partners?id=eq.${pid}&balance=eq.${cur[0].balance || 0}&invited=eq.${cur[0].invited || 0}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ balance: (cur[0].balance || 0) + bonus, invited: (cur[0].invited || 0) + (isNew ? 1 : 0) }) });
+            if (Array.isArray(upd) && upd.length) return bonus;
+        }
+        await sbFetch(`orders?id=eq.${order.id}`, { method: 'PATCH', body: JSON.stringify({ ref_paid: false }) });
+        return false;
+    } catch (e) { return false; }
+}
+
+async function creditPartnerForOrder(order) {
+    const bonus = await creditRefOrder({ ...order, status: 'approved', ref_paid: false });
+    if (bonus) showToast(`Партнёру начислено ${bonus} ₽`);
+    else if (order && order.ref_code) showToast('Бонус не начислен: проверьте партнёра с кодом ' + order.ref_code);
+}
+async function sweepRefOrders(list) {
+    for (const o of list) if (o.status === 'approved' && o.ref_code && !o.ref_paid) await creditRefOrder(o);
 }
 
 async function loadPartnersList() {
