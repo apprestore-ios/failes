@@ -2212,21 +2212,23 @@ function backToPaymentFromRejected() {
 
 function showMyOrdersScreen() {
     document.getElementById("burgerMenuModal")?.classList.remove("active");
-    renderMyOrdersList();
     switchScreen("myOrdersApp");
     window.scrollTo(0, 0);
 }
 
 // Статус ссылки на установку: активирована или нет
-async function getLinkStatusHtml(token) {
-    const res = await sbFetch(`app_links?token=eq.${encodeURIComponent(token)}&select=is_used,activated_at`);
-    if (!Array.isArray(res) || res.length === 0) return "";
-    const row = res[0];
+function getLinkStatusHtml(row) {
+    if (!row) return "";
     const isActivated = Boolean(row.is_used && Number(row.activated_at));
     const badge = isActivated
         ? `<span class="my-order-status approved">Активирована</span>`
         : `<span class="my-order-status pending">Не активирована</span>`;
     return `<div class="my-order-link"><span>Ссылка:</span>${badge}</div>`;
+}
+
+// Значения для фильтра Supabase in.(...)
+function toInFilter(values) {
+    return values.map(v => encodeURIComponent(`"${v}"`)).join(",");
 }
 
 async function renderMyOrdersList() {
@@ -2240,11 +2242,22 @@ async function renderMyOrdersList() {
 
     container.innerHTML = '<div style="text-align:center; padding: 10px; color: var(--muted); font-size: 12px;">Загрузка данных...</div>';
 
+    // 1-й запрос: все заказы сразу
+    const ordersRes = await sbFetch(`orders?id=in.(${toInFilter(myLocalOrders.map(o => o.id))})&select=*`);
+    const orders = Array.isArray(ordersRes) ? ordersRes : [];
+    const ordersById = new Map(orders.map(o => [String(o.id), o]));
+
+    // 2-й запрос: статусы всех ссылок сразу
+    const tokens = orders.filter(o => o.status === "approved" && o.link_token).map(o => o.link_token);
+    const linksRes = tokens.length > 0
+        ? await sbFetch(`app_links?token=in.(${toInFilter(tokens)})&select=token,is_used,activated_at`)
+        : [];
+    const linksByToken = new Map((Array.isArray(linksRes) ? linksRes : []).map(l => [l.token, l]));
+
     let html = "";
     for (const item of myLocalOrders) {
-        const res = await sbFetch(`orders?id=eq.${item.id}&select=*`);
-        if (Array.isArray(res) && res.length > 0) {
-            const ord = res[0];
+        const ord = ordersById.get(String(item.id));
+        if (ord) {
             let statusBadge = `<span class="my-order-status pending">⏳ Ожидает</span>`;
             if (ord.status === "approved") statusBadge = `<span class="my-order-status approved">✅ Оплачен</span>`;
             else if (ord.status === "rejected") statusBadge = `<span class="my-order-status rejected">❌ Отклонен</span>`;
@@ -2255,7 +2268,7 @@ async function renderMyOrdersList() {
             let linkStatus = "";
             if (ord.status === "approved" && ord.link_token) {
                 const link = `${CLIENT_SITE_URL}/?${ord.link_token}`;
-                linkStatus = await getLinkStatusHtml(ord.link_token);
+                linkStatus = getLinkStatusHtml(linksByToken.get(ord.link_token));
                 actionBtn = `<button type="button" class="btn btn-primary" style="margin-top: 6px; min-height: 38px; font-size: 13px;" onclick="window.location.href='${link}'">Установить</button>`;
             }
 
