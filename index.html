@@ -735,6 +735,7 @@
 #welcomeApp .lp-chev { animation:none; transform:none; }
 #welcomeApp .lp-scroll { text-align:left; }
 #welcomeApp .lp-scroll b, #welcomeApp .lp-scroll small { text-align:left; }
+#welcomeApp .icon-ticker { margin:14px -16px 0; }
     </style>
 </head>
 <body>
@@ -820,7 +821,7 @@
       <div class="lp-hero-card lp-reveal">
         <div class="lp-hero-top"><img class="lp-logo" src="https://github.com/apprestore-ios/failes/releases/download/Логотипы/logo_site.png" alt="AppRestore IOS"><div class="lp-eyebrow"><i class="lp-dot"></i>AppRestore Collection</div></div>
         <h1>Ваши приложения.<br><span>В одном месте.</span></h1>
-        <p class="lp-lead">AppRestore IOS — каталог из 70 приложений для iPhone. Выберите нужное, оплатите на сайте — мы подготовим установку для вашего устройства. Быстро, понятно и без пароля от Apple ID.</p>
+        <p class="lp-lead">AppRestore IOS — каталог из <span data-lp="apps">70</span> приложений для iPhone. Выберите нужное, оплатите на сайте — мы подготовим установку для вашего устройства. Быстро, понятно и без пароля от Apple ID.</p>
         <div class="lp-cta-row">
           <a class="lp-btn lp-btn-main" href="#" onclick="openCatalog();return false;">Открыть каталог <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="lp-btn lp-btn-ghost" href="https://t.me/apprestore_ios" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg> Мы в Telegram</a>
@@ -851,19 +852,19 @@
 
     <!-- FOR WHOM -->
     <section class="lp-section" id="lp-for">
-      <div class="lp-tag lp-reveal"><i></i>Для кого <em>· 3 группы</em></div>
+      <div class="lp-tag lp-reveal"><i></i>Для кого <em>· <span data-lp="forCount">3</span> <span data-lp="forWord">группы</span></em></div>
       <h2 class="lp-reveal">Кому подойдёт сервис</h2>
       <div class="lp-for">
         <div class="lp-feat lp-reveal" style="--ac:#60a5fa"><h3>Владельцам iPhone</h3><p>Всё делается с самого телефона: выбор, оплата и установка — без компьютера и сложных программ.</p></div>
         <div class="lp-feat lp-reveal" style="--ac:#a78bfa"><h3>Тем, кто ценит время</h3><p>Один сайт вместо долгих поисков и переписок: корзина, оплата и статус заказа в одном месте.</p></div>
-        <div class="lp-feat lp-reveal" style="--ac:#4ade80"><h3>Тем, кому нужно сразу несколько приложений</h3><p>Чем больше приложений в заказе, тем выгоднее: от 3 штук действует скидка на каждое.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#4ade80"><h3>Тем, кому нужно сразу несколько приложений</h3><p>Чем больше приложений в заказе, тем выгоднее: от <span data-lp="min">3</span> штук действует скидка на каждое.</p></div>
       </div>
     </section>
 
 
     <!-- WHY -->
     <section class="lp-section" id="lp-why">
-      <div class="lp-tag lp-reveal"><i></i>Преимущества <em>· 6 причин</em></div>
+      <div class="lp-tag lp-reveal"><i></i>Преимущества <em>· <span data-lp="whyCount">6</span> <span data-lp="whyWord">причин</span></em></div>
       <h2 class="lp-reveal">Почему выбирают нас</h2>
       <p class="lp-sub lp-reveal">Всё устроено так, чтобы от выбора приложения до установки проходило как можно меньше времени.</p>
       <div class="lp-grid lp-g3">
@@ -880,12 +881,12 @@
 
     <!-- PRICE -->
     <section class="lp-section" id="lp-price">
-      <div class="lp-tag lp-reveal"><i></i>Цена <em>· 290 ₽ · −40 ₽ от 3 шт.</em></div>
+      <div class="lp-tag lp-reveal"><i></i>Цена <em>· <span data-lp="price">290</span> ₽<span data-lp-bulk> · −<span data-lp="bulk">40</span> ₽ от <span data-lp="min">3</span> шт.</span></em></div>
       <h2 class="lp-reveal">Прозрачно и недорого</h2>
       <p class="lp-sub lp-reveal">Одна цена для всех приложений каталога — без подписок и скрытых платежей.</p>
       <div class="lp-price">
         <div class="lp-panel lp-reveal">
-          <div class="lp-big">290<small>₽</small></div>
+          <div class="lp-big"><span data-lp="price">290</span><small>₽</small></div>
           <p style="margin-top:10px">за одно приложение</p>
           <ul class="lp-list">
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Единая цена на весь каталог</li>
@@ -893,10 +894,10 @@
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Акционные цены на отдельные приложения</li>
           </ul>
         </div>
-        <div class="lp-panel lp-promo lp-reveal">
+        <div class="lp-panel lp-promo lp-reveal" data-lp-bulk>
           <span class="lp-badge">ВЫГОДА</span>
-          <div class="lp-big" style="font-size:clamp(44px,12vw,66px)">−40<small>₽</small></div>
-          <p style="margin-top:10px">на каждое приложение при покупке от 3 штук</p>
+          <div class="lp-big" style="font-size:clamp(44px,12vw,66px)">−<span data-lp="bulk">40</span><small>₽</small></div>
+          <p style="margin-top:10px">на каждое приложение при покупке от <span data-lp="min">3</span> штук</p>
           <ul class="lp-list">
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Скидка считается в корзине автоматически</li>
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Промокод суммируется с этой акцией</li>
@@ -1626,9 +1627,12 @@ function getOrCreateDeviceId() {
     return devId;
 }
 
+const BASE_PRICE = 290;       // обычная цена приложения
+const BULK_MIN = 3;           // от скольки приложений действует скидка
+const BULK_PER_ITEM = 40;     // скидка на каждое приложение
 function getAppPrice(key) {
     if (siteState.prices && siteState.prices[key] !== undefined) return Number(siteState.prices[key]);
-    return 290;
+    return BASE_PRICE;
 }
 
 function isAppVisible(key) {
@@ -1644,12 +1648,35 @@ function getCartBulkDiscount() {
     if (!bulkDiscountEnabled) return 0;
     let visibleCount = 0;
     cartItems.forEach(k => { if (isAppVisible(k)) visibleCount++; });
-    return visibleCount >= 3 ? visibleCount * 40 : 0;
+    return visibleCount >= BULK_MIN ? visibleCount * BULK_PER_ITEM : 0;
 }
 
+
+function lpPlural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+}
+function updateLanding() {
+    const root = document.getElementById("welcomeApp");
+    if (!root) return;
+    const set = (name, val) => root.querySelectorAll('[data-lp="' + name + '"]').forEach(el => { if (el.textContent !== String(val)) el.textContent = val; });
+    const visible = appsData.filter(a => isAppVisible(a.key)).length;
+    set("apps", visible);
+    set("price", BASE_PRICE);
+    set("bulk", BULK_PER_ITEM);
+    set("min", BULK_MIN);
+    const forN = root.querySelectorAll("#lp-for .lp-feat").length;
+    const whyN = root.querySelectorAll("#lp-why .lp-feat").length;
+    set("forCount", forN); set("forWord", lpPlural(forN, "группа", "группы", "групп"));
+    set("whyCount", whyN); set("whyWord", lpPlural(whyN, "причина", "причины", "причин"));
+    root.querySelectorAll("[data-lp-bulk]").forEach(el => { el.style.display = bulkDiscountEnabled ? "" : "none"; });
+}
 function updateBulkBanner() {
     const banner = document.getElementById("bulkBanner");
     if (banner) banner.style.display = bulkDiscountEnabled ? "flex" : "none";
+    updateLanding();
 }
 
 function updateBulkProgress() {
@@ -1662,7 +1689,7 @@ function updateBulkProgress() {
     let count = 0;
     cartItems.forEach(k => { if (isAppVisible(k)) count++; });
     const statusEl = document.getElementById("bulkProgressStatus");
-    const left = 3 - count;
+    const left = BULK_MIN - count;
     box.style.display = "flex";
     box.classList.toggle("done", left <= 0);
     box.querySelectorAll(".bulk-seg").forEach((seg, i) => seg.classList.toggle("on", i < count));
@@ -1697,7 +1724,7 @@ function revalidatePromo() {
 // Сумма без каких-либо скидок: акционные цены (ниже 290) считаются по 290 ₽
 function getCartOldTotal() {
     let t = 0;
-    cartItems.forEach(k => { if (isAppVisible(k)) t += Math.max(getAppPrice(k), 290); });
+    cartItems.forEach(k => { if (isAppVisible(k)) t += Math.max(getAppPrice(k), BASE_PRICE); });
     return t;
 }
 
@@ -1861,13 +1888,13 @@ function generateAppsGrid() {
         }
         
         let priceHtml = `<span class="new-price-bold">${price} ₽</span>`;
-        if (price < 290) {
-            priceHtml = `<span class="diagonal-strike">290</span> <span class="new-price-bold">${price} ₽</span>`;
+        if (price < BASE_PRICE) {
+            priceHtml = `<span class="diagonal-strike">${BASE_PRICE}</span> <span class="new-price-bold">${price} ₽</span>`;
         }
         
         html += `
         <div class="app-grid-card ${isVisible ? '' : 'app-unavailable'}" id="appCard_${app.key}" data-key="${app.key}" data-category="${app.category}">
-            <span class="app-sale-badge ${price < 290 ? 'visible' : ''}" id="gridSale_${app.key}">SALE</span>
+            <span class="app-sale-badge ${price < BASE_PRICE ? 'visible' : ''}" id="gridSale_${app.key}">SALE</span>
             <span class="app-new-badge ${isNew ? 'visible' : ''}" id="gridNew_${app.key}">NEW</span>
             <div style="display: flex; flex-direction: row; align-items: stretch; gap: 10px; width: 100%; flex: 1;">
                 <img loading="lazy" src="${app.icon}" class="app-grid-icon" alt="${app.name}">
@@ -2096,7 +2123,7 @@ function renderCartScreen() {
     const anyDiscount = getCartOldTotal() > Math.max(0, rawSum - getCartBulkDiscount() - currentPromoDiscount);
 
     // Скидка от 3 приложений — по 40 ₽ на каждое, показываем её прямо в цене позиции
-    const bulkPerItem = getCartBulkDiscount() > 0 ? 40 : 0;
+    const bulkPerItem = getCartBulkDiscount() > 0 ? BULK_PER_ITEM : 0;
 
     let total = 0, html = "";
     cartItems.forEach(k => {
@@ -2104,7 +2131,7 @@ function renderCartScreen() {
         if (!app) return;
         const p = getAppPrice(k);
         const shownPrice = Math.max(0, p - bulkPerItem);
-        const fullPrice = Math.max(p, 290);
+        const fullPrice = Math.max(p, BASE_PRICE);
         let priceHtml = `<span class="new-price-bold">${shownPrice} ₽</span>`;
         let oldPriceHtml = "", saleBadgeHtml = "";
         let cartName = app.name;
@@ -2193,14 +2220,14 @@ function updateCartUI() {
         if (priceTag) {
             const p = getAppPrice(app.key);
             let expectedPriceHtml = `<span class="new-price-bold">${p} ₽</span>`;
-            if (p < 290) {
-                expectedPriceHtml = `<span class="diagonal-strike">290</span> <span class="new-price-bold">${p} ₽</span>`;
+            if (p < BASE_PRICE) {
+                expectedPriceHtml = `<span class="diagonal-strike">${BASE_PRICE}</span> <span class="new-price-bold">${p} ₽</span>`;
             }
             if (priceTag.innerHTML !== expectedPriceHtml) {
                 priceTag.innerHTML = expectedPriceHtml;
             }
             const saleBadge = document.getElementById("gridSale_" + app.key);
-            if (saleBadge) saleBadge.classList.toggle("visible", p < 290);
+            if (saleBadge) saleBadge.classList.toggle("visible", p < BASE_PRICE);
         }
         
         if (btn) {
