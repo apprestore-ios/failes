@@ -587,6 +587,9 @@
       .pt-ref button { flex-shrink: 0; border: none; border-radius: 10px; padding: 8px 12px; background: #2563eb; color: #fff; font-weight: 650; font-size: 12.5px; font-family: inherit; }
       .pt-promo { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05); font-size: 13px; text-align: left; }
       .pt-promo b { letter-spacing: 0.5px; }
+      .pt-chip { border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 650; font-family: inherit; }
+      .pt-chip:active { transform: scale(0.96); }
+      .pt-copy { border: none; border-radius: 9px; padding: 6px 10px; background: #2563eb; color: #fff; font-weight: 650; font-size: 12px; font-family: inherit; }
     </style>
 </head>
 <body>
@@ -1085,7 +1088,12 @@
         </div>
         <div class="pt-ref"><span id="ptRefLink"></span><button type="button" onclick="ptCopyRef()">Копировать</button></div>
         <div class="auth-description">Вы получаете 15% от суммы каждого подтверждённого заказа приглашённого. Баланс обменивается на промокод: он одноразовый, не действует на акционные приложения и суммируется только со скидкой от 3 приложений.</div>
-        <button type="button" class="btn btn-primary" id="ptExchangeBtn" onclick="partnerExchange()">Обменять баланс на промокод</button>
+        <div id="ptAmountBox" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:13px;font-weight:650;text-align:left;">Сумма для обмена. Можно создать несколько промокодов.</div>
+            <input id="ptExAmount" class="pt-in" type="text" inputmode="numeric" placeholder="Сумма, ₽" oninput="this.value=this.value.replace(/\D/g,'');ptAmountInput()">
+            <div id="ptChips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <button type="button" class="btn btn-primary" id="ptExchangeBtn" onclick="partnerExchange()">Создать промокод</button>
         <div id="ptExMsg" style="font-size:12.5px;font-weight:600;min-height:16px;text-align:left;"></div>
         <div id="ptPromos" style="display:flex;flex-direction:column;gap:6px;"></div>
         <button type="button" class="btn btn-secondary" onclick="switchScreen('mainApp')">Обычная установка приложений</button>
@@ -3248,12 +3256,14 @@ function partnerRenderCab(promos) {
     document.getElementById('ptBalance').textContent = (partnerAuth.balance || 0) + ' ₽';
     document.getElementById('ptInvited').textContent = partnerAuth.invited || 0;
     document.getElementById('ptRefLink').textContent = `${CLIENT_SITE_URL}/?ref=${partnerAuth.ref_code}`;
-    const ok = (partnerAuth.balance || 0) >= PARTNER_MIN_EXCHANGE;
-    const b = document.getElementById('ptExchangeBtn');
-    b.style.opacity = ok ? '1' : '0.5';
-    b.textContent = ok ? `Обменять ${partnerAuth.balance} ₽ на промокод` : `Обмен доступен от ${PARTNER_MIN_EXCHANGE} ₽`;
+    const bal = partnerAuth.balance || 0;
+    const inp = document.getElementById('ptExAmount');
+    const cur = parseInt(inp.value, 10) || 0;
+    if (!ptAmountTouched || cur > bal) inp.value = bal >= PARTNER_MIN_EXCHANGE ? String(bal) : '';
+    document.getElementById('ptChips').innerHTML = [100, 300, 500, 1000].filter(a => a >= PARTNER_MIN_EXCHANGE && a < bal).map(a => `<button type="button" class="pt-chip" onclick="ptSetAmount(${a})">${a} ₽</button>`).join('') + (bal >= PARTNER_MIN_EXCHANGE ? `<button type="button" class="pt-chip" onclick="ptSetAmount('all')">Всё</button>` : '');
+    ptUpdateExBtn();
     if (promos) {
-        document.getElementById('ptPromos').innerHTML = promos.map(p => `<div class="pt-promo"><div><b>${p.code}</b><div style="color:var(--muted);font-size:12px;">Скидка ${p.discount} ₽</div></div><span style="color:${p.is_used ? '#fca5a5' : '#4ade80'};font-weight:650;">${p.is_used ? 'Использован' : 'Активен'}</span></div>`).join('');
+        document.getElementById('ptPromos').innerHTML = promos.map(p => `<div class="pt-promo"><div><b>${p.code}</b><div style="color:var(--muted);font-size:12px;">Скидка ${p.discount} ₽</div></div><div style="display:flex;align-items:center;gap:8px;"><span style="color:${p.is_used ? '#fca5a5' : '#4ade80'};font-weight:650;">${p.is_used ? 'Использован' : 'Активен'}</span><button type="button" class="pt-copy" onclick="ptCopyText('${p.code}', 'Промокод скопирован')">Копировать</button></div></div>`).join('');
     }
 }
 
@@ -3285,33 +3295,56 @@ function partnerLogout(expired) {
     switchScreen('partnerAuthApp', false);
 }
 
+let ptAmountTouched = false;
+function ptAmountInput() { ptAmountTouched = true; ptUpdateExBtn(); }
+function ptSetAmount(v) {
+    document.getElementById('ptExAmount').value = v === 'all' ? String(partnerAuth ? (partnerAuth.balance || 0) : '') : String(v);
+    ptAmountTouched = true; ptUpdateExBtn();
+}
+function ptUpdateExBtn() {
+    if (!partnerAuth) return;
+    const bal = partnerAuth.balance || 0;
+    const v = parseInt(document.getElementById('ptExAmount').value, 10) || 0;
+    const ok = v >= PARTNER_MIN_EXCHANGE && v <= bal;
+    const b = document.getElementById('ptExchangeBtn');
+    b.style.opacity = ok ? '1' : '0.5';
+    b.textContent = bal < PARTNER_MIN_EXCHANGE ? `Обмен доступен от ${PARTNER_MIN_EXCHANGE} ₽` : (ok ? `Создать промокод на ${v} ₽` : `Сумма от ${PARTNER_MIN_EXCHANGE} до ${bal} ₽`);
+    document.getElementById('ptAmountBox').style.display = bal >= PARTNER_MIN_EXCHANGE ? 'flex' : 'none';
+}
+
 async function partnerExchange() {
     if (!partnerAuth) return;
+    const amount = parseInt(document.getElementById('ptExAmount').value, 10) || 0;
+    if (amount < PARTNER_MIN_EXCHANGE) { ptSetMsg('ptExMsg', `Минимальная сумма: ${PARTNER_MIN_EXCHANGE} ₽`); return; }
     const btn = document.getElementById('ptExchangeBtn'); btn.disabled = true;
     const cur = await sbFetch(`partners?id=eq.${partnerAuth.id}&password=eq.${encodeURIComponent(partnerAuth.password)}&select=balance,blocked`);
     if (Array.isArray(cur) && cur.length && cur[0].blocked) { btn.disabled = false; partnerLogout('Аккаунт заблокирован'); return; }
-    const amount = Array.isArray(cur) && cur.length ? (cur[0].balance || 0) : 0;
-    if (amount < PARTNER_MIN_EXCHANGE) { ptSetMsg('ptExMsg', `Обмен доступен от ${PARTNER_MIN_EXCHANGE} ₽`); btn.disabled = false; partnerRefresh(); return; }
-    const upd = await sbFetch(`partners?id=eq.${partnerAuth.id}&balance=eq.${amount}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ balance: 0 }) });
+    const bal = Array.isArray(cur) && cur.length ? (cur[0].balance || 0) : 0;
+    if (amount > bal) { ptSetMsg('ptExMsg', `На балансе только ${bal} ₽`); btn.disabled = false; partnerRefresh(); return; }
+    const upd = await sbFetch(`partners?id=eq.${partnerAuth.id}&balance=eq.${bal}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ balance: bal - amount }) });
     if (!Array.isArray(upd) || !upd.length) { ptSetMsg('ptExMsg', 'Баланс изменился, попробуйте ещё раз'); btn.disabled = false; partnerRefresh(); return; }
     const code = 'PROMO-' + ptRandom(5);
     const ins = await sbFetch('promo_codes', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ code, discount: amount, is_used: false, partner_id: partnerAuth.id }) });
     if (!Array.isArray(ins) || !ins.length) {
-        await sbFetch(`partners?id=eq.${partnerAuth.id}`, { method: 'PATCH', body: JSON.stringify({ balance: amount }) });
+        const now = await sbFetch(`partners?id=eq.${partnerAuth.id}&select=balance`);
+        const nb = (Array.isArray(now) && now.length ? (now[0].balance || 0) : 0) + amount;
+        await sbFetch(`partners?id=eq.${partnerAuth.id}`, { method: 'PATCH', body: JSON.stringify({ balance: nb }) });
         ptSetMsg('ptExMsg', 'Не удалось создать промокод, баланс возвращён');
     } else {
-        ptSetMsg('ptExMsg', `Готово! Ваш промокод: ${code}`, true);
+        ptSetMsg('ptExMsg', `Готово! Промокод ${code} на ${amount} ₽ создан`, true);
+        ptAmountTouched = false;
+        document.getElementById('ptExAmount').value = '';
     }
     btn.disabled = false;
     partnerRefresh();
 }
 
-function ptCopyRef() {
-    const t = document.getElementById('ptRefLink').textContent;
-    const done = () => ptSetMsg('ptExMsg', 'Ссылка скопирована', true);
+function ptCopyText(t, okMsg) {
+    const done = () => ptSetMsg('ptExMsg', okMsg || 'Скопировано', true);
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(() => {});
     else { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
 }
+function ptCopyRef() { ptCopyText(document.getElementById('ptRefLink').textContent, 'Ссылка скопирована'); }
 </script>
 </body>
 </html>
