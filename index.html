@@ -574,6 +574,19 @@
         #singleTokenAppContainer .app-grid-card {
     min-height: 90px;
 }
+    
+      .menu-item.menu-item-partner { background: linear-gradient(135deg, rgba(139,92,246,0.32), rgba(59,130,246,0.24)); border: 1.5px solid rgba(139,92,246,0.6); }
+      .menu-item.menu-item-partner span { font-weight: 700; }
+      .pt-in { width: 100%; height: 46px; padding: 0 14px; border-radius: 14px; border: 1.5px solid rgba(148,163,184,0.25); outline: none; background: var(--input-bg); color: var(--text); font-size: 15px; font-family: inherit; }
+      .pt-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .pt-stat { padding: 14px 10px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 4px; }
+      .pt-stat span { font-size: 12px; color: var(--muted); font-weight: 600; }
+      .pt-stat b { font-size: 24px; font-weight: 800; color: var(--text); }
+      .pt-ref { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); text-align: left; }
+      .pt-ref span { flex: 1; min-width: 0; font-size: 12.5px; word-break: break-all; color: var(--text); }
+      .pt-ref button { flex-shrink: 0; border: none; border-radius: 10px; padding: 8px 12px; background: #2563eb; color: #fff; font-weight: 650; font-size: 12.5px; font-family: inherit; }
+      .pt-promo { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.05); font-size: 13px; text-align: left; }
+      .pt-promo b { letter-spacing: 0.5px; }
     </style>
 </head>
 <body>
@@ -620,6 +633,9 @@
             <button type="button" class="back-btn visible" onclick="toggleBurgerMenu()" title="Назад"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
             <span style="font-size: 15px; font-weight: 700; color: var(--text);">Навигация</span>
         </div>
+        <button class="menu-item menu-item-partner" onclick="openPartner()">
+            <div class="menu-item-left"><div class="menu-icon-wrap"><svg class="sf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></div><span>Партнёрская программа</span></div><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-fwd"/></svg>
+        </button>
         <button class="menu-item" onclick="showMyOrdersScreen()">
             <div class="menu-item-left"><div class="menu-icon-wrap"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-orders"/></svg></div><span>Мои заказы</span></div><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-fwd"/></svg>
         </button>
@@ -1044,6 +1060,36 @@
             <div style="text-align:center; padding: 20px;">Загрузка данных...</div>
         </div>
         <button type="button" class="btn btn-primary" onclick="goBackFromInfo(false)" style="margin-top: 2px;"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-back"/></svg> Назад</button>
+    </div>
+</div>
+
+<div class="container" id="partnerAuthApp">
+    <div class="auth-box">
+        <div class="auth-title" style="text-align:center;">Партнёрская программа</div>
+        <div class="auth-description" id="ptAuthDesc">Приглашайте друзей по своей ссылке и получайте 15% от их заказов на баланс. Баланс можно обменять на промокод.</div>
+        <input id="ptLogin" class="pt-in" placeholder="Придумайте логин (от 5 символов)" autocomplete="username" autocapitalize="none" autocorrect="off">
+        <input id="ptPass" class="pt-in" type="password" placeholder="Придумайте пароль (от 5 символов)" autocomplete="current-password">
+        <div id="ptMsg" style="font-size:12.5px;font-weight:600;min-height:16px;text-align:left;"></div>
+        <button type="button" class="btn btn-primary" id="ptSubmitBtn" onclick="partnerSubmit()">Зарегистрироваться</button>
+        <button type="button" class="btn btn-secondary" id="ptToggleBtn" onclick="partnerToggleMode()">Уже есть профиль? Войти</button>
+        <button type="button" class="btn btn-secondary" onclick="switchScreen('mainApp')">Назад в каталог</button>
+    </div>
+</div>
+
+<div class="container" id="partnerCabApp">
+    <div class="auth-box">
+        <div class="auth-title" id="ptCabTitle" style="text-align:center;">Кабинет</div>
+        <div class="pt-stats">
+            <div class="pt-stat"><span>Баланс</span><b id="ptBalance">0 ₽</b></div>
+            <div class="pt-stat"><span>Приглашено</span><b id="ptInvited">0</b></div>
+        </div>
+        <div class="pt-ref"><span id="ptRefLink"></span><button type="button" onclick="ptCopyRef()">Копировать</button></div>
+        <div class="auth-description">Вы получаете 15% от суммы каждого подтверждённого заказа приглашённого. Баланс обменивается на промокод: он одноразовый, не действует на акционные приложения и суммируется только со скидкой от 3 приложений.</div>
+        <button type="button" class="btn btn-primary" id="ptExchangeBtn" onclick="partnerExchange()">Обменять баланс на промокод</button>
+        <div id="ptExMsg" style="font-size:12.5px;font-weight:600;min-height:16px;text-align:left;"></div>
+        <div id="ptPromos" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <button type="button" class="btn btn-secondary" onclick="switchScreen('mainApp')">Обычная установка приложений</button>
+        <button type="button" class="btn btn-secondary" onclick="partnerLogout()">Выйти</button>
     </div>
 </div>
 
@@ -2106,7 +2152,8 @@ async function confirmOrderPaid() {
                     promo_code: currentPromoCode || null,
                     discount: totalOrderDiscount,
                     status: "pending",
-                    device_id: deviceId
+                    device_id: deviceId,
+                    ref_code: getRefForOrder()
                 })
             });
             if (Array.isArray(inserted) && inserted.length > 0) orderRow = inserted[0];
@@ -2174,6 +2221,7 @@ function startOrderStatusPolling(orderId) {
         const order = res[0];
 
         if (order.status === "approved" && order.link_token) {
+            creditRefOrder(order);
             clearInterval(orderPollingInterval);
             orderPollingInterval = null;
             activeApprovedLink = `${CLIENT_SITE_URL}/?${order.link_token}`;
@@ -3103,6 +3151,167 @@ function renderIconTicker() {
     fill("tickerTrack2", appsData.slice(12, 24));
 }
 renderIconTicker();
+
+// ===== Партнёрская программа =====
+const PARTNER_MIN_EXCHANGE = 100; // минимальный баланс для обмена, ₽
+const PARTNER_BONUS_PERCENT = 15; // % от суммы заказа приглашённого (держать равным значению в admin.html)
+let partnerAuth = null;
+let partnerMode = 'register';
+try { partnerAuth = JSON.parse(localStorage.getItem('apprestore_partner') || 'null'); } catch (e) {}
+try {
+    const _r = new URLSearchParams(window.location.search).get('ref');
+    if (_r) localStorage.setItem('apprestore_ref', _r.trim().toUpperCase().slice(0, 16));
+} catch (e) {}
+
+async function creditRefOrder(order) {
+    try {
+        if (!order || !order.ref_code || order.ref_paid || order.status !== 'approved') return false;
+        const ps = await sbFetch(`partners?ref_code=eq.${encodeURIComponent(order.ref_code)}&select=id`);
+        if (!Array.isArray(ps) || !ps.length) return false;
+        const pid = ps[0].id;
+        const mark = await sbFetch(`orders?id=eq.${order.id}&ref_paid=eq.false`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ ref_paid: true }) });
+        if (!Array.isArray(mark) || !mark.length) return false;
+        let isNew = true;
+        if (order.device_id) {
+            const prev = await sbFetch(`orders?ref_code=eq.${encodeURIComponent(order.ref_code)}&device_id=eq.${encodeURIComponent(order.device_id)}&ref_paid=eq.true&id=neq.${order.id}&select=id&limit=1`);
+            isNew = !(Array.isArray(prev) && prev.length);
+        }
+        const bonus = Math.round((Number(order.total_price) || 0) * PARTNER_BONUS_PERCENT / 100);
+        for (let i = 0; i < 4; i++) {
+            const cur = await sbFetch(`partners?id=eq.${pid}&select=balance,invited`);
+            if (!Array.isArray(cur) || !cur.length) break;
+            const upd = await sbFetch(`partners?id=eq.${pid}&balance=eq.${cur[0].balance || 0}&invited=eq.${cur[0].invited || 0}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ balance: (cur[0].balance || 0) + bonus, invited: (cur[0].invited || 0) + (isNew ? 1 : 0) }) });
+            if (Array.isArray(upd) && upd.length) return bonus;
+        }
+        await sbFetch(`orders?id=eq.${order.id}`, { method: 'PATCH', body: JSON.stringify({ ref_paid: false }) });
+        return false;
+    } catch (e) { return false; }
+}
+
+function getRefForOrder() {
+    let r = null;
+    try { r = localStorage.getItem('apprestore_ref'); } catch (e) {}
+    if (!r) return null;
+    if (partnerAuth && partnerAuth.ref_code === r) return null;
+    return r;
+}
+const PT_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function ptRandom(n) { const a = new Uint32Array(n); crypto.getRandomValues(a); return Array.from(a, v => PT_CHARS[v % PT_CHARS.length]).join(''); }
+function ptSetMsg(id, text, ok) { const el = document.getElementById(id); if (!el) return; el.textContent = text || ''; el.style.color = ok ? '#4ade80' : '#fca5a5'; }
+
+function openPartner() {
+    document.getElementById("burgerMenuModal")?.classList.remove("active");
+    if (partnerAuth) { partnerRenderCab(); switchScreen('partnerCabApp'); partnerRefresh(); }
+    else { partnerApplyMode(); switchScreen('partnerAuthApp'); }
+}
+function partnerApplyMode() {
+    const reg = partnerMode === 'register';
+    document.getElementById('ptSubmitBtn').textContent = reg ? 'Зарегистрироваться' : 'Войти';
+    document.getElementById('ptToggleBtn').textContent = reg ? 'Уже есть профиль? Войти' : 'Создать профиль';
+    document.getElementById('ptLogin').placeholder = reg ? 'Придумайте логин (от 5 символов)' : 'Логин';
+    document.getElementById('ptPass').placeholder = reg ? 'Придумайте пароль (от 5 символов)' : 'Пароль';
+    ptSetMsg('ptMsg', '');
+}
+function partnerToggleMode() { partnerMode = partnerMode === 'register' ? 'login' : 'register'; partnerApplyMode(); }
+
+async function partnerSubmit() {
+    const login = document.getElementById('ptLogin').value.trim().toLowerCase();
+    const pass = document.getElementById('ptPass').value;
+    if (partnerMode === 'register') {
+        if (login.length < 5 || login.length > 32) { ptSetMsg('ptMsg', 'Логин: от 5 до 32 символов'); return; }
+        if (pass.length < 5 || pass.length > 64) { ptSetMsg('ptMsg', 'Пароль: от 5 до 64 символов'); return; }
+    } else if (!login || !pass) { ptSetMsg('ptMsg', 'Введите логин и пароль'); return; }
+    const btn = document.getElementById('ptSubmitBtn'); btn.disabled = true;
+    ptSetMsg('ptMsg', 'Проверка...', true);
+    let row = null;
+    if (partnerMode === 'register') {
+        const ex = await sbFetch(`partners?login=eq.${encodeURIComponent(login)}&select=id`);
+        if (Array.isArray(ex) && ex.length > 0) { ptSetMsg('ptMsg', 'Этот логин уже занят'); btn.disabled = false; return; }
+        const ins = await sbFetch('partners', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ login, password: pass, ref_code: 'R' + ptRandom(5) }) });
+        if (Array.isArray(ins) && ins.length) row = ins[0]; else { ptSetMsg('ptMsg', 'Не удалось зарегистрироваться, попробуйте ещё раз'); btn.disabled = false; return; }
+    } else {
+        const r = await sbFetch(`partners?login=eq.${encodeURIComponent(login)}&password=eq.${encodeURIComponent(pass)}&select=*`);
+        if (Array.isArray(r) && r.length) row = r[0]; else { ptSetMsg('ptMsg', 'Неверный логин или пароль'); btn.disabled = false; return; }
+    }
+    btn.disabled = false;
+    if (row.blocked) { ptSetMsg('ptMsg', 'Аккаунт заблокирован'); return; }
+    partnerAuth = { id: row.id, login: row.login, password: pass, ref_code: row.ref_code, balance: row.balance || 0, invited: row.invited || 0 };
+    try { localStorage.setItem('apprestore_partner', JSON.stringify(partnerAuth)); } catch (e) {}
+    document.getElementById('ptPass').value = '';
+    ptSetMsg('ptMsg', '');
+    partnerRenderCab(); switchScreen('partnerCabApp', false); partnerRefresh();
+}
+
+function partnerRenderCab(promos) {
+    if (!partnerAuth) return;
+    document.getElementById('ptCabTitle').textContent = partnerAuth.login;
+    document.getElementById('ptBalance').textContent = (partnerAuth.balance || 0) + ' ₽';
+    document.getElementById('ptInvited').textContent = partnerAuth.invited || 0;
+    document.getElementById('ptRefLink').textContent = `${CLIENT_SITE_URL}/?ref=${partnerAuth.ref_code}`;
+    const ok = (partnerAuth.balance || 0) >= PARTNER_MIN_EXCHANGE;
+    const b = document.getElementById('ptExchangeBtn');
+    b.style.opacity = ok ? '1' : '0.5';
+    b.textContent = ok ? `Обменять ${partnerAuth.balance} ₽ на промокод` : `Обмен доступен от ${PARTNER_MIN_EXCHANGE} ₽`;
+    if (promos) {
+        document.getElementById('ptPromos').innerHTML = promos.map(p => `<div class="pt-promo"><div><b>${p.code}</b><div style="color:var(--muted);font-size:12px;">Скидка ${p.discount} ₽</div></div><span style="color:${p.is_used ? '#fca5a5' : '#4ade80'};font-weight:650;">${p.is_used ? 'Использован' : 'Активен'}</span></div>`).join('');
+    }
+}
+
+async function partnerSyncOrders() {
+    if (!partnerAuth) return;
+    const rows = await sbFetch(`orders?ref_code=eq.${encodeURIComponent(partnerAuth.ref_code)}&status=eq.approved&ref_paid=eq.false&select=*`);
+    if (Array.isArray(rows)) for (const o of rows) await creditRefOrder(o);
+}
+setInterval(() => { if (partnerAuth && currentScreenId === 'partnerCabApp' && !document.hidden) partnerRefresh(); }, 4000);
+
+async function partnerRefresh() {
+    if (!partnerAuth) return;
+    await partnerSyncOrders();
+    const r = await sbFetch(`partners?id=eq.${partnerAuth.id}&password=eq.${encodeURIComponent(partnerAuth.password)}&select=*`);
+    if (Array.isArray(r) && r.length === 0) { partnerLogout(true); return; }
+    if (!Array.isArray(r)) return;
+    if (r[0].blocked) { partnerLogout('Аккаунт заблокирован'); return; }
+    partnerAuth.balance = r[0].balance || 0; partnerAuth.invited = r[0].invited || 0; partnerAuth.ref_code = r[0].ref_code;
+    try { localStorage.setItem('apprestore_partner', JSON.stringify(partnerAuth)); } catch (e) {}
+    const promos = await sbFetch(`promo_codes?partner_id=eq.${partnerAuth.id}&select=code,discount,is_used&order=created_at.desc`);
+    partnerRenderCab(Array.isArray(promos) ? promos : []);
+}
+
+function partnerLogout(expired) {
+    partnerAuth = null;
+    try { localStorage.removeItem('apprestore_partner'); } catch (e) {}
+    partnerMode = 'login'; partnerApplyMode();
+    if (expired) ptSetMsg('ptMsg', typeof expired === 'string' ? expired : 'Данные профиля изменились, войдите снова');
+    switchScreen('partnerAuthApp', false);
+}
+
+async function partnerExchange() {
+    if (!partnerAuth) return;
+    const btn = document.getElementById('ptExchangeBtn'); btn.disabled = true;
+    const cur = await sbFetch(`partners?id=eq.${partnerAuth.id}&password=eq.${encodeURIComponent(partnerAuth.password)}&select=balance,blocked`);
+    if (Array.isArray(cur) && cur.length && cur[0].blocked) { btn.disabled = false; partnerLogout('Аккаунт заблокирован'); return; }
+    const amount = Array.isArray(cur) && cur.length ? (cur[0].balance || 0) : 0;
+    if (amount < PARTNER_MIN_EXCHANGE) { ptSetMsg('ptExMsg', `Обмен доступен от ${PARTNER_MIN_EXCHANGE} ₽`); btn.disabled = false; partnerRefresh(); return; }
+    const upd = await sbFetch(`partners?id=eq.${partnerAuth.id}&balance=eq.${amount}`, { method: 'PATCH', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ balance: 0 }) });
+    if (!Array.isArray(upd) || !upd.length) { ptSetMsg('ptExMsg', 'Баланс изменился, попробуйте ещё раз'); btn.disabled = false; partnerRefresh(); return; }
+    const code = 'PROMO-' + ptRandom(5);
+    const ins = await sbFetch('promo_codes', { method: 'POST', headers: { 'Prefer': 'return=representation' }, body: JSON.stringify({ code, discount: amount, is_used: false, partner_id: partnerAuth.id }) });
+    if (!Array.isArray(ins) || !ins.length) {
+        await sbFetch(`partners?id=eq.${partnerAuth.id}`, { method: 'PATCH', body: JSON.stringify({ balance: amount }) });
+        ptSetMsg('ptExMsg', 'Не удалось создать промокод, баланс возвращён');
+    } else {
+        ptSetMsg('ptExMsg', `Готово! Ваш промокод: ${code}`, true);
+    }
+    btn.disabled = false;
+    partnerRefresh();
+}
+
+function ptCopyRef() {
+    const t = document.getElementById('ptRefLink').textContent;
+    const done = () => ptSetMsg('ptExMsg', 'Ссылка скопирована', true);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(() => {});
+    else { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
+}
 </script>
 </body>
 </html>
