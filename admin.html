@@ -94,8 +94,6 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 .ob{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 8px;border-radius:13px;border:1px solid transparent;font:inherit;font-size:12.5px;font-weight:750;color:#fff}
 .ob:active{transform:scale(.96)}
 .ob.ok{background:linear-gradient(135deg,#16a34a,#15803d);flex:1.6}
-.ob.act{background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.4)}
-.ob.act.on{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;border-color:transparent}
 .ob.no{background:rgba(248,113,113,.14);color:#fca5a5;border-color:rgba(248,113,113,.35)}
 .ob.del{flex:0 0 44px;background:rgba(255,255,255,.05);color:var(--muted);border-color:var(--line)}
 .field{width:100%;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.42);color:#fff;font:inherit;font-size:15px;outline:0;margin-bottom:10px;user-select:text;-webkit-user-select:text}
@@ -614,10 +612,6 @@ let toastTimeout, tab = 'home', appsMode = 'prices', toolMode = 'link', statPeri
 let currentOrderFilter = 'all';
 let allOrdersCache = [];
 let linkStatusCache = {};
-// Приложения из activate.html (ключи каталога): кнопка активации нужна только заказам с ними.
-// Добавили приложение в activate.html — допишите его ключ сюда.
-const ACTIVATION_KEYS = ["novikombank2", "novikombank"]; // Logistin, Ночной код
-let activationCache = {}; // order id -> true, если у клиента показана кнопка «Активировать»
 
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -850,36 +844,10 @@ async function loadOrdersList(silent = false) {
             linksRes.forEach(l => { linkStatusCache[String(l.token)] = !!l.is_used && Number(l.activated_at) > 0; });
         }
     } catch (e) {}
-    try {
-        const actRes = await sbFetch("site_settings?key=like.activation_order_*&select=key,value");
-        if (Array.isArray(actRes)) {
-            activationCache = {};
-            actRes.forEach(r => { if (String(r.value) === "true") activationCache[String(r.key).replace("activation_order_", "")] = true; });
-        }
-    } catch (e) {}
     renderOrderStats();
     renderStats();
     updatePendingOrdersBadge();
     renderOrdersList();
-}
-
-async function toggleActivation(orderId) {
-    const prev = !!activationCache[String(orderId)];
-    const next = !prev;
-    if (next) activationCache[String(orderId)] = true; else delete activationCache[String(orderId)];
-    renderOrdersList();
-    const res = await sbFetch("site_settings?on_conflict=key", {
-        method: "POST",
-        headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
-        body: JSON.stringify({ key: "activation_order_" + orderId, value: String(next) })
-    });
-    if (res === null) {
-        if (prev) activationCache[String(orderId)] = true; else delete activationCache[String(orderId)];
-        renderOrdersList();
-        showToast("Не удалось изменить кнопку активации");
-        return;
-    }
-    showToast(next ? "Кнопка «Активировать» открыта у клиента" : "Кнопка «Активировать» скрыта");
 }
 
 function renderOrdersList() {
@@ -924,7 +892,7 @@ function renderOrdersList() {
         let acts = '';
         if (order.status === "pending") acts = `<button class="ob ok" onclick="approveOrderFromAdmin(${order.id})">${ic('check')}Подтвердить</button><button class="ob no" onclick="rejectOrderFromAdmin(${order.id})">${ic('x')}Не поступила</button>`;
         else if (order.status === "rejected") acts = `<button class="ob ok" onclick="approveOrderFromAdmin(${order.id})">${ic('check')}Подтвердить оплату</button>`;
-        else if (orderKeys.some(k => ACTIVATION_KEYS.includes(String(k).trim()))) { const actOn = !!activationCache[String(order.id)]; acts = `<button class="ob act ${actOn ? 'on' : ''}" onclick="toggleActivation(${order.id})">${ic('power')}${actOn ? 'Скрыть активацию' : 'Открыть активацию'}</button>`; }
+        else acts = '';
         return `<div class="order">
             <div class="o-top"><div><div class="o-num">Заказ ${order.order_number || ('#' + order.id)}</div><div class="o-time">${dateStr} (Екб)</div></div><div class="st ${sClass}">${ic(sIcon)}${sText}</div></div>
             <div class="o-apps">${appsNames}</div>
