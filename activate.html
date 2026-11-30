@@ -119,9 +119,23 @@
 
   /* Вход администратора */
   .adm-toggle { align-self:center; background:none; border:0; padding:6px 10px; font:inherit; font-size:12.5px; font-weight:650; color:var(--muted); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
-  .adm-box { display:none; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
-  .adm-box.show { display:flex; }
-  .adm-box input { min-height:48px; font-size:16px; letter-spacing:.02em; }
+  .modal { position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center; padding:20px;
+    background:rgba(3,6,12,.62); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+  .modal.show { display:flex; animation:fade .18s ease; }
+  .dialog { position:relative; width:100%; max-width:380px; border-radius:28px; padding:24px 20px 20px; display:flex; flex-direction:column; gap:14px;
+    background:linear-gradient(150deg, rgba(36,46,70,.96), rgba(14,20,36,.97)); border:1px solid rgba(226,236,255,.2);
+    box-shadow:0 30px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.14); animation:pop .2s ease; }
+  .dialog h2 { margin:0; font-size:19px; font-weight:780; letter-spacing:-.02em; }
+  .dialog p { margin:-6px 0 0; font-size:13px; line-height:1.5; color:var(--muted); }
+  .dialog input { width:100%; min-height:52px; padding:12px 16px; border-radius:16px; font-size:16px; font-weight:650; letter-spacing:.02em; color:#fff;
+    background:rgba(6,10,20,.6); border:1px solid rgba(226,236,255,.2); outline:none; font-family:inherit; transition:border-color .2s, box-shadow .2s; }
+  .dialog input::placeholder { color:rgba(142,155,179,.55); }
+  .dialog input:focus { border-color:rgba(106,168,255,.85); box-shadow:0 0 0 4px rgba(106,168,255,.14); }
+  .dialog .gate-err { margin:0; }
+  .dialog-x { position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.06);
+    color:var(--muted); font-size:18px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:inherit; }
+  @keyframes fade { from { opacity:0 } to { opacity:1 } }
+  @keyframes pop { from { opacity:0; transform:translateY(14px) scale(.97) } to { opacity:1; transform:none } }
 </style>
 </head>
 <body>
@@ -143,11 +157,6 @@
     <div class="gate-err" id="gateErr"></div>
     <button type="button" class="btn" id="gateBtn">Войти</button>
     <button type="button" class="adm-toggle" id="admToggle">Вход для администратора</button>
-    <div class="adm-box" id="admBox">
-      <input id="admLogin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Логин">
-      <input id="admPass" type="password" autocomplete="off" placeholder="Пароль">
-      <button type="button" class="btn" id="admBtn">Войти как администратор</button>
-    </div>
   </div>
 
   <div id="content" hidden>
@@ -182,6 +191,17 @@
     <a href="https://t.me/apprestore_ios" target="_blank" rel="noopener"><i class="tg">✈</i><span><b>Мы в Telegram</b><small>наш канал</small></span></a>
     <div class="sep"></div>
     <a href="https://t.me/dizabled" target="_blank" rel="noopener"><i class="sp">☏</i><span><b>Поддержка</b><small>написать нам</small></span></a>
+  </div>
+</div>
+<div class="modal" id="admModal" aria-hidden="true">
+  <div class="dialog glass" role="dialog" aria-modal="true" aria-labelledby="admTitle">
+    <button type="button" class="dialog-x" id="admClose" aria-label="Закрыть">×</button>
+    <h2 id="admTitle">Вход администратора</h2>
+    <p>Откроет все приложения для активации.</p>
+    <input id="admLogin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Логин">
+    <input id="admPass" type="password" autocomplete="off" placeholder="Пароль">
+    <div class="gate-err" id="admErr"></div>
+    <button type="button" class="btn" id="admBtn">Войти</button>
   </div>
 </div>
 <script>
@@ -263,14 +283,29 @@
   var SALT = "apprestore-activate:";
   var gate = document.getElementById("gate");
   var content = document.getElementById("content");
-  var err = document.getElementById("gateErr");
-  var box = document.getElementById("admBox");
+  var err = document.getElementById("admErr");
+  var modal = document.getElementById("admModal");
+  var closeBtn = document.getElementById("admClose");
   var toggle = document.getElementById("admToggle");
   var btn = document.getElementById("admBtn");
   var login = document.getElementById("admLogin");
   var pass = document.getElementById("admPass");
 
-  toggle.addEventListener("click", function () { box.classList.toggle("show"); });
+  function openModal() {
+    err.classList.remove("show");
+    modal.classList.add("show");
+    modal.setAttribute("aria-hidden", "false");
+    setTimeout(function () { login.focus(); }, 50);
+  }
+  function closeModal() {
+    modal.classList.remove("show");
+    modal.setAttribute("aria-hidden", "true");
+    pass.value = "";
+  }
+  toggle.addEventListener("click", openModal);
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 
   async function sha256(text) {
     var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -286,12 +321,13 @@
     cards.forEach(function (c) { c.style.display = ""; });
     var cnt = document.querySelector(".row-value");
     if (cnt) cnt.textContent = cards.length + " APPS";
-    pass.value = "";
+    closeModal();
     gate.style.display = "none";
     content.hidden = false;
   }
 
   btn.addEventListener("click", enter);
+  login.addEventListener("keydown", function (e) { if (e.key === "Enter") pass.focus(); });
   pass.addEventListener("keydown", function (e) { if (e.key === "Enter") enter(); });
 })();
 </script>
