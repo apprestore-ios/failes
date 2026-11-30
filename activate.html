@@ -89,6 +89,18 @@
   .support b { display:block; font-size:13px; white-space:nowrap; }
   .support small { display:block; font-size:11px; color:var(--muted); margin-top:2px; white-space:nowrap; }
   .support .sep { background:rgba(255,255,255,.1); margin:9px 0; }
+
+  /* Вход по номеру заказа */
+  .gate { border-radius:24px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .gate-title { font-size:16px; font-weight:750; }
+  .gate-sub { font-size:12.5px; color:var(--muted); margin-top:-6px; line-height:1.4; }
+  .gate input { width:100%; min-height:48px; padding:12px 14px; border-radius:15px; font-size:17px; font-weight:700; letter-spacing:.04em; color:#fff;
+    background:rgba(8,13,25,.55); border:1px solid rgba(232,240,255,.22); outline:none; }
+  .gate input:focus { border-color:rgba(115,174,255,.8); }
+  .gate button.btn { border:1px solid rgba(230,242,255,.38); cursor:pointer; font-family:inherit; }
+  .gate button.btn[disabled] { opacity:.6; }
+  .gate-err { display:none; color:#fca5a5; font-size:13px; line-height:1.4; }
+  .gate-err.show { display:block; }
 </style>
 </head>
 <body>
@@ -104,17 +116,27 @@
     </div>
   </section>
 
+  <div class="gate glass" id="gate">
+    <div class="gate-title">Введите номер заказа</div>
+    <div class="gate-sub">Номер указан на странице заказа, например #12345. Активация доступна только для оплаченных заказов с этими приложениями.</div>
+    <input id="orderInput" type="text" inputmode="numeric" autocomplete="off" placeholder="#12345" maxlength="12">
+    <div class="gate-err" id="gateErr"></div>
+    <button type="button" class="btn" id="gateBtn">Войти</button>
+  </div>
+
+  <div id="content" hidden>
   <div class="section-title">ПРИЛОЖЕНИЯ</div>
   <div class="list">
     <!-- Новое приложение: скопируйте блок карточки целиком, поменяйте название, подпись, href и цвет (c-blue, c-violet, c-green, c-amber, c-rose) -->
-    <div class="card glass c-blue">
+    <div class="card glass c-blue" data-key="novikombank2">
       <div><div class="card-name">Новиком Банк</div><div class="card-sub">Приложение Logistin</div></div>
       <a class="btn" href="LogistIn://common-host/facadeHost?qr=WF0LXRgNGMLCDRjyDQt9C90LDRjiwg0LIg0LLQsNGI0LXQuSDQstC%2B0LvQtSDaHR0cHM6Ly9vbmxpbmUubm92aWtvbS5ydS8%3D">Активировать</a>
     </div>
-    <div class="card glass c-violet">
+    <div class="card glass c-violet" data-key="novikombank">
       <div><div class="card-name">Новиком Банк</div><div class="card-sub">Приложение Ночной код</div></div>
       <a class="btn" href="nightcode://common-host/facadeHost?qr=WF0YDRjNGPINC00YPQsSDQt9C10LvQtdC90YvQuSwg0LfQvtC70L7RgtCw0Y8aHR0cHM6Ly9vbmxpbmUubm92aWtvbS5ydS8=">Активировать</a>
     </div>
+  </div>
   </div>
 
   <div class="support glass">
@@ -123,5 +145,77 @@
     <a href="https://t.me/dizabled" target="_blank" rel="noopener"><i class="sp">☏</i><span><b>Поддержка</b><small>написать нам</small></span></a>
   </div>
 </div>
+<script>
+(function () {
+  var SUPABASE_URL = "https://gwypxcdnefxlhwvtkvkc.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_x-5_3tc8EOyJDb06MH5XWg_bsGu1qfg";
+  var STORE_KEY = "apprestore_activation_order";
+
+  var gate = document.getElementById("gate");
+  var content = document.getElementById("content");
+  var input = document.getElementById("orderInput");
+  var btn = document.getElementById("gateBtn");
+  var err = document.getElementById("gateErr");
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card[data-key]"));
+  var countEl = document.querySelector(".row-value");
+
+  function showError(msg) { err.textContent = msg; err.classList.add("show"); }
+  function clearError() { err.classList.remove("show"); }
+
+  function normalize(v) {
+    var d = String(v || "").replace(/\D/g, "");
+    return d ? "#" + d : "";
+  }
+
+  // Ищет заказ и возвращает { ok, keys } либо { ok:false, msg }
+  async function check(orderNum) {
+    var url = SUPABASE_URL + "/rest/v1/orders?order_number=eq." + encodeURIComponent(orderNum) + "&select=status,app_keys";
+    var res;
+    try {
+      res = await fetch(url, { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } });
+    } catch (e) { return { ok: false, msg: "Нет соединения. Попробуйте ещё раз." }; }
+    if (!res.ok) return { ok: false, msg: "Не удалось проверить заказ. Попробуйте позже." };
+    var rows = await res.json();
+    if (!rows || !rows.length) return { ok: false, msg: "Заказ с таким номером не найден." };
+    var order = rows[0];
+    if (order.status !== "approved") return { ok: false, msg: "Заказ ещё не оплачен или не подтверждён." };
+    var have = (order.app_keys || []).map(function (k) { return String(k).trim(); });
+    var keys = cards.map(function (c) { return c.getAttribute("data-key"); })
+                    .filter(function (k) { return have.indexOf(k) !== -1; });
+    if (!keys.length) return { ok: false, msg: "В этом заказе нет приложений, для которых нужна активация." };
+    return { ok: true, keys: keys };
+  }
+
+  function open(keys) {
+    cards.forEach(function (c) { c.style.display = keys.indexOf(c.getAttribute("data-key")) !== -1 ? "" : "none"; });
+    if (countEl) countEl.textContent = keys.length + " APPS";
+    gate.style.display = "none";
+    content.hidden = false;
+  }
+
+  async function submit() {
+    clearError();
+    var num = normalize(input.value);
+    if (num.length < 2) { showError("Введите номер заказа."); return; }
+    btn.disabled = true; btn.textContent = "Проверяем…";
+    var r = await check(num);
+    btn.disabled = false; btn.textContent = "Войти";
+    if (!r.ok) { showError(r.msg); try { localStorage.removeItem(STORE_KEY); } catch (e) {} return; }
+    try { localStorage.setItem(STORE_KEY, num); } catch (e) {}
+    open(r.keys);
+  }
+
+  btn.addEventListener("click", submit);
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+
+  // Повторный вход: запоминаем номер, но каждый раз перепроверяем в базе
+  var saved = "";
+  try { saved = localStorage.getItem(STORE_KEY) || ""; } catch (e) {}
+  if (saved) {
+    input.value = saved;
+    check(saved).then(function (r) { if (r.ok) open(r.keys); });
+  }
+})();
+</script>
 </body>
 </html>
