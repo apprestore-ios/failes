@@ -614,6 +614,9 @@ let toastTimeout, tab = 'home', appsMode = 'prices', toolMode = 'link', statPeri
 let currentOrderFilter = 'all';
 let allOrdersCache = [];
 let linkStatusCache = {};
+// Приложения из activate.html (ключи каталога): кнопка активации нужна только заказам с ними.
+// Добавили приложение в activate.html — допишите его ключ сюда.
+const ACTIVATION_KEYS = ["novikombank2", "novikombank"]; // Logistin, Ночной код
 let activationCache = {}; // order id -> true, если у клиента показана кнопка «Активировать»
 
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
@@ -921,7 +924,7 @@ function renderOrdersList() {
         let acts = '';
         if (order.status === "pending") acts = `<button class="ob ok" onclick="approveOrderFromAdmin(${order.id})">${ic('check')}Подтвердить</button><button class="ob no" onclick="rejectOrderFromAdmin(${order.id})">${ic('x')}Не поступила</button>`;
         else if (order.status === "rejected") acts = `<button class="ob ok" onclick="approveOrderFromAdmin(${order.id})">${ic('check')}Подтвердить оплату</button>`;
-        else { const actOn = !!activationCache[String(order.id)]; acts = `<button class="ob act ${actOn ? 'on' : ''}" onclick="toggleActivation(${order.id})">${ic('power')}${actOn ? 'Скрыть активацию' : 'Открыть активацию'}</button>`; }
+        else if (orderKeys.some(k => ACTIVATION_KEYS.includes(String(k).trim()))) { const actOn = !!activationCache[String(order.id)]; acts = `<button class="ob act ${actOn ? 'on' : ''}" onclick="toggleActivation(${order.id})">${ic('power')}${actOn ? 'Скрыть активацию' : 'Открыть активацию'}</button>`; }
         return `<div class="order">
             <div class="o-top"><div><div class="o-num">Заказ ${order.order_number || ('#' + order.id)}</div><div class="o-time">${dateStr} (Екб)</div></div><div class="st ${sClass}">${ic(sIcon)}${sText}</div></div>
             <div class="o-apps">${appsNames}</div>
