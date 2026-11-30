@@ -116,6 +116,12 @@
   .support b { display:block; font-size:13.5px; white-space:nowrap; }
   .support small { display:block; font-size:11.5px; color:var(--muted); margin-top:2px; white-space:nowrap; }
   .support .sep { background:var(--line); margin:12px 0; }
+
+  /* Вход администратора */
+  .adm-toggle { align-self:center; background:none; border:0; padding:6px 10px; font:inherit; font-size:12.5px; font-weight:650; color:var(--muted); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .adm-box { display:none; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid var(--line); }
+  .adm-box.show { display:flex; }
+  .adm-box input { min-height:48px; font-size:16px; letter-spacing:.02em; }
 </style>
 </head>
 <body>
@@ -136,6 +142,12 @@
     <input id="orderInput" type="text" inputmode="numeric" autocomplete="off" placeholder="#12345" maxlength="12">
     <div class="gate-err" id="gateErr"></div>
     <button type="button" class="btn" id="gateBtn">Войти</button>
+    <button type="button" class="adm-toggle" id="admToggle">Вход для администратора</button>
+    <div class="adm-box" id="admBox">
+      <input id="admLogin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Логин">
+      <input id="admPass" type="password" autocomplete="off" placeholder="Пароль">
+      <button type="button" class="btn" id="admBtn">Войти как администратор</button>
+    </div>
   </div>
 
   <div id="content" hidden>
@@ -242,6 +254,45 @@
     input.value = saved;
     check(saved).then(function (r) { if (r.ok) open(r.keys); });
   }
+})();
+</script>
+<script>
+// Вход администратора: показывает все приложения для активации.
+(function () {
+  var HASH = "b0c82847d66e0ca6edbb82752d2c67a76fc1055fcc8324e90de6e30794d6d7b4";
+  var SALT = "apprestore-activate:";
+  var gate = document.getElementById("gate");
+  var content = document.getElementById("content");
+  var err = document.getElementById("gateErr");
+  var box = document.getElementById("admBox");
+  var toggle = document.getElementById("admToggle");
+  var btn = document.getElementById("admBtn");
+  var login = document.getElementById("admLogin");
+  var pass = document.getElementById("admPass");
+
+  toggle.addEventListener("click", function () { box.classList.toggle("show"); });
+
+  async function sha256(text) {
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  }
+
+  async function enter() {
+    err.classList.remove("show");
+    if (!window.crypto || !crypto.subtle) { err.textContent = "Вход недоступен в этом браузере."; err.classList.add("show"); return; }
+    var h = await sha256(SALT + login.value.trim() + ":" + pass.value);
+    if (h !== HASH) { err.textContent = "Неверный логин или пароль."; err.classList.add("show"); return; }
+    var cards = document.querySelectorAll(".card[data-key]");
+    cards.forEach(function (c) { c.style.display = ""; });
+    var cnt = document.querySelector(".row-value");
+    if (cnt) cnt.textContent = cards.length + " APPS";
+    pass.value = "";
+    gate.style.display = "none";
+    content.hidden = false;
+  }
+
+  btn.addEventListener("click", enter);
+  pass.addEventListener("keydown", function (e) { if (e.key === "Enter") enter(); });
 })();
 </script>
 </body>
