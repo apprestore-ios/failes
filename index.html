@@ -736,6 +736,26 @@
 #welcomeApp .lp-scroll { text-align:left; }
 #welcomeApp .lp-scroll b, #welcomeApp .lp-scroll small { text-align:left; }
 #welcomeApp .icon-ticker { margin:14px -16px 0; }
+
+/* компактные карточки */
+#welcomeApp .lp-section { padding-top:16px; }
+#welcomeApp .lp-sub { margin:0 0 10px; font-size:14px; line-height:1.4; }
+#welcomeApp h2 { margin:6px 0 6px; }
+#welcomeApp .lp-grid, #welcomeApp .lp-for, #welcomeApp .lp-price { gap:6px; }
+#welcomeApp .lp-feat { padding:10px 14px; border-radius:18px; }
+#welcomeApp .lp-feat h3 { font-size:15.5px; margin:0 0 2px; }
+#welcomeApp .lp-feat p { font-size:13.5px; line-height:1.35; }
+#welcomeApp .lp-feat:has(.lp-ico) { grid-template-columns:34px 1fr; column-gap:11px; }
+#welcomeApp .lp-feat:has(.lp-ico) .lp-ico { width:34px; height:34px; border-radius:11px; }
+#welcomeApp .lp-feat:has(.lp-ico) .lp-ico svg { width:18px; height:18px; }
+#welcomeApp .lp-panel { padding:12px 14px; border-radius:18px; }
+#welcomeApp .lp-price .lp-panel { display:grid; grid-template-columns:auto 1fr; column-gap:12px; align-items:center; }
+#welcomeApp .lp-price .lp-panel .lp-big { font-size:38px !important; line-height:1; margin:0; }
+#welcomeApp .lp-price .lp-panel > p { margin:0 !important; font-size:13.5px; line-height:1.3; }
+#welcomeApp .lp-price .lp-panel .lp-list { grid-column:1 / -1; margin-top:8px; gap:4px; }
+#welcomeApp .lp-price .lp-panel .lp-list li { font-size:13px; }
+#welcomeApp .lp-price .lp-panel .lp-badge { position:absolute; top:8px; right:10px; margin:0; }
+#welcomeApp .lp-price .lp-panel .lp-badge { top:-9px; right:14px; }
     </style>
 </head>
 <body>
@@ -838,26 +858,22 @@
     <!-- ABOUT -->
     <section id="lp-about" class="lp-section">
       <div class="lp-tag lp-reveal"><i></i>О проекте</div>
-      <h2 class="lp-reveal">Что такое AppRestore IOS</h2>
+      <h2 class="lp-reveal">Что такое AppRestore IOS?</h2>
       <p class="lp-sub lp-reveal">Сервис, который собирает нужные приложения для iPhone в одном каталоге и помогает установить их без лишней суеты.</p>
-      <div class="lp-about">
-        <div class="lp-panel lp-reveal" id="lp-first">
-          <p><b>Вы выбираете — мы готовим.</b> Открываете каталог, добавляете приложения в корзину и оплачиваете заказ прямо на сайте. Каждому заказу присваивается номер, поэтому всегда понятно, на каком этапе вы находитесь.</p>
-          <p>После подтверждения оплаты вы получаете разовую ссылку для установки в Safari — приложения загружаются на главный экран iPhone.</p>
-          <p><b>Зачем это нужно.</b> Многие нужные сервисы — банки, соцсети, мессенджеры, приложения для повседневных задач — бывает неудобно или невозможно поставить привычным способом. AppRestore IOS собирает такие приложения в одном каталоге и берёт подготовку установки на себя.</p>
-          <p>В каталоге — банки, соцсети и мессенджеры, инвестиции, сервисы для повседневной жизни. Каталог регулярно пополняется, а новинки отмечаются бейджем <b>NEW</b>.</p>
-        </div>
+      <div class="lp-for">
+        <div class="lp-feat lp-reveal" id="lp-first" style="--ac:#60a5fa"><h3>Вы выбираете — мы готовим</h3><p>Добавляйте приложения в корзину и оплачивайте на сайте. У каждого заказа есть номер — всегда видно, на каком он этапе.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#a78bfa"><h3>Зачем это нужно</h3><p>Банки, соцсети и мессенджеры бывает неудобно или невозможно поставить обычным способом. Подготовку установки мы берём на себя.</p></div>
       </div>
     </section>
 
     <!-- FOR WHOM -->
     <section class="lp-section" id="lp-for">
       <div class="lp-tag lp-reveal"><i></i>Для кого <em>· <span data-lp="forCount">3</span> <span data-lp="forWord">группы</span></em></div>
-      <h2 class="lp-reveal">Кому подойдёт сервис</h2>
+      <h2 class="lp-reveal">Кому подойдёт сервис?</h2>
       <div class="lp-for">
-        <div class="lp-feat lp-reveal" style="--ac:#60a5fa"><h3>Владельцам iPhone</h3><p>Всё делается с самого телефона: выбор, оплата и установка — без компьютера и сложных программ.</p></div>
-        <div class="lp-feat lp-reveal" style="--ac:#a78bfa"><h3>Тем, кто ценит время</h3><p>Один сайт вместо долгих поисков и переписок: корзина, оплата и статус заказа в одном месте.</p></div>
-        <div class="lp-feat lp-reveal" style="--ac:#4ade80"><h3>Тем, кому нужно сразу несколько приложений</h3><p>Чем больше приложений в заказе, тем выгоднее: от <span data-lp="min">3</span> штук действует скидка на каждое.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#60a5fa"><h3>Владельцам iPhone</h3><p>Выбор, оплата и установка — прямо с телефона, без компьютера.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#a78bfa"><h3>Тем, кто ценит время</h3><p>Никаких долгих поисков — нужное приложение находится за пару минут.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#4ade80"><h3>Тем, кому нужно несколько приложений</h3><p>Чем больше в заказе, тем выгоднее каждое из них.</p></div>
       </div>
     </section>
 
@@ -865,15 +881,14 @@
     <!-- WHY -->
     <section class="lp-section" id="lp-why">
       <div class="lp-tag lp-reveal"><i></i>Преимущества <em>· <span data-lp="whyCount">6</span> <span data-lp="whyWord">причин</span></em></div>
-      <h2 class="lp-reveal">Почему выбирают нас</h2>
-      <p class="lp-sub lp-reveal">Всё устроено так, чтобы от выбора приложения до установки проходило как можно меньше времени.</p>
+      <h2 class="lp-reveal">Почему выбирают нас?</h2>
       <div class="lp-grid lp-g3">
-        <div class="lp-feat lp-reveal" style="--ac:#60a5fa"><div class="lp-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></div><h3>Большой каталог</h3><p>Банки, соцсети, инвестиции и сервисы в одном месте. Есть быстрый поиск и фильтр по категориям.</p></div>
-        <div class="lp-feat lp-reveal" style="--ac:#fbbf24"><div class="lp-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div><h3>Установка за ~5 минут</h3><p>Разовая ссылка в Safari — и приложения появляются на главном экране iPhone.</p></div>
-        <div class="lp-feat lp-reveal" style="--ac:#818cf8"><div class="lp-ico"><svg viewBox="0 0 24 24"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.1 8.2 7.5 9.7 4.4-1.5 7.5-5.1 7.5-9.7V5.8z"/><polyline points="8.8 12 11 14.2 15.2 9.8"/></svg></div><h3>Безопасно для iOS</h3><p>Не нужен пароль от вашей учётной записи Apple ID — ни при заказе, ни при установке.</p></div>
-        <div class="lp-feat lp-reveal" style="--ac:#4ade80"><div class="lp-ico"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div><h3>Скидки и промокоды</h3><p>−40 ₽ на каждое приложение при покупке от 3 штук, плюс промокоды и акционные цены.</p></div>
-        <div class="lp-feat lp-reveal" style="--ac:#a78bfa"><div class="lp-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3"/></svg></div><h3>Всё на одном сайте</h3><p>Корзина, оплата, статус заказа и история заказов — без переписок и лишних шагов.</p></div>
-        <div class="lp-feat lp-reveal" style="--ac:#22d3ee"><div class="lp-ico"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2z"/><path d="M20 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z"/></svg></div><h3>Живая поддержка</h3><p>Вопрос по заказу или установке? Напишите в Telegram и назовите номер заказа — поможем.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#60a5fa"><div class="lp-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></div><h3>Большой каталог</h3><p>Банки, соцсети, инвестиции и сервисы. Быстрый поиск, категории и бейдж NEW у новинок.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#fbbf24"><div class="lp-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div><h3>Установка за ~5 минут</h3><p>Разовая ссылка в Safari — и приложение уже на главном экране.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#818cf8"><div class="lp-ico"><svg viewBox="0 0 24 24"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.1 8.2 7.5 9.7 4.4-1.5 7.5-5.1 7.5-9.7V5.8z"/><polyline points="8.8 12 11 14.2 15.2 9.8"/></svg></div><h3>Безопасно для iOS</h3><p>Пароль от Apple ID не нужен — ни при заказе, ни при установке.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#4ade80"><div class="lp-ico"><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></div><h3>Скидки и промокоды</h3><p>Выгода при большом заказе, промокоды и акционные цены</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#a78bfa"><div class="lp-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h3l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3"/></svg></div><h3>Всё на одном сайте</h3><p>Корзина, оплата, статус и история заказов — без переписок.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#22d3ee"><div class="lp-ico"><svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2z"/><path d="M20 14a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z"/></svg></div><h3>Живая поддержка</h3><p>Вопрос по заказу? Напишите в Telegram и назовите его номер.</p></div>
       </div>
     </section>
 
@@ -882,15 +897,14 @@
     <!-- PRICE -->
     <section class="lp-section" id="lp-price">
       <div class="lp-tag lp-reveal"><i></i>Цена <em>· <span data-lp="price">290</span> ₽<span data-lp-bulk> · −<span data-lp="bulk">40</span> ₽ от <span data-lp="min">3</span> шт.</span></em></div>
-      <h2 class="lp-reveal">Прозрачно и недорого</h2>
-      <p class="lp-sub lp-reveal">Одна цена для всех приложений каталога — без подписок и скрытых платежей.</p>
+      <h2 class="lp-reveal">Прозрачно и недорого!</h2>
+      <p class="lp-sub lp-reveal">Оплата один раз — без подписок и скрытых платежей.</p>
       <div class="lp-price">
         <div class="lp-panel lp-reveal">
           <div class="lp-big"><span data-lp="price">290</span><small>₽</small></div>
           <p style="margin-top:10px">за одно приложение</p>
           <ul class="lp-list">
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Единая цена на весь каталог</li>
-            <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Оплата один раз за приложение</li>
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Акционные цены на отдельные приложения</li>
           </ul>
         </div>
@@ -901,13 +915,10 @@
           <ul class="lp-list">
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Скидка считается в корзине автоматически</li>
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Промокод суммируется с этой акцией</li>
-            <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Итог, старая цена и экономия видны в корзине</li>
           </ul>
         </div>
       </div>
     </section>
-
-
 
     <div class="lp-footer">© <span id="lpYear"></span> AppRestore IOS</div>
 
