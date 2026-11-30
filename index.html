@@ -1194,6 +1194,7 @@
         <div class="order-num-pill" id="tokenOrderNumBox" style="display: none; margin-bottom: 2px;">Номер заказа: <b id="tokenOrderNum">#00000</b></div>
         <div class="catalog-notice-text">Установите все приложения в течении <b style="color: #4ade80; font-weight: 750;">15 минут!</b> После установки приложений обратитесь в поддержку для их активации!</div>
         <button type="button" class="btn btn-secondary" onclick="showActivationGuideScreen()" style="margin: 0; max-width: 260px;">Инструкция по активации</button>
+        <a id="tokenActivateBtn" class="btn btn-primary" href="/activate" style="display: none; margin: 0; max-width: 260px;">Активировать приложение</a>
     </div>
     <div class="info-grid">
         <div class="info-box" id="tokenTimerBox">
@@ -2512,6 +2513,20 @@ function showMyOrdersScreen() {
     window.scrollTo(0, 0);
 }
 
+// Кнопка «Активировать»: админ включает её для заказа (ключ в site_settings)
+function activationKey(orderId) { return "activation_order_" + orderId; }
+
+async function refreshTokenActivation(token) {
+    try {
+        const r = await sbFetch(`orders?link_token=eq.${encodeURIComponent(token)}&select=id`);
+        if (!Array.isArray(r) || r.length === 0) return;
+        const s = await sbFetch(`site_settings?key=eq.${activationKey(r[0].id)}&select=value`);
+        const on = Array.isArray(s) && s.length > 0 && String(s[0].value) === "true";
+        const b = document.getElementById("tokenActivateBtn");
+        if (b) { b.href = CLIENT_SITE_URL + "/activate"; b.style.display = on ? "flex" : "none"; }
+    } catch (e) {}
+}
+
 // Статус ссылки на установку: активирована или нет
 function getLinkStatusHtml(row) {
     if (!row) return "";
@@ -2550,6 +2565,13 @@ async function renderMyOrdersList() {
         : [];
     const linksByToken = new Map((Array.isArray(linksRes) ? linksRes : []).map(l => [l.token, l]));
 
+    // 3-й запрос: у каких заказов админ открыл кнопку «Активировать»
+    const approvedIds = orders.filter(o => o.status === "approved").map(o => o.id);
+    const actRes = approvedIds.length > 0
+        ? await sbFetch(`site_settings?key=in.(${toInFilter(approvedIds.map(activationKey))})&select=key,value`)
+        : [];
+    const activationOn = new Set((Array.isArray(actRes) ? actRes : []).filter(r => String(r.value) === "true").map(r => r.key));
+
     let html = "";
     for (const item of myLocalOrders) {
         const ord = ordersById.get(String(item.id));
@@ -2566,6 +2588,9 @@ async function renderMyOrdersList() {
                 const link = `${CLIENT_SITE_URL}/?${ord.link_token}`;
                 linkStatus = getLinkStatusHtml(linksByToken.get(ord.link_token));
                 actionBtn = `<button type="button" class="btn btn-primary" style="margin-top: 6px; min-height: 38px; font-size: 13px;" onclick="window.location.href='${link}'">Установить</button>`;
+            }
+            if (ord.status === "approved" && activationOn.has(activationKey(ord.id))) {
+                actionBtn += `<button type="button" class="btn btn-success" style="margin-top: 6px; min-height: 38px; font-size: 13px;" onclick="window.location.href='${CLIENT_SITE_URL}/activate'">Активировать</button>`;
             }
 
             html += `
@@ -3322,6 +3347,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             renderTokenAppsList(sessionAppKeys);
             startTokenCountdown(sessionExpiresAt);
             loadTokenOrderNumber(token, sessionOrderNum);
+            refreshTokenActivation(token);
+            setInterval(() => { if (currentScreenId === "tokenApp") refreshTokenActivation(token); }, 15000);
             switchScreen("tokenApp");
             return;
         }
