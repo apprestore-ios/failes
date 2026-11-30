@@ -1209,6 +1209,7 @@
         <div class="catalog-title">Выбранные приложения:</div>
     </div>
     <div class="apps-grid-container" id="singleTokenAppContainer"></div>
+    <div id="tokenActivationBox" style="display: none; flex-direction: column; gap: 8px; margin-top: 14px;"></div>
 </div>
 
 <div class="container" id="tokenErrorApp">
@@ -1333,16 +1334,12 @@ const SUPABASE_URL = "https://gwypxcdnefxlhwvtkvkc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_x-5_3tc8EOyJDb06MH5XWg_bsGu1qfg";
 const CLIENT_SITE_URL = "https://apprestore-ios.ru";
 
-// Приложения, добавленные в activate.html: ключ каталога -> ссылка, которая сразу открывает активацию.
+// Приложения из activate.html: ключ каталога -> ссылка, которая сразу открывает активацию в приложении.
 // Новое приложение в activate.html — добавьте сюда строку с тем же ключом, что в appsData.
-const ACTIVATION_PAGE_URL = CLIENT_SITE_URL + "/activate.html";
 const ACTIVATION_APPS = {
     novikombank2: "LogistIn://common-host/facadeHost?qr=WF0LXRgNGMLCDRjyDQt9C90LDRjiwg0LIg0LLQsNGI0LXQuSDQstC%2B0LvQtSDaHR0cHM6Ly9vbmxpbmUubm92aWtvbS5ydS8%3D",
     novikombank: "nightcode://common-host/facadeHost?qr=WF0YDRjNGPINC00YPQsSDQt9C10LvQtdC90YvQuSwg0LfQvtC70L7RgtCw0Y8aHR0cHM6Ly9vbmxpbmUubm92aWtvbS5ydS8="
 };
-function hasActivationApps(keys) {
-    return Array.isArray(keys) && keys.some(k => Object.prototype.hasOwnProperty.call(ACTIVATION_APPS, String(k).trim()));
-}
 function openAppActivation(key) {
     const url = ACTIVATION_APPS[key];
     if (url) window.location.href = url;
@@ -1868,7 +1865,6 @@ function renderTokenAppsList(appKeys) {
                     </div>
                 </div>
                 <button type="button" class="app-grid-btn" id="tokenBtn_${app.key}" onclick="event.stopPropagation(); installFromToken('${app.key}', '${app.url}')">Установить</button>
-                ${ACTIVATION_APPS[app.key] ? `<button type="button" class="app-grid-btn" style="margin-top: 6px;" onclick="event.stopPropagation(); openAppActivation('${app.key}')">Активировать</button>` : ''}
             </div>`;
         }
     });
@@ -2559,6 +2555,13 @@ async function renderMyOrdersList() {
     const orders = Array.isArray(ordersRes) ? ordersRes : [];
     const ordersById = new Map(orders.map(o => [String(o.id), o]));
 
+    // Флаги «активация открыта», которые включает админ (activation_order_<id>)
+    const actFlags = {};
+    try {
+        const actRes = await sbFetch("site_settings?key=like.activation_order_*&select=key,value");
+        if (Array.isArray(actRes)) actRes.forEach(r => { if (String(r.value) === "true") actFlags[String(r.key).replace("activation_order_", "")] = true; });
+    } catch (e) {}
+
     // 2-й запрос: статусы всех ссылок сразу
     const tokens = orders.filter(o => o.status === "approved" && o.link_token).map(o => o.link_token);
     const linksRes = tokens.length > 0
@@ -2582,8 +2585,15 @@ async function renderMyOrdersList() {
                 const link = `${CLIENT_SITE_URL}/?${ord.link_token}`;
                 linkStatus = getLinkStatusHtml(linksByToken.get(ord.link_token));
                 actionBtn = `<button type="button" class="btn btn-primary" style="margin-top: 6px; min-height: 38px; font-size: 13px;" onclick="window.location.href='${link}'">Установить</button>`;
-                if (hasActivationApps(ord.app_keys)) {
-                    actionBtn += `<button type="button" class="btn btn-secondary" style="margin-top: 6px; min-height: 38px; font-size: 13px;" onclick="window.location.href='${ACTIVATION_PAGE_URL}'">Открыть активацию</button>`;
+                if (actFlags[String(ord.id)]) {
+                    (Array.isArray(ord.app_keys) ? ord.app_keys : []).forEach(k => {
+                        const key = String(k).trim();
+                        if (!ACTIVATION_APPS[key]) return;
+                        const a = appsData.find(x => x.key === key);
+                        const m = a && a.name.match(/\(([^)]+)\)\s*$/);
+                        const label = m ? m[1] : (a ? a.name : key);
+                        actionBtn += `<button type="button" class="btn btn-secondary" style="margin-top: 6px; min-height: 38px; font-size: 13px;" onclick="openAppActivation('${key}')">Активировать: ${label}</button>`;
+                    });
                 }
             }
 
@@ -2750,6 +2760,44 @@ function setTokenOrderNum(num) {
     const el = document.getElementById("tokenOrderNum");
     if (el) el.textContent = num;
     if (box) box.style.display = "inline-flex";
+}
+
+let tokenActivationTimer = null;
+function startTokenActivationWatch(token, appKeys) {
+    const box = document.getElementById("tokenActivationBox");
+    const keys = (appKeys || []).map(k => String(k).trim()).filter(k => ACTIVATION_APPS[k]);
+    if (!box || keys.length === 0) return;
+    if (tokenActivationTimer) clearInterval(tokenActivationTimer);
+    let orderId = null;
+    let lastState = null;
+
+    function draw(on) {
+        if (on === lastState) return;
+        lastState = on;
+        if (!on) { box.style.display = "none"; box.innerHTML = ""; return; }
+        box.innerHTML = keys.map(key => {
+            const a = appsData.find(x => x.key === key);
+            const m = a && a.name.match(/\(([^)]+)\)\s*$/);
+            const label = m ? m[1] : (a ? a.name : key);
+            return `<button type="button" class="btn btn-primary" style="margin: 0; min-height: 44px;" onclick="openAppActivation('${key}')">Активировать: ${label}</button>`;
+        }).join("");
+        box.style.display = "flex";
+    }
+
+    async function check() {
+        try {
+            if (orderId === null) {
+                const r = await sbFetch(`orders?link_token=eq.${encodeURIComponent(token)}&select=id`);
+                if (!Array.isArray(r) || r.length === 0) return;
+                orderId = r[0].id;
+            }
+            const f = await sbFetch(`site_settings?key=eq.activation_order_${orderId}&select=value`);
+            draw(Array.isArray(f) && f.length > 0 && String(f[0].value) === "true");
+        } catch (e) {}
+    }
+    check();
+    // админ может включить активацию, пока клиент уже на странице
+    tokenActivationTimer = setInterval(check, 8000);
 }
 
 async function loadTokenOrderNumber(token, knownNum) {
@@ -3341,6 +3389,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             renderTokenAppsList(sessionAppKeys);
             startTokenCountdown(sessionExpiresAt);
             loadTokenOrderNumber(token, sessionOrderNum);
+            startTokenActivationWatch(token, sessionAppKeys);
             switchScreen("tokenApp");
             return;
         }
