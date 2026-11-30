@@ -101,8 +101,9 @@
   .ico svg { width:26px; height:26px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
   .card-name { font-size:17px; font-weight:780; letter-spacing:-.02em; }
   .card-sub { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:13px; color:rgba(226,234,248,.85); }
-  .kind { padding:3px 9px; border-radius:999px; font-size:10.5px; font-weight:800; letter-spacing:.06em; color:var(--ic,#8ec0ff);
-    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); }
+  .kind { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.01em; color:var(--ic,#8ec0ff);
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); }
+  .kind b { color:#fff; font-weight:780; }
 
   /* Поддержка */
   .support { margin-top:auto; display:grid; grid-template-columns:1fr 1px 1fr; border-radius:24px; overflow:hidden; }
@@ -143,14 +144,14 @@
       <div class="card glass c-blue" data-key="novikombank2">
         <div class="card-head">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></div>
-          <div><div class="card-name">Новиком Банк</div><div class="card-sub"><span class="kind">Приложение</span>Logistin</div></div>
+          <div><div class="card-name">НовикомБанк</div><div class="card-sub"><span class="kind">Приложение<b>Logistin</b></span></div></div>
         </div>
         <a class="btn" href="LogistIn://common-host/facadeHost?qr=WF0LXRgNGMLCDRjyDQt9C90LDRjiwg0LIg0LLQsNGI0LXQuSDQstC%2B0LvQtSDaHR0cHM6Ly9vbmxpbmUubm92aWtvbS5ydS8%3D">Активировать <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="card glass c-violet" data-key="novikombank">
         <div class="card-head">
           <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></div>
-          <div><div class="card-name">Новиком Банк</div><div class="card-sub"><span class="kind">Приложение</span>Ночной код</div></div>
+          <div><div class="card-name">НовикомБанк</div><div class="card-sub"><span class="kind">Приложение<b>Ночной код</b></span></div></div>
         </div>
         <a class="btn" href="nightcode://common-host/facadeHost?qr=WF0YDRjNGPINC00YPQsSDQt9C10LvQtdC90YvQuSwg0LfQvtC70L7RgtCw0Y8aHR0cHM6Ly9vbmxpbmUubm92aWtvbS5ydS8=">Активировать <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
