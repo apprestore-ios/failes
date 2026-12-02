@@ -165,6 +165,13 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 #toast{position:fixed;top:calc(var(--st) + 14px);left:50%;transform:translate(-50%,-120px);z-index:99;background:rgba(17,24,39,.96);color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:650;border:1px solid var(--line);transition:.3s cubic-bezier(.16,1,.3,1);max-width:90%;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 .hide{display:none!important}
+.ar{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.ar .ibox{background:rgba(96,165,250,.16);color:var(--blue)}
+.ar .nm{flex:1;min-width:0}
+.ar .nm b{display:block;font-size:14.5px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar .nm span{display:block;font-size:12px;color:var(--muted);font-weight:550;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fl{display:block;text-align:left;font-size:12px;font-weight:700;color:var(--muted);margin:2px 2px 6px}
+.sheet .field{text-align:left}
 .prev{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .prev-row{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:12px;background:rgba(0,0,0,.28);font-size:14px;font-weight:600;color:#e2e8f0;min-width:0}
 .prev-row img{width:34px;height:34px;flex:none;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
@@ -272,6 +279,12 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <div class="top"><div><h1>Настройки</h1></div></div>
   <div class="card"><div class="row" onclick="toggleSite()"><span class="ibox" style="background:rgba(52,211,153,.18);color:var(--green)"><svg class="ic"><use href="#i-power"/></svg></span><div class="t"><b>Сайт</b><span id="site-state">Работает</span></div><div class="switch" id="sw-site"></div></div></div>
   <div class="card"><div class="row" onclick="toggleBulk()"><span class="ibox" style="background:rgba(251,191,36,.18);color:var(--amber)"><svg class="ic"><use href="#i-percent"/></svg></span><div class="t"><b>Скидка от 3 приложений</b><span id="bulk-state">Включена</span></div><div class="switch" id="sw-bulk"></div></div></div>
+
+  <div class="card">
+    <div class="card-h">Страница активации</div>
+    <div id="act-apps"><div class="empty">Загрузка...</div></div>
+  </div>
+  <div class="card"><div class="row" onclick="openActCreds()"><span class="ibox" style="background:rgba(167,139,250,.18);color:var(--violet)"><svg class="ic"><use href="#i-gear"/></svg></span><div class="t"><b>Вход на странице активации</b><span>Изменить логин и пароль администратора</span></div></div></div>
 </section>
 </main>
 
@@ -304,6 +317,20 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <input type="text" id="res-input" class="field" readonly style="font-weight:750;text-align:center" onclick="copyText(this.value)">
   <button class="btn" id="res-forward"><svg class="ic"><use href="#i-send"/></svg>Переслать покупателю</button>
   <button class="btn ghost" style="margin-top:8px" onclick="copyText($('res-input').value)"><svg class="ic"><use href="#i-copy"/></svg>Копировать</button>
+</div></div>
+
+<div class="sheet-wrap" id="sheet-actcreds" onclick="if(event.target===this)closeSheets()"><div class="sheet">
+  <div class="grab"></div>
+  <h2>Вход на странице активации</h2><p>Укажите текущие данные и задайте новые. Логин от 3 символов, пароль от 6.</p>
+  <label class="fl" for="ac-old-login">Текущий логин</label>
+  <input type="text" id="ac-old-login" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Текущий логин">
+  <label class="fl" for="ac-old-pass">Текущий пароль</label>
+  <input type="password" id="ac-old-pass" class="field" autocomplete="off" placeholder="Текущий пароль">
+  <label class="fl" for="ac-new-login">Новый логин</label>
+  <input type="text" id="ac-new-login" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Новый логин">
+  <label class="fl" for="ac-new-pass">Новый пароль</label>
+  <input type="text" id="ac-new-pass" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Новый пароль">
+  <button class="btn" id="btn-save-actcreds" onclick="saveActCreds()"><svg class="ic"><use href="#i-check"/></svg>Сохранить</button>
 </div></div>
 
 <script>
@@ -631,6 +658,7 @@ function goTab(t) {
     $('page-' + t).scrollTop = 0;
     if (t === 'orders') loadOrdersList();
     if (t === 'home') renderStats();
+    if (t === 'system') loadActApps();
     if (t === 'tools' && toolMode === 'promo') loadPromoCodesList();
     tg.HapticFeedback.selectionChanged();
 }
@@ -1380,6 +1408,64 @@ async function toggleBulk() {
         showToast(newState ? "Скидка от 3 приложений включена" : "Скидка от 3 приложений выключена");
     }
     renderSettings();
+}
+
+/* ----- Страница активации ----- */
+let actApps = [];
+const escAct = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function loadActApps() {
+    const c = $('act-apps');
+    c.innerHTML = '<div class="empty">Загрузка...</div>';
+    const res = await sbFetch("activate_apps?select=key,name,subtitle&order=sort.asc,created_at.asc");
+    if (res === null || !Array.isArray(res)) {
+        c.innerHTML = '<div class="empty" style="color:#fca5a5">Ошибка загрузки. Выполните activate_setup.sql в Supabase</div>';
+        return;
+    }
+    actApps = res;
+    if (!res.length) { c.innerHTML = '<div class="empty">Приложений на странице нет</div>'; return; }
+    c.innerHTML = res.map((a, i) => `
+        <div class="ar">
+            <span class="ibox">${ic('grid')}</span>
+            <div class="nm"><b>${escAct(a.name)}</b><span>${escAct(a.subtitle || '')}${a.subtitle ? ' · ' : ''}${escAct(a.key)}</span></div>
+            <button class="ob del" onclick="deleteActApp(${i})">${ic('trash')}</button>
+        </div>`).join('');
+}
+async function deleteActApp(i) {
+    const a = actApps[i];
+    if (!a) return;
+    tg.HapticFeedback.impactOccurred('medium');
+    if (!confirm("Удалить «" + a.name + (a.subtitle ? " — " + a.subtitle : "") + "» со страницы активации?")) return;
+    const res = await sbFetch("activate_apps?key=eq." + encodeURIComponent(a.key), {
+        method: "DELETE",
+        headers: { "Prefer": "return=representation" }
+    });
+    if (res === null) { showToast("Ошибка при удалении"); return; }
+    if (Array.isArray(res) && res.length === 0) { showToast("Не удалось удалить приложение"); return; }
+    showToast("Приложение удалено");
+    loadActApps();
+}
+function openActCreds() {
+    ['ac-old-login', 'ac-old-pass', 'ac-new-login', 'ac-new-pass'].forEach(id => $(id).value = '');
+    openSheet('sheet-actcreds');
+}
+async function saveActCreds() {
+    const ol = $('ac-old-login').value.trim(), op = $('ac-old-pass').value;
+    const nl = $('ac-new-login').value.trim(), np = $('ac-new-pass').value;
+    if (!ol || !op) { showToast("Введите текущие логин и пароль"); return; }
+    if (nl.length < 3) { showToast("Новый логин: минимум 3 символа"); return; }
+    if (np.length < 6) { showToast("Новый пароль: минимум 6 символов"); return; }
+    const btn = $('btn-save-actcreds');
+    btn.disabled = true;
+    const res = await sbFetch("rpc/activate_set_admin", {
+        method: "POST",
+        body: JSON.stringify({ p_old_login: ol, p_old_pass: op, p_new_login: nl, p_new_pass: np })
+    });
+    btn.disabled = false;
+    if (res === 'ok') { closeSheets(); showToast("Данные для входа изменены"); }
+    else if (res === 'bad_old') showToast("Текущие логин или пароль неверны");
+    else if (res === 'bad_new') showToast("Новые данные слишком короткие");
+    else showToast("Ошибка. Выполните activate_setup.sql в Supabase");
 }
 
 loadData();
