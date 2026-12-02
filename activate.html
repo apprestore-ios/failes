@@ -13,6 +13,7 @@
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; min-height:100%; }
+  body { overflow-x:hidden; overflow-y:auto; }
   body {
     background:#070a12; color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
@@ -27,7 +28,7 @@
   .wrap {
     max-width:480px; margin:0 auto; min-height:100vh; min-height:100dvh;
     display:flex; flex-direction:column; gap:16px;
-    padding:max(16px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));
+    padding:max(28px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));
   }
   .glass {
     background:linear-gradient(150deg, rgba(228,238,255,.10), rgba(120,142,180,.04));
@@ -85,7 +86,9 @@
   .btn svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
 
   /* Карточки приложений */
-  .list { display:flex; flex-direction:column; gap:14px; }
+  #content { min-height:0; display:flex; flex-direction:column; }
+  #content[hidden] { display:none !important; }
+  .list { display:flex; flex-direction:column; gap:14px; padding:2px 2px 12px; }
   .card { border-radius:26px; padding:18px; display:flex; flex-direction:column; gap:16px;
     --c1:rgba(115,174,255,.95); --c2:rgba(52,105,194,.9); --tint:rgba(96,165,250,.22);
     border-color:rgba(255,255,255,.16);
@@ -106,16 +109,9 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
   .kind b { color:#fff; font-weight:780; }
 
-  /* Поддержка */
-  .support { margin-top:auto; display:grid; grid-template-columns:1fr 1px 1fr; border-radius:24px; overflow:hidden; }
-  .support a { display:flex; align-items:center; gap:11px; padding:14px; color:var(--text); text-decoration:none; min-width:0; }
-  .support a:active { background:rgba(255,255,255,.07); }
-  .support i { width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-style:normal; font-size:17px; }
-  .support .tg { background:rgba(59,130,246,.2); color:#60a5fa; }
-  .support .sp { background:rgba(167,139,250,.2); color:#a78bfa; }
-  .support b { display:block; font-size:13.5px; white-space:nowrap; }
-  .support small { display:block; font-size:11.5px; color:var(--muted); margin-top:2px; white-space:nowrap; }
-  .support .sep { background:var(--line); margin:12px 0; }
+  /* Ненавязчивая подпись внизу страницы */
+  .footer-note { text-align:center; color:var(--muted); font-size:12px; line-height:1.6; padding:8px 4px 2px; }
+  .footer-note span { color:rgba(220,229,244,.82); font-weight:650; }
 
   /* Вход администратора */
   .adm-toggle { align-self:center; background:none; border:0; padding:6px 10px; font:inherit; font-size:12.5px; font-weight:650; color:var(--muted); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
@@ -134,6 +130,9 @@
   .dialog .gate-err { margin:0; }
   .dialog-x { position:absolute; top:12px; right:12px; width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.06);
     color:var(--muted); font-size:18px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:inherit; }
+  .notice-actions { display:flex; gap:10px; }
+  .notice-actions .btn { flex:1; }
+  .btn.secondary { background:rgba(255,255,255,.07); border-color:var(--line); box-shadow:none; }
   @keyframes fade { from { opacity:0 } to { opacity:1 } }
   @keyframes pop { from { opacity:0; transform:translateY(14px) scale(.97) } to { opacity:1; transform:none } }
 </style>
@@ -165,11 +164,7 @@
     <div class="gate-sub" id="emptyMsg" hidden style="text-align:center;padding:18px 8px;">Приложений для активации пока нет.</div>
   </div>
 
-  <div class="support glass">
-    <a href="https://t.me/apprestore_ios" target="_blank" rel="noopener"><i class="tg">✈</i><span><b>Мы в Telegram</b><small>наш канал</small></span></a>
-    <div class="sep"></div>
-    <a href="https://t.me/dizabled" target="_blank" rel="noopener"><i class="sp">☏</i><span><b>Поддержка</b><small>написать нам</small></span></a>
-  </div>
+  <div class="footer-note"><span>AppRestore IOS</span> · Активация приложений</div>
 </div>
 <div class="modal" id="admModal" aria-hidden="true">
   <div class="dialog glass" role="dialog" aria-modal="true" aria-labelledby="admTitle">
@@ -180,6 +175,14 @@
     <input id="admPass" type="password" autocomplete="off" placeholder="Пароль">
     <div class="gate-err" id="admErr"></div>
     <button type="button" class="btn" id="admBtn">Войти</button>
+  </div>
+</div>
+<div class="modal" id="appNotice" aria-hidden="true">
+  <div class="dialog glass" role="dialog" aria-modal="true" aria-labelledby="appNoticeTitle">
+    <button type="button" class="dialog-x" id="appNoticeClose" aria-label="Закрыть">×</button>
+    <h2 id="appNoticeTitle">Не нашли приложение</h2>
+    <p>Похоже, нужное приложение не установлено на этом iPhone. Установите его и повторите активацию. Если приложение уже установлено, попробуйте ещё раз.</p>
+    <button type="button" class="btn" id="appNoticeOk">Понятно</button>
   </div>
 </div>
 <script>
@@ -208,6 +211,36 @@
 
   function showError(msg) { err.textContent = msg; err.classList.add("show"); }
   function clearError() { err.classList.remove("show"); }
+
+  // Запускаем приложение через скрытый iframe: Safari не показывает системное
+  // окно «адрес недействителен» для неизвестной схемы, а при неудаче показываем своё.
+  var appNotice = document.getElementById("appNotice");
+  function closeAppNotice() { appNotice.classList.remove("show"); appNotice.setAttribute("aria-hidden", "true"); }
+  document.getElementById("appNoticeClose").addEventListener("click", closeAppNotice);
+  document.getElementById("appNoticeOk").addEventListener("click", closeAppNotice);
+  appNotice.addEventListener("click", function(e) { if (e.target === appNotice) closeAppNotice(); });
+  function launchApp(url) {
+    var frame = document.createElement("iframe");
+    frame.style.cssText = "position:absolute;width:0;height:0;border:0;left:-9999px";
+    frame.setAttribute("aria-hidden", "true");
+    document.body.appendChild(frame);
+    var returned = false;
+    var timer = setTimeout(function() {
+      if (!returned && !document.hidden) {
+        appNotice.classList.add("show");
+        appNotice.setAttribute("aria-hidden", "false");
+      }
+      try { frame.remove(); } catch(e) {}
+    }, 1700);
+    document.addEventListener("visibilitychange", function onHide() {
+      if (document.hidden) { returned = true; clearTimeout(timer); try { frame.remove(); } catch(e) {} }
+      document.removeEventListener("visibilitychange", onHide);
+    });
+    try { frame.src = url; } catch(e) {
+      clearTimeout(timer); frame.remove();
+      appNotice.classList.add("show"); appNotice.setAttribute("aria-hidden", "false");
+    }
+  }
 
   function normalize(v) {
     var d = String(v || "").replace(/\D/g, "");
@@ -262,10 +295,11 @@
       head.appendChild(ico);
       head.appendChild(info);
 
-      var go = h("a", "btn");
-      go.setAttribute("href", href);
+      var go = h("button", "btn");
+      go.type = "button";
       go.appendChild(document.createTextNode("Активировать "));
       go.insertAdjacentHTML("beforeend", ARROW);
+      go.addEventListener("click", function () { launchApp(href); });
 
       card.appendChild(head);
       card.appendChild(go);
