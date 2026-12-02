@@ -284,7 +284,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
     <div class="card-h">Страница активации</div>
     <div id="act-apps"><div class="empty">Загрузка...</div></div>
   </div>
-  <div class="card"><div class="row" onclick="openActCreds()"><span class="ibox" style="background:rgba(167,139,250,.18);color:var(--violet)"><svg class="ic"><use href="#i-gear"/></svg></span><div class="t"><b>Вход на странице активации</b><span>Изменить логин и пароль администратора</span></div></div></div>
+  <div class="card"><div class="row" onclick="openActCreds()"><span class="ibox" style="background:rgba(167,139,250,.18);color:var(--violet)"><svg class="ic"><use href="#i-gear"/></svg></span><div class="t"><b>Вход на странице активации</b><span>Посмотреть и изменить логин и пароль</span></div></div></div>
 </section>
 </main>
 
@@ -321,15 +321,11 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 
 <div class="sheet-wrap" id="sheet-actcreds" onclick="if(event.target===this)closeSheets()"><div class="sheet">
   <div class="grab"></div>
-  <h2>Вход на странице активации</h2><p>Укажите текущие данные и задайте новые. Логин от 3 символов, пароль от 6.</p>
-  <label class="fl" for="ac-old-login">Текущий логин</label>
-  <input type="text" id="ac-old-login" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Текущий логин">
-  <label class="fl" for="ac-old-pass">Текущий пароль</label>
-  <input type="password" id="ac-old-pass" class="field" autocomplete="off" placeholder="Текущий пароль">
-  <label class="fl" for="ac-new-login">Новый логин</label>
-  <input type="text" id="ac-new-login" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Новый логин">
-  <label class="fl" for="ac-new-pass">Новый пароль</label>
-  <input type="text" id="ac-new-pass" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Новый пароль">
+  <h2>Вход на странице активации</h2><p>Текущие данные берутся из базы. Измените и сохраните. Логин от 3 символов, пароль от 6.</p>
+  <label class="fl" for="ac-login">Логин</label>
+  <input type="text" id="ac-login" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Загрузка..." disabled>
+  <label class="fl" for="ac-pass">Пароль</label>
+  <input type="text" id="ac-pass" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Загрузка..." disabled>
   <button class="btn" id="btn-save-actcreds" onclick="saveActCreds()"><svg class="ic"><use href="#i-check"/></svg>Сохранить</button>
 </div></div>
 
@@ -1445,27 +1441,31 @@ async function deleteActApp(i) {
     showToast("Приложение удалено");
     loadActApps();
 }
-function openActCreds() {
-    ['ac-old-login', 'ac-old-pass', 'ac-new-login', 'ac-new-pass'].forEach(id => $(id).value = '');
+async function openActCreds() {
+    const l = $('ac-login'), p = $('ac-pass');
+    l.value = ''; p.value = ''; l.disabled = p.disabled = true;
+    l.placeholder = p.placeholder = 'Загрузка...';
     openSheet('sheet-actcreds');
+    const res = await sbFetch("rpc/activate_get_admin", { method: "POST", body: "{}" });
+    if (res === null) { closeSheets(); showToast("Ошибка. Выполните activate_setup.sql в Supabase"); return; }
+    l.disabled = p.disabled = false;
+    l.placeholder = 'Логин'; p.placeholder = 'Пароль';
+    l.value = (res && res.login) || ''; p.value = (res && res.password) || '';
 }
 async function saveActCreds() {
-    const ol = $('ac-old-login').value.trim(), op = $('ac-old-pass').value;
-    const nl = $('ac-new-login').value.trim(), np = $('ac-new-pass').value;
-    if (!ol || !op) { showToast("Введите текущие логин и пароль"); return; }
-    if (nl.length < 3) { showToast("Новый логин: минимум 3 символа"); return; }
-    if (np.length < 6) { showToast("Новый пароль: минимум 6 символов"); return; }
+    const nl = $('ac-login').value.trim(), np = $('ac-pass').value;
+    if (nl.length < 3) { showToast("Логин: минимум 3 символа"); return; }
+    if (np.length < 6) { showToast("Пароль: минимум 6 символов"); return; }
     const btn = $('btn-save-actcreds');
     btn.disabled = true;
     const res = await sbFetch("rpc/activate_set_admin", {
         method: "POST",
-        body: JSON.stringify({ p_old_login: ol, p_old_pass: op, p_new_login: nl, p_new_pass: np })
+        body: JSON.stringify({ p_login: nl, p_pass: np })
     });
     btn.disabled = false;
-    if (res === 'ok') { closeSheets(); showToast("Данные для входа изменены"); }
-    else if (res === 'bad_old') showToast("Текущие логин или пароль неверны");
-    else if (res === 'bad_new') showToast("Новые данные слишком короткие");
-    else showToast("Ошибка. Выполните activate_setup.sql в Supabase");
+    if (res === 'ok') { closeSheets(); showToast("Данные для входа сохранены"); }
+    else if (res === 'bad_new') showToast("Логин или пароль слишком короткие");
+    else showToast("Ошибка сохранения");
 }
 
 loadData();
