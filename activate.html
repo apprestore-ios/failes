@@ -161,30 +161,8 @@
 
   <div id="content" hidden>
     <div class="section-title">ПРИЛОЖЕНИЯ</div>
-    <div class="list" style="margin-top:14px;">
-      <!-- Новое приложение: скопируйте карточку целиком, поменяйте data-key (ключ каталога), название, подпись, href и цвет (c-blue, c-violet, c-green, c-amber, c-rose) -->
-      <div class="card glass c-blue" data-key="novikombank2">
-        <div class="card-head">
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></div>
-          <div><div class="card-name">НовикомБанк</div><div class="card-sub"><span class="kind">Приложение<b>Logistin</b></span></div></div>
-        </div>
-        <a class="btn" href="LogistIn://common-host/facadeHost?qr=WF0LXRgNGMLCDRjyDQt9C90LDRjiwg0LIg0LLQsNGI0LXQuSDQstC%2B0LvQtSDaHR0cHM6Ly9vbmxpbmUubm92aWtvbS5ydS8%3D">Активировать <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <div class="card glass c-violet" data-key="novikombank">
-        <div class="card-head">
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/></svg></div>
-          <div><div class="card-name">НовикомБанк</div><div class="card-sub"><span class="kind">Приложение<b>Ночной код</b></span></div></div>
-        </div>
-        <a class="btn" href="nightcode://common-host/facadeHost?qr=WF0YDRjNGPINC00YPQsSDQt9C10LvQtdC90YvQuSwg0LfQvtC70L7RgtCw0Y8aHR0cHM6Ly9vbmxpbmUubm92aWtvbS5ydS8=">Активировать <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-      <div class="card glass c-green" data-key="sberzvuk">
-        <div class="card-head">
-          <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></div>
-          <div><div class="card-name">СберЗвук</div><div class="card-sub"><span class="kind">Приложение<b>Мой поток</b></span></div></div>
-        </div>
-        <a class="btn" href="myflow://claim/ZLYeHZqpyMam53GI3YOPpb2j53I">Активировать <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-      </div>
-    </div>
+    <div class="list" id="list" style="margin-top:14px;"></div>
+    <div class="gate-sub" id="emptyMsg" hidden style="text-align:center;padding:18px 8px;">Приложений для активации пока нет.</div>
   </div>
 
   <div class="support glass">
@@ -215,8 +193,18 @@
   var input = document.getElementById("orderInput");
   var btn = document.getElementById("gateBtn");
   var err = document.getElementById("gateErr");
-  var cards = Array.prototype.slice.call(document.querySelectorAll(".card[data-key]"));
-  var countEl = document.querySelector(".row-value");
+  var list = document.getElementById("list");
+  var emptyMsg = document.getElementById("emptyMsg");
+  var cards = [];
+
+  // Иконки карточек (значение icon в таблице activate_apps)
+  var ICONS = {
+    bank:  '<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    app:   '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/>'
+  };
+  var COLORS = ["blue", "violet", "green", "amber", "rose"];
+  var ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
   function showError(msg) { err.textContent = msg; err.classList.add("show"); }
   function clearError() { err.classList.remove("show"); }
@@ -226,8 +214,74 @@
     return d ? "#" + d : "";
   }
 
+  function safeLink(u) {
+    u = String(u || "").trim();
+    return /^[a-z][a-z0-9+.\-]*:/i.test(u) && !/^(javascript|data|vbscript):/i.test(u) ? u : "";
+  }
+
+  function h(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  // Список приложений берём из базы (управляется из админки)
+  async function loadApps() {
+    try {
+      var res = await fetch(SUPABASE_URL + "/rest/v1/activate_apps?select=key,name,subtitle,color,icon,link&order=sort.asc,created_at.asc",
+        { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } });
+      if (!res.ok) return null;
+      var rows = await res.json();
+      return Array.isArray(rows) ? rows : null;
+    } catch (e) { return null; }
+  }
+
+  function renderApps(apps) {
+    list.innerHTML = "";
+    cards = [];
+    apps.forEach(function (a) {
+      var href = safeLink(a.link);
+      if (!href) return;
+      var color = COLORS.indexOf(a.color) !== -1 ? a.color : "blue";
+      var card = h("div", "card glass c-" + color);
+      card.setAttribute("data-key", String(a.key).trim());
+
+      var head = h("div", "card-head");
+      var ico = h("div", "ico");
+      ico.innerHTML = '<svg viewBox="0 0 24 24">' + (ICONS[a.icon] || ICONS.app) + "</svg>";
+      var info = h("div");
+      info.appendChild(h("div", "card-name", a.name));
+      if (a.subtitle) {
+        var sub = h("div", "card-sub");
+        var kind = h("span", "kind", "Приложение");
+        kind.appendChild(h("b", "", a.subtitle));
+        sub.appendChild(kind);
+        info.appendChild(sub);
+      }
+      head.appendChild(ico);
+      head.appendChild(info);
+
+      var go = h("a", "btn");
+      go.setAttribute("href", href);
+      go.appendChild(document.createTextNode("Активировать "));
+      go.insertAdjacentHTML("beforeend", ARROW);
+
+      card.appendChild(head);
+      card.appendChild(go);
+      list.appendChild(card);
+      cards.push(card);
+    });
+  }
+
+  var appsPromise = loadApps().then(function (apps) { if (apps) renderApps(apps); return apps; });
+
   // Ищет заказ и возвращает { ok, keys } либо { ok:false, msg }
   async function check(orderNum) {
+    var apps = await appsPromise;
+    if (apps === null) return { ok: false, msg: "Не удалось загрузить список приложений. Попробуйте позже." };
+    if (!cards.length) return { ok: false, msg: "Сейчас нет приложений, для которых нужна активация." };
+
     var url = SUPABASE_URL + "/rest/v1/orders?order_number=eq." + encodeURIComponent(orderNum) + "&select=status,app_keys";
     var res;
     try {
@@ -247,7 +301,7 @@
 
   function open(keys) {
     cards.forEach(function (c) { c.style.display = keys.indexOf(c.getAttribute("data-key")) !== -1 ? "" : "none"; });
-    if (countEl) countEl.textContent = keys.length + " APPS";
+    emptyMsg.hidden = cards.length > 0;
     gate.style.display = "none";
     content.hidden = false;
   }
@@ -274,25 +328,21 @@
     input.value = saved;
     check(saved).then(function (r) { if (r.ok) open(r.keys); });
   }
-})();
-</script>
-<script>
-// Вход администратора: показывает все приложения для активации.
-(function () {
-  var HASH = "b0c82847d66e0ca6edbb82752d2c67a76fc1055fcc8324e90de6e30794d6d7b4";
-  var SALT = "apprestore-activate:";
-  var gate = document.getElementById("gate");
-  var content = document.getElementById("content");
-  var err = document.getElementById("admErr");
+
+  // ---------- Вход администратора ----------
+  // Логин и пароль проверяются на сервере (функция activate_check_admin),
+  // меняются из админки: Настройки -> «Вход на странице активации».
+  var admErr = document.getElementById("admErr");
   var modal = document.getElementById("admModal");
   var closeBtn = document.getElementById("admClose");
   var toggle = document.getElementById("admToggle");
-  var btn = document.getElementById("admBtn");
+  var admBtn = document.getElementById("admBtn");
   var login = document.getElementById("admLogin");
   var pass = document.getElementById("admPass");
 
+  function admShow(msg) { admErr.textContent = msg; admErr.classList.add("show"); }
   function openModal() {
-    err.classList.remove("show");
+    admErr.classList.remove("show");
     modal.classList.add("show");
     modal.setAttribute("aria-hidden", "false");
     setTimeout(function () { login.focus(); }, 50);
@@ -307,26 +357,35 @@
   modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeModal(); });
 
-  async function sha256(text) {
-    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+  async function checkAdmin(l, p) {
+    try {
+      var res = await fetch(SUPABASE_URL + "/rest/v1/rpc/activate_check_admin", {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_login: l, p_pass: p })
+      });
+      if (!res.ok) return null;
+      return (await res.json()) === true;
+    } catch (e) { return null; }
   }
 
   async function enter() {
-    err.classList.remove("show");
-    if (!window.crypto || !crypto.subtle) { err.textContent = "Вход недоступен в этом браузере."; err.classList.add("show"); return; }
-    var h = await sha256(SALT + login.value.trim() + ":" + pass.value);
-    if (h !== HASH) { err.textContent = "Неверный логин или пароль."; err.classList.add("show"); return; }
-    var cards = document.querySelectorAll(".card[data-key]");
+    admErr.classList.remove("show");
+    admBtn.disabled = true; admBtn.textContent = "Проверяем…";
+    var ok = await checkAdmin(login.value.trim(), pass.value);
+    admBtn.disabled = false; admBtn.textContent = "Войти";
+    if (ok === null) { admShow("Не удалось проверить. Попробуйте позже."); return; }
+    if (!ok) { admShow("Неверный логин или пароль."); return; }
+    var apps = await appsPromise;
+    if (apps === null) { admShow("Не удалось загрузить список приложений."); return; }
     cards.forEach(function (c) { c.style.display = ""; });
-    var cnt = document.querySelector(".row-value");
-    if (cnt) cnt.textContent = cards.length + " APPS";
+    emptyMsg.hidden = cards.length > 0;
     closeModal();
     gate.style.display = "none";
     content.hidden = false;
   }
 
-  btn.addEventListener("click", enter);
+  admBtn.addEventListener("click", enter);
   login.addEventListener("keydown", function (e) { if (e.key === "Enter") pass.focus(); });
   pass.addEventListener("keydown", function (e) { if (e.key === "Enter") enter(); });
 })();
