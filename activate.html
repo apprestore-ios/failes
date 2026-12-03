@@ -117,7 +117,6 @@
   .exit:active { opacity:.75; }
   .exit svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
   html { overscroll-behavior:none; }
-  .wrap { touch-action:none; }
   #content .list { touch-action:pan-y; overscroll-behavior:none; }
   /* пока восстанавливаем вход после обновления, не показываем окно входа */
   html.restoring #gate { visibility:hidden; }
@@ -273,10 +272,16 @@
       }
       try { frame.remove(); } catch(e) {}
     }, 1700);
-    document.addEventListener("visibilitychange", function onHide() {
-      if (document.hidden) { returned = true; clearTimeout(timer); try { frame.remove(); } catch(e) {} }
-      document.removeEventListener("visibilitychange", onHide);
-    });
+    function opened() {
+      returned = true; clearTimeout(timer); try { frame.remove(); } catch(e) {}
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", opened);
+      window.removeEventListener("blur", opened);
+    }
+    function onVis() { if (document.hidden) opened(); }
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", opened);
+    window.addEventListener("blur", opened);
     try { frame.src = url; } catch(e) {
       clearTimeout(timer); frame.remove();
       appNotice.classList.add("show"); appNotice.setAttribute("aria-hidden", "false");
@@ -377,9 +382,23 @@
   function open(keys) {
     cards.forEach(function (c) { c.style.display = keys.indexOf(c.getAttribute("data-key")) !== -1 ? "" : "none"; });
     emptyMsg.hidden = cards.length > 0;
+    resetViewport();
     gate.style.display = "none";
     content.hidden = false;
     document.documentElement.classList.remove("restoring");
+  }
+
+  // iOS: после закрытия клавиатуры страница может остаться сдвинутой, и касания
+  // попадают мимо кнопок (например, в «Поддержку» внизу). Сбрасываем сдвиг.
+  function resetViewport() {
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+    [0, 80, 300, 700].forEach(function (t) { setTimeout(function () { window.scrollTo(0, 0); document.body.scrollTop = 0; document.documentElement.scrollTop = 0; }, t); });
+  }
+  document.addEventListener("focusout", function () { setTimeout(function () { window.scrollTo(0, 0); }, 120); });
+  if (window.visualViewport) {
+    var fixVV = function () { if (!/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) window.scrollTo(0, 0); };
+    window.visualViewport.addEventListener("resize", fixVV);
+    window.visualViewport.addEventListener("scroll", fixVV);
   }
 
   function goHome() {
@@ -485,6 +504,7 @@
     emptyMsg.hidden = cards.length > 0;
     closeModal();
     try { sessionStorage.setItem(ADM_KEY, "1"); localStorage.removeItem(STORE_KEY); } catch (e) {}
+    resetViewport();
     gate.style.display = "none";
     content.hidden = false;
   }
