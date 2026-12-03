@@ -234,21 +234,20 @@
   var emptyMsg = document.getElementById("emptyMsg");
   var cards = [];
 
-  // Иконки карточек (значение icon в таблице activate_apps)
-  var ICONS = {
-    bank:  '<path d="M3 10l9-6 9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/>',
-    music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
-    app:   '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/>'
-  };
-  // Иконки приложений берём из GitHub-релиза «Логотипы» (как в каталоге).
-  // В колонке icon можно указать имя файла (sber.png) или полную ссылку.
+  // Иконки берутся только из кода, в Supabase они не хранятся.
+  // По умолчанию: файл «<ключ>.png» из GitHub-релиза «Логотипы».
+  // Если файл назван иначе, впишите ниже: ключ приложения -> имя файла или полная ссылка https://...
+  // Если иконка не нашлась, у карточки её просто не будет.
   var ICON_BASE = "https://github.com/apprestore-ios/failes/releases/download/Логотипы/";
-  function iconUrl(v) {
-    v = String(v || "").trim();
-    if (!v || ICONS[v]) return "";
+  var APP_ICONS = {
+    // sberfinansy: "sber.png",
+    // mobio: "sbermobail_mobio.png",
+    // myapp: "https://example.com/icon.png"
+  };
+  function iconUrl(key) {
+    var v = String(APP_ICONS[key] || "").trim();
     if (/^https:\/\//i.test(v)) return v;
-    if (/\.(png|jpe?g|webp|svg)$/i.test(v)) return ICON_BASE + encodeURIComponent(v);
-    return "";
+    return ICON_BASE + encodeURIComponent(v || key + ".png");
   }
   var COLORS = ["blue", "violet", "green", "amber", "rose"];
   var ARROW = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -283,7 +282,7 @@
   // Список приложений берём из базы (управляется из админки)
   async function loadApps() {
     try {
-      var res = await fetch(SUPABASE_URL + "/rest/v1/activate_apps?select=key,name,subtitle,color,icon,link&order=sort.asc,created_at.asc",
+      var res = await fetch(SUPABASE_URL + "/rest/v1/activate_apps?select=key,name,subtitle,color,link&order=sort.asc,created_at.asc",
         { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } });
       if (!res.ok) return null;
       var rows = await res.json();
@@ -302,19 +301,12 @@
       card.setAttribute("data-key", String(a.key).trim());
 
       var head = h("div", "card-head");
-      var ico = h("div", "ico");
-      var svgIcon = '<svg viewBox="0 0 24 24">' + (ICONS[a.icon] || ICONS.app) + "</svg>";
-      var src = iconUrl(a.icon);
-      if (src) {
-        var img = document.createElement("img");
-        img.alt = "";
-        img.onerror = function () { ico.classList.remove("has-img"); ico.innerHTML = svgIcon; };
-        img.src = src;
-        ico.classList.add("has-img");
-        ico.appendChild(img);
-      } else {
-        ico.innerHTML = svgIcon;
-      }
+      var ico = h("div", "ico has-img");
+      var img = document.createElement("img");
+      img.alt = "";
+      img.onerror = function () { ico.remove(); };
+      img.src = iconUrl(String(a.key).trim());
+      ico.appendChild(img);
       var info = h("div");
       info.appendChild(h("div", "card-name", a.name));
       if (a.subtitle) {
