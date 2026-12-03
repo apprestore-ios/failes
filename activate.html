@@ -110,9 +110,16 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
   .kind b { color:#fff; font-weight:780; }
 
-  /* Ненавязчивая подпись внизу страницы */
-  .footer-note { flex:0 0 auto; text-align:center; color:var(--muted); font-size:12px; line-height:1.6; padding:8px 4px 2px; }
-  .footer-note span { color:rgba(220,229,244,.82); font-weight:650; }
+  /* Контакты в нижней части главной */
+  .support { flex:0 0 auto; display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr); align-items:stretch; border-radius:24px; overflow:hidden; }
+  .support a { display:flex; align-items:center; gap:10px; min-width:0; padding:12px 14px; color:var(--text); text-decoration:none; }
+  .support a:active { background:rgba(255,255,255,.07); }
+  .support i { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:0 0 36px; font-style:normal; font-size:16px; }
+  .support .tg { background:rgba(59,130,246,.2); color:#60a5fa; }
+  .support .sp { background:rgba(167,139,250,.2); color:#a78bfa; }
+  .support b { display:block; font-size:13px; white-space:nowrap; }
+  .support small { display:block; font-size:11px; color:var(--muted); margin-top:2px; white-space:nowrap; }
+  .support .sep { background:var(--line); margin:10px 0; }
 
   /* Вход администратора */
   .adm-toggle { align-self:center; background:none; border:0; padding:6px 10px; font:inherit; font-size:12.5px; font-weight:650; color:var(--muted); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
@@ -142,7 +149,10 @@
     .gate-sub { line-height:1.38; }
     .gate input { min-height:48px; }
     .btn { min-height:48px; }
-    .footer-note { padding:2px; }
+    .support a { padding:10px 11px; gap:8px; }
+    .support i { width:32px; height:32px; flex-basis:32px; font-size:14px; }
+    .support b { font-size:12px; }
+    .support small { font-size:10px; }
   }
   @keyframes fade { from { opacity:0 } to { opacity:1 } }
   @keyframes pop { from { opacity:0; transform:translateY(14px) scale(.97) } to { opacity:1; transform:none } }
@@ -175,7 +185,11 @@
     <div class="gate-sub" id="emptyMsg" hidden style="text-align:center;padding:18px 8px;">Приложений для активации пока нет.</div>
   </div>
 
-  <div class="footer-note"><span>AppRestore IOS</span> · Активация приложений</div>
+  <div class="support glass">
+    <a href="https://t.me/apprestore_ios" target="_blank" rel="noopener"><i class="tg">✈</i><span><b>Мы в Telegram</b><small>наш канал</small></span></a>
+    <div class="sep"></div>
+    <a href="https://t.me/dizabled" target="_blank" rel="noopener"><i class="sp">☏</i><span><b>Поддержка</b><small>написать нам</small></span></a>
+  </div>
 </div>
 <div class="modal" id="admModal" aria-hidden="true">
   <div class="dialog glass" role="dialog" aria-modal="true" aria-labelledby="admTitle">
