@@ -146,6 +146,7 @@
   .dialog p { margin:-6px 0 0; font-size:13px; line-height:1.5; color:var(--muted); }
   .dialog input { width:100%; min-height:52px; padding:12px 16px; border-radius:16px; font-size:16px; font-weight:650; letter-spacing:.02em; color:#fff;
     background:rgba(6,10,20,.6); border:1px solid rgba(226,236,255,.2); outline:none; font-family:inherit; transition:border-color .2s, box-shadow .2s; }
+  .dialog input.masked { -webkit-text-security:disc; text-security:disc; }
   .dialog input::placeholder { color:rgba(142,155,179,.55); }
   .dialog input:focus { border-color:rgba(106,168,255,.85); box-shadow:0 0 0 4px rgba(106,168,255,.14); }
   .dialog .gate-err { margin:0; }
@@ -212,8 +213,8 @@
     <button type="button" class="dialog-x" id="admClose" aria-label="Закрыть">×</button>
     <h2 id="admTitle">Вход администратора</h2>
     <p>Откроет все приложения для активации.</p>
-    <input id="admLogin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Логин">
-    <input id="admPass" type="password" autocomplete="off" placeholder="Пароль">
+    <input id="admLogin" name="adm_l_x1" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Логин">
+    <input id="admPass" name="adm_p_x2" type="text" class="masked" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="Пароль">
     <div class="gate-err" id="admErr"></div>
     <button type="button" class="btn" id="admBtn">Войти</button>
   </div>
