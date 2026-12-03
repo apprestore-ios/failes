@@ -89,8 +89,8 @@
   #content { min-height:0; flex:1 1 auto; display:flex; flex-direction:column; overflow:hidden; }
   #content .list { min-height:0; flex:1 1 auto; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   #content[hidden] { display:none !important; }
-  .list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-content:start; padding:2px 2px 12px; }
-  .card { min-width:0; border-radius:24px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:16px;
+  .list { display:flex; flex-direction:column; gap:10px; padding:2px 2px 12px; }
+  .card { border-radius:22px; padding:13px 14px; display:flex; flex-direction:column; gap:11px;
     --c1:rgba(115,174,255,.95); --c2:rgba(52,105,194,.9); --tint:rgba(96,165,250,.22);
     border-color:rgba(255,255,255,.16);
     background:linear-gradient(150deg,var(--tint),rgba(115,137,174,.04) 60%); }
@@ -99,22 +99,28 @@
   .c-green  { --c1:rgba(94,214,160,.95);  --c2:rgba(30,138,100,.9);  --tint:rgba(74,222,128,.18); --ic:#86efac; }
   .c-amber  { --c1:rgba(251,191,90,.95);  --c2:rgba(200,120,20,.9);  --tint:rgba(251,191,36,.18); --ic:#fcd34d; }
   .c-rose   { --c1:rgba(251,130,150,.95); --c2:rgba(190,60,90,.9);   --tint:rgba(244,114,182,.18); --ic:#fda4af; }
-  .card-head { display:flex; align-items:flex-start; gap:10px; min-width:0; }
-  .card-info { min-width:0; flex:1 1 auto; }
-  .ico { flex:0 0 46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; color:#fff;
-    background:linear-gradient(145deg,var(--c1),var(--c2)); border:1px solid rgba(255,255,255,.3);
-    box-shadow:0 8px 18px var(--tint), inset 0 1px 0 rgba(255,255,255,.38); }
-  .ico svg { width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
-  .card-name { font-size:17px; font-weight:800; letter-spacing:-.03em; line-height:1.12; color:#fff; overflow-wrap:anywhere; }
-  .card-name.accent { background:linear-gradient(90deg,#fff,var(--ic,#9cc4ff)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .card-note { margin-top:3px; font-size:11.5px; line-height:1.3; color:var(--muted); overflow-wrap:anywhere; }
-  .card .btn { min-height:42px; padding:8px 10px; border-radius:14px; font-size:14px; gap:6px; }
-  .card .btn svg { width:16px; height:16px; }
-  .card-sub { margin-top:4px; font-size:13px; line-height:1.3; color:rgba(226,234,248,.85); overflow-wrap:anywhere; }
-  .kind { display:inline-flex; align-items:center; gap:8px; padding:6px 13px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.01em; color:#cdbdff;
+  .card-head { display:flex; align-items:center; gap:12px; }
+  .ico { flex:0 0 44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; color:var(--ic,#8ec0ff);
+    background:rgba(8,13,25,.5); border:1px solid rgba(255,255,255,.14); box-shadow:inset 0 1px 0 rgba(255,255,255,.12); }
+  .ico svg { width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  .card-name { font-size:16px; font-weight:780; letter-spacing:-.02em; }
+  .card-sub { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px; font-size:13px; color:rgba(226,234,248,.85); }
+  .card .btn { min-height:42px; padding:8px 14px; border-radius:14px; font-size:14.5px; }
+  .kind { display:inline-flex; align-items:center; gap:8px; padding:4px 11px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.01em; color:#cdbdff;
     background:linear-gradient(135deg,rgba(167,139,250,.22),rgba(124,92,230,.12)); border:1px solid rgba(176,152,255,.42);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.14); }
   .kind b { color:#fff; font-weight:780; }
+  .sec-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 2px 0; }
+  .sec-row .section-title { margin:0 6px; }
+  .exit { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px; font:inherit; font-size:12.5px; font-weight:750; color:#cfe2ff; cursor:pointer;
+    background:rgba(106,168,255,.14); border:1px solid rgba(106,168,255,.32); }
+  .exit:active { opacity:.75; }
+  .exit svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  html { overscroll-behavior:none; }
+  .wrap { touch-action:none; }
+  #content .list { touch-action:pan-y; overscroll-behavior:none; }
+  /* пока восстанавливаем вход после обновления, не показываем окно входа */
+  html.restoring #gate { visibility:hidden; }
 
   /* Контакты в нижней части главной */
   .support { flex:0 0 auto; display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr); align-items:stretch; border-radius:24px; overflow:hidden; }
@@ -186,8 +192,11 @@
   </div>
 
   <div id="content" hidden>
-    <div class="section-title">ПРИЛОЖЕНИЯ</div>
-    <div class="list" id="list" style="margin-top:14px;"></div>
+    <div class="sec-row">
+      <div class="section-title">ПРИЛОЖЕНИЯ</div>
+      <button type="button" class="exit" id="exitBtn"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>На главную</button>
+    </div>
+    <div class="list" id="list" style="margin-top:12px;"></div>
     <div class="gate-sub" id="emptyMsg" hidden style="text-align:center;padding:18px 8px;">Приложений для активации пока нет.</div>
   </div>
 
@@ -221,6 +230,7 @@
   var SUPABASE_URL = "https://gwypxcdnefxlhwvtkvkc.supabase.co";
   var SUPABASE_KEY = "sb_publishable_x-5_3tc8EOyJDb06MH5XWg_bsGu1qfg";
   var STORE_KEY = "apprestore_activation_order";
+  var ADM_KEY = "apprestore_activation_admin";
 
   var gate = document.getElementById("gate");
   var content = document.getElementById("content");
@@ -314,16 +324,14 @@
       var head = h("div", "card-head");
       var ico = h("div", "ico");
       ico.innerHTML = '<svg viewBox="0 0 24 24">' + (ICONS[a.icon] || ICONS.app) + "</svg>";
-      var info = h("div", "card-info");
-      // «Название (Приложение)»: то, что в скобках, — главный заголовок с акцентом
-      var nm = String(a.name || "").match(/^(.*?)\s*[(\uFF08]\s*(.+?)\s*[)\uFF09]\s*$/);
-      if (nm && nm[2]) {
-        info.appendChild(h("div", "card-name accent", nm[2]));
-        if (nm[1]) info.appendChild(h("div", "card-sub", nm[1]));
-        if (a.subtitle) info.appendChild(h("div", "card-note", a.subtitle));
-      } else {
-        info.appendChild(h("div", "card-name", a.name));
-        if (a.subtitle) info.appendChild(h("div", "card-sub", a.subtitle));
+      var info = h("div");
+      info.appendChild(h("div", "card-name", a.name));
+      if (a.subtitle) {
+        var sub = h("div", "card-sub");
+        var kind = h("span", "kind", "Приложение");
+        kind.appendChild(h("b", "", a.subtitle));
+        sub.appendChild(kind);
+        info.appendChild(sub);
       }
       head.appendChild(ico);
       head.appendChild(info);
@@ -371,7 +379,20 @@
     emptyMsg.hidden = cards.length > 0;
     gate.style.display = "none";
     content.hidden = false;
+    document.documentElement.classList.remove("restoring");
   }
+
+  function goHome() {
+    try { localStorage.removeItem(STORE_KEY); sessionStorage.removeItem(ADM_KEY); } catch (e) {}
+    content.hidden = true;
+    gate.style.display = "";
+    document.documentElement.classList.remove("restoring");
+    input.value = "";
+    clearError();
+    cards.forEach(function (c) { c.style.display = ""; });
+    list.scrollTop = 0;
+  }
+  document.getElementById("exitBtn").addEventListener("click", goHome);
 
   async function submit() {
     clearError();
@@ -381,7 +402,7 @@
     var r = await check(num);
     btn.disabled = false; btn.textContent = "Войти";
     if (!r.ok) { showError(r.msg); try { localStorage.removeItem(STORE_KEY); } catch (e) {} return; }
-    try { localStorage.setItem(STORE_KEY, num); } catch (e) {}
+    try { localStorage.setItem(STORE_KEY, num); sessionStorage.removeItem(ADM_KEY); } catch (e) {}
     open(r.keys);
   }
 
@@ -391,9 +412,24 @@
   // Повторный вход: запоминаем номер, но каждый раз перепроверяем в базе
   var saved = "";
   try { saved = localStorage.getItem(STORE_KEY) || ""; } catch (e) {}
-  if (saved) {
+  var wasAdmin = false;
+  try { wasAdmin = sessionStorage.getItem(ADM_KEY) === "1"; } catch (e) {}
+  if (wasAdmin) {
+    document.documentElement.classList.add("restoring");
+    appsPromise.then(function (apps) {
+      if (apps === null) { document.documentElement.classList.remove("restoring"); return; }
+      cards.forEach(function (c) { c.style.display = ""; });
+      emptyMsg.hidden = cards.length > 0;
+      gate.style.display = "none";
+      content.hidden = false;
+      document.documentElement.classList.remove("restoring");
+    });
+  } else if (saved) {
     input.value = saved;
-    check(saved).then(function (r) { if (r.ok) open(r.keys); });
+    document.documentElement.classList.add("restoring");
+    check(saved).then(function (r) {
+      if (r.ok) open(r.keys); else document.documentElement.classList.remove("restoring");
+    });
   }
 
   // ---------- Вход администратора ----------
@@ -448,6 +484,7 @@
     cards.forEach(function (c) { c.style.display = ""; });
     emptyMsg.hidden = cards.length > 0;
     closeModal();
+    try { sessionStorage.setItem(ADM_KEY, "1"); localStorage.removeItem(STORE_KEY); } catch (e) {}
     gate.style.display = "none";
     content.hidden = false;
   }
@@ -459,7 +496,8 @@
   // Отключаем двойной тап/жесты масштабирования и прокрутку фона.
   document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive:false });
   document.addEventListener("touchmove", function (e) {
-    if (!e.target.closest("#content .list")) e.preventDefault();
+    var l = e.target.closest("#content .list");
+    if (!l || l.scrollHeight <= l.clientHeight + 1) e.preventDefault();
   }, { passive:false });
 })();
 </script>
