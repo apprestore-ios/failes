@@ -216,14 +216,6 @@
     <button type="button" class="btn" id="admBtn">Войти</button>
   </div>
 </div>
-<div class="modal" id="appNotice" aria-hidden="true">
-  <div class="dialog glass" role="dialog" aria-modal="true" aria-labelledby="appNoticeTitle">
-    <button type="button" class="dialog-x" id="appNoticeClose" aria-label="Закрыть">×</button>
-    <h2 id="appNoticeTitle">Не нашли приложение</h2>
-    <p>Похоже, нужное приложение не установлено на этом iPhone. Установите его и повторите активацию. Если приложение уже установлено, попробуйте ещё раз.</p>
-    <button type="button" class="btn" id="appNoticeOk">Понятно</button>
-  </div>
-</div>
 <script>
 (function () {
   var SUPABASE_URL = "https://gwypxcdnefxlhwvtkvkc.supabase.co";
@@ -254,38 +246,9 @@
 
   // Запускаем приложение через скрытый iframe: Safari не показывает системное
   // окно «адрес недействителен» для неизвестной схемы, а при неудаче показываем своё.
-  var appNotice = document.getElementById("appNotice");
-  function closeAppNotice() { appNotice.classList.remove("show"); appNotice.setAttribute("aria-hidden", "true"); }
-  document.getElementById("appNoticeClose").addEventListener("click", closeAppNotice);
-  document.getElementById("appNoticeOk").addEventListener("click", closeAppNotice);
-  appNotice.addEventListener("click", function(e) { if (e.target === appNotice) closeAppNotice(); });
   function launchApp(url) {
-    var frame = document.createElement("iframe");
-    frame.style.cssText = "position:absolute;width:0;height:0;border:0;left:-9999px";
-    frame.setAttribute("aria-hidden", "true");
-    document.body.appendChild(frame);
-    var returned = false;
-    var timer = setTimeout(function() {
-      if (!returned && !document.hidden) {
-        appNotice.classList.add("show");
-        appNotice.setAttribute("aria-hidden", "false");
-      }
-      try { frame.remove(); } catch(e) {}
-    }, 1700);
-    function opened() {
-      returned = true; clearTimeout(timer); try { frame.remove(); } catch(e) {}
-      document.removeEventListener("visibilitychange", onVis);
-      window.removeEventListener("pagehide", opened);
-      window.removeEventListener("blur", opened);
-    }
-    function onVis() { if (document.hidden) opened(); }
-    document.addEventListener("visibilitychange", onVis);
-    window.addEventListener("pagehide", opened);
-    window.addEventListener("blur", opened);
-    try { frame.src = url; } catch(e) {
-      clearTimeout(timer); frame.remove();
-      appNotice.classList.add("show"); appNotice.setAttribute("aria-hidden", "false");
-    }
+    // Прямой переход по ссылке, как в адресной строке браузера.
+    window.location.href = url;
   }
 
   function normalize(v) {
