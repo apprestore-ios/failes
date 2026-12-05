@@ -263,6 +263,14 @@
       .app-grid-subname { font-size: 11px; font-weight: 500; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; line-height: 1.2; margin-top: 2px; letter-spacing: -0.2px; }
       .app-grid-version { font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.2; }
       
+      /* Каталог: вертикальные карточки (пропорции как на фото) и круглая кнопка «+» */
+      #appListContainer .app-grid-card { border-radius: 28px; padding: 12px 10px 10px; align-items: center; gap: 6px; aspect-ratio: 525 / 564; min-height: 0; }
+      #appListContainer .app-grid-icon { width: 64px; height: 64px; }
+      #appListContainer .app-grid-name, #appListContainer .app-grid-subname { text-align: center; }
+      .app-grid-bottom { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 4px 4px 4px 6px; border-radius: 99px; background: rgba(0,0,0,0.28); }
+      .app-cart-btn { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #2563eb); border: 1px solid rgba(255,255,255,0.25); color: #ffffff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.5); }
+      .app-cart-btn:active { transform: scale(0.92); }
+      .app-cart-btn.in-cart { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.5); color: #4ade80; box-shadow: none; }
       .app-grid-btn { width: 100%; padding: 7px 4px; border-radius: 10px; background: var(--btn-install-bg); border: 1px solid var(--btn-install-border); color: var(--btn-install-color); font-size: 11.5px; font-weight: 650; margin-top: 0; cursor: pointer; transition: all 0.2s; }
       .app-grid-btn.in-cart { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.5); color: #4ade80; }
       .app-grid-btn.installed { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.5); color: #4ade80; font-size: 14px; font-weight: 800; }
@@ -1935,20 +1943,20 @@ function generateAppsGrid() {
         <div class="app-grid-card ${isVisible ? '' : 'app-unavailable'}" id="appCard_${app.key}" data-key="${app.key}" data-category="${app.category}">
             <span class="app-sale-badge ${price < BASE_PRICE ? 'visible' : ''}" id="gridSale_${app.key}">SALE</span>
             <span class="app-new-badge ${isNew ? 'visible' : ''}" id="gridNew_${app.key}">NEW</span>
-            <div style="display: flex; flex-direction: row; align-items: stretch; gap: 10px; width: 100%; flex: 1;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; flex: 1; min-width: 0;">
                 <img loading="lazy" src="${app.icon}" class="app-grid-icon" alt="${app.name}">
-                <div style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; overflow: hidden; width: 100%; justify-content: flex-start; min-width: 0; flex: 1;">
+                <div style="display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; width: 100%; min-width: 0;">
                     <div class="app-grid-name">${mainName}</div>
                     ${subName ? '<div class="app-grid-subname">' + subName + '</div>' : ''}
                     <div class="app-grid-version">${app.ios}</div>
                 </div>
             </div>
-            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 4px;">
+            <div class="app-grid-bottom">
                 <div class="app-price-tag" id="gridPrice_${app.key}" style="margin-top: 0;">${priceHtml}</div>
                 <button type="button" class="app-cart-btn ${isInCart ? 'in-cart' : ''}" id="gridBtn_${app.key}" onclick="toggleCart('${app.key}', this)">
                     ${isInCart 
-                        ? '<span style="font-size: 16px; font-weight: 800;">✓</span>' 
-                        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'}
+                        ? '<span style="font-size: 18px; font-weight: 800;">✓</span>' 
+                        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'}
                 </button>
             </div>
         </div>`;
@@ -2272,8 +2280,8 @@ function updateCartUI() {
         if (btn) {
             const inCart = cartItems.has(app.key);
             const expectedHtml = inCart 
-                ? '<span style="font-size: 16px; font-weight: 800;">✓</span>' 
-                : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>';
+                ? '<span style="font-size: 18px; font-weight: 800;">✓</span>' 
+                : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
             
             if (btn.innerHTML.trim() !== expectedHtml.trim()) {
                 btn.classList.toggle("in-cart", inCart);
