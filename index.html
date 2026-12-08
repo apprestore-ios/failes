@@ -201,6 +201,9 @@
       .hero-link .sf-icon { font-size: 26px; color: #3b82f6; }
       .promo-toggle-link { display: none; width: 100%; margin-top: 8px; padding: 6px 0; background: none; border: none; color: #60a5fa; font-size: 13px; font-weight: 650; text-align: center; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent; }
       .promo-toggle-link:active { opacity: 0.6; }
+    .cart-offer-note { width: 100%; margin: 2px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); text-align: center; }
+    .cart-offer-note a { color: #60a5fa; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .cart-offer-note a:active { opacity: 0.6; }
       .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; width: 100%; }
       .info-box { background: var(--card-bg); border: var(--card-border); border-radius: 18px; padding: 14px 12px; text-align: center; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--box-shadow); transition: border-color 0.3s ease; }
       .info-box-num { font-size: 20px; font-weight: 800; color: #3b82f6; margin-bottom: 4px; font-variant-numeric: tabular-nums; transition: color 0.3s ease; }
@@ -809,7 +812,8 @@
 <symbol id="i-all" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
 <symbol id="i-social" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
 <symbol id="i-invest" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
-<symbol id="i-other" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-new" viewBox="0 0 24 24"><path d="M12 3l2.1 5.2L19.5 9l-4.1 3.6 1.3 5.4L12 15.1 7.3 18l1.3-5.4L4.5 9l5.4-.8z"/></symbol>
+        <symbol id="i-other" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></symbol>
 </defs></svg>
@@ -1001,6 +1005,7 @@
         </button>
         <div class="cat-menu" id="catMenu">
             <button type="button" class="cat-item active" data-cat="all" onclick="setCategory('all', this)"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-all"/></svg><span class="cat-name">Все</span><span class="cat-check">&#10003;</span></button>
+            <button type="button" class="cat-item" data-cat="new" id="catItemNew" style="display:none;" onclick="setCategory('new', this)"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-new"/></svg><span class="cat-name">Новинки</span><span class="cat-check">&#10003;</span></button>
             <button type="button" class="cat-item" data-cat="banks" onclick="setCategory('banks', this)"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-bank"/></svg><span class="cat-name">Банки</span><span class="cat-check">&#10003;</span></button>
             <button type="button" class="cat-item" data-cat="social" onclick="setCategory('social', this)"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-social"/></svg><span class="cat-name">Соцсети</span><span class="cat-check">&#10003;</span></button>
             <button type="button" class="cat-item" data-cat="investments" onclick="setCategory('investments', this)"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-invest"/></svg><span class="cat-name">Инвестиции</span><span class="cat-check">&#10003;</span></button>
@@ -1089,6 +1094,7 @@
         <button type="button" class="btn btn-primary" id="cartCheckoutBtn" onclick="checkoutCart()" style="margin-top: 2px;">
             <svg class="sf-icon" style="margin-right: 6px; font-size: 18px;" viewBox="0 0 24 24"><use href="#i-card"/></svg> Оплатить
         </button>
+        <p class="cart-offer-note">Создавая и оплачивая заказ, вы принимаете условия <a href="#" onclick="event.preventDefault(); showOfferScreen();">публичной оферты</a></p>
         <button type="button" class="btn btn-danger-soft" id="cartClearAllBtn" onclick="clearCart()">Очистить корзину</button>
     </div>
 </div>
@@ -1438,7 +1444,7 @@ const appsData = [
   { key: "craftersy", name: "Т-Банк (Craftersy)", category: "banks", url: "/manifests/craftersy.plist", icon: L_BASE + "tbank_craftersy.png", ios: "iOS 16.0+" },
   { key: "scbnotes", name: "СовкомБанк (SCB Notes)", category: "banks", url: "/manifests/scbnotes.plist", icon: L_BASE + "scbnotes.png", ios: "iOS 17.0+" },
   { key: "akbarsbank_vseychteno", name: "АК Барс Банк (Всё Учтено)", category: "banks", url: "/manifests/akbarsbank_vseychteno.plist", icon: L_BASE + "akbarsbank_vseychteno.png", ios: "iOS 15.0+" },
-  { key: "rocketbank", name: "РокетБанк (BallTempo)", category: "banks", url: "/manifests/rocketbank.plist", icon: L_BASE + "rocketbank.png", ios: "iOS 16.0+" },
+  { key: "blum", name: "РокетБанк (Блум)", category: "banks", url: "/manifests/blum.plist", icon: L_BASE + "rocketbank_blum.png", ios: "iOS 15.0+" },
   { key: "happ_proxy", name: "Happ Proxy (Оригинал)", category: "other", url: "/manifests/happ_proxy.plist", icon: L_BASE + "happ.png", ios: "iOS 15.0+" },
   { key: "chatgpt", name: "ChatGPT (Оригинал)", category: "other", url: "/manifests/chatgpt.plist", icon: L_BASE + "chatgpt.png", ios: "iOS 16.0+" },
   { key: "gemini", name: "Google Gemini (Оригинал)", category: "other", url: "/manifests/gemini.plist", icon: L_BASE + "gemini.png", ios: "iOS 14.0+" },
@@ -3236,6 +3242,16 @@ function filterApps() {
     const rawQuery = searchInput ? searchInput.value.trim() : "";
     document.getElementById("searchClear")?.classList.toggle("visible", rawQuery.length > 0);
 
+    const newItem = document.getElementById("catItemNew");
+    if (newItem) {
+        const hasNew = appsData.some(a => isAppVisible(a.key) && isAppNew(a.key));
+        newItem.style.display = hasNew ? "" : "none";
+        if (!hasNew && currentCategory === "new") {
+            setCategory("all", document.querySelector('.cat-item[data-cat="all"]'));
+            return;
+        }
+    }
+
     const cards = Array.from(document.querySelectorAll("#appListContainer .app-grid-card"));
     cards.forEach(card => {
         if (!card._searchIdx) card._searchIdx = buildSearchIndex(card);
@@ -3243,7 +3259,11 @@ function filterApps() {
 
     const inCategory = card => {
         const cat = card.getAttribute("data-category");
-        return isAppVisible(card.getAttribute("data-key")) && (currentCategory === "all" || cat === currentCategory);
+        const key = card.getAttribute("data-key");
+        if (!isAppVisible(key)) return false;
+        if (currentCategory === "all") return true;
+        if (currentCategory === "new") return isAppNew(key);
+        return cat === currentCategory;
     };
 
     // Сначала ищем как набрано. Если ничего — пробуем исправить раскладку ("тинькофф" → "nbymrjaa")
