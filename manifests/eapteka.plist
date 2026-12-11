@@ -33,13 +33,13 @@
 			<key>metadata</key>
 			<dict>
 				<key>bundle-identifier</key>
-				<string>com.applap.Pharma</string>
+				<string>com.eaptechka.ios</string>
 				<key>bundle-version</key>
-				<string>24.7.20</string>
+				<string>26.5.1</string>
 				<key>kind</key>
 				<string>software</string>
 				<key>title</key>
-				<string>ЕАптека (Оригинал)</string>
+				<string>ЕАптечка (Оригинал)</string>
 			</dict>
 		</dict>
 	</array>
