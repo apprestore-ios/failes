@@ -33,9 +33,9 @@
             <key>metadata</key>
             <dict>
                 <key>bundle-identifier</key>
-                <string>su.ffg.happ.ruplus2</string>
+                <string>su.ffg.happ</string>
                 <key>bundle-version</key>
-                <string>5.3.0</string>
+                <string>6.5.0</string>
                 <key>kind</key>
                 <string>software</string>
                 <key>title</key>
