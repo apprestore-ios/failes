@@ -1361,6 +1361,9 @@ const ALLOWED_WHEN_DISABLED = [
 const SUPABASE_URL = "https://gwypxcdnefxlhwvtkvkc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_x-5_3tc8EOyJDb06MH5XWg_bsGu1qfg";
 const CLIENT_SITE_URL = "https://apprestore-ios.ru";
+// Отдельный GitHub Pages-хост для OTA-манифестов каталога iOS.
+// Репозиторий apprestore-ios/ipa-manifests должен публиковаться через GitHub Pages.
+const IOS_MANIFESTS_BASE_URL = "https://apprestore-ios.github.io/ipa-manifests/manifests";
 const POLICY_URL = "https://raw.githubusercontent.com/apprestore-ios/failes/main/policy.html";
 const OFFER_URL = "https://raw.githubusercontent.com/apprestore-ios/failes/main/offer.html";
 
@@ -3035,8 +3038,19 @@ function toggleBurgerMenu() {
 
 function installFromToken(key, appUrl) {
     if (isTokenExpired) { switchScreen("tokenErrorApp"); return; }
+
+    // Каталог хранит относительные пути вида /manifests/app.plist.
+    // Для старых iPhone отдаём plist через отдельный GitHub Pages-домен,
+    // не меняя основной сайт, заказы и адреса IPA внутри самих манифестов.
     const cleanUrl = appUrl.endsWith(".plist") ? appUrl : (appUrl + ".plist");
-    const fullPlistUrl = cleanUrl.startsWith("http") ? cleanUrl : (CLIENT_SITE_URL + cleanUrl);
+    let fullPlistUrl;
+    if (/^https?:\/\//i.test(cleanUrl)) {
+        fullPlistUrl = cleanUrl;
+    } else {
+        const manifestFile = cleanUrl.split("/").filter(Boolean).pop();
+        fullPlistUrl = `${IOS_MANIFESTS_BASE_URL}/${encodeURIComponent(manifestFile)}`;
+    }
+
     const installUrl = "itms-services://?action=download-manifest&url=" + encodeURIComponent(fullPlistUrl);
 
     const btn = document.getElementById("tokenBtn_" + key);
