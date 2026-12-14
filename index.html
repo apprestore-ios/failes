@@ -1361,9 +1361,6 @@ const ALLOWED_WHEN_DISABLED = [
 const SUPABASE_URL = "https://gwypxcdnefxlhwvtkvkc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_x-5_3tc8EOyJDb06MH5XWg_bsGu1qfg";
 const CLIENT_SITE_URL = "https://apprestore-ios.ru";
-// Папка, откуда iOS скачивает манифесты (.plist): напрямую с GitHub (старые iOS не открывают их с домена на GitHub Pages).
-// Чтобы вернуть прежнее поведение: CLIENT_SITE_URL + "/manifests"
-const MANIFEST_BASE_URL = "https://raw.githubusercontent.com/apprestore-ios/failes/main/manifests";
 const POLICY_URL = "https://raw.githubusercontent.com/apprestore-ios/failes/main/policy.html";
 const OFFER_URL = "https://raw.githubusercontent.com/apprestore-ios/failes/main/offer.html";
 
@@ -3036,46 +3033,11 @@ function toggleBurgerMenu() {
     document.getElementById("burgerMenuModal")?.classList.toggle("active");
 }
 
-// Ссылка установки в формате из документации Apple: адрес манифеста передаётся как есть,
-// без percent-кодирования (https%3A%2F%2F...). iOS 16 и старше с закодированным url
-// часто не могут открыть манифест и показывают «Не удаётся подключиться к <сайт>».
-// Ключи приложений состоят только из a-z, 0-9 и «_», так что спецсимволов в адресе нет.
-function buildInstallUrl(appUrl) {
-    const cleanUrl = appUrl.endsWith(".plist") ? appUrl : (appUrl + ".plist");
-    const fullPlistUrl = /^https:\/\//i.test(cleanUrl) ? cleanUrl : (MANIFEST_BASE_URL + (cleanUrl.startsWith("/manifests/") ? cleanUrl.slice(10) : (cleanUrl.startsWith("/") ? "" : "/") + cleanUrl));
-    return "itms-services://?action=download-manifest&url=" + encodeURI(fullPlistUrl);
-}
-
-// iOS-браузеры внутри приложений (Telegram, VK и т.п.) на старых iOS не умеют запускать itms-services.
-function isNonSafariIOSBrowser() {
-    const ua = navigator.userAgent || "";
-    if (!/iPhone|iPad|iPod/i.test(ua)) return false;
-    return !/Safari\//.test(ua) || /CriOS|FxiOS|EdgiOS|YaBrowser|OPiOS|Telegram|VKAndroid|VK\//i.test(ua);
-}
-
-function showInstallHint(text) {
-    let el = document.getElementById("installHintToast");
-    if (!el) {
-        el = document.createElement("div");
-        el.id = "installHintToast";
-        el.style.cssText = "position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:99999;" +
-            "padding:12px 14px;border-radius:14px;background:rgba(15,23,42,.96);border:1.5px solid rgba(59,130,246,.5);" +
-            "color:#f8fafc;font-size:13.5px;line-height:1.4;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);";
-        document.body.appendChild(el);
-    }
-    el.textContent = text;
-    el.style.display = "block";
-    clearTimeout(showInstallHint._t);
-    showInstallHint._t = setTimeout(() => { el.style.display = "none"; }, 7000);
-}
-
 function installFromToken(key, appUrl) {
     if (isTokenExpired) { switchScreen("tokenErrorApp"); return; }
-    const installUrl = buildInstallUrl(appUrl);
-
-    if (isNonSafariIOSBrowser()) {
-        showInstallHint("Если окно установки не появилось — откройте эту страницу в Safari (меню «…» → «Открыть в Safari») и нажмите «Установить» ещё раз.");
-    }
+    const cleanUrl = appUrl.endsWith(".plist") ? appUrl : (appUrl + ".plist");
+    const fullPlistUrl = cleanUrl.startsWith("http") ? cleanUrl : (CLIENT_SITE_URL + cleanUrl);
+    const installUrl = "itms-services://?action=download-manifest&url=" + encodeURIComponent(fullPlistUrl);
 
     const btn = document.getElementById("tokenBtn_" + key);
     if (btn) {
@@ -3087,14 +3049,7 @@ function installFromToken(key, appUrl) {
             btn.textContent = originalText;
         }, 2000);
     }
-    // Запуск через настоящий клик по ссылке — на старых iOS это надёжнее, чем присвоение location.href
-    const a = document.createElement("a");
-    a.href = installUrl;
-    a.rel = "noopener";
-    a.style.display = "none";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => a.remove(), 500);
+    window.location.href = installUrl;
 }
 
 function setCategory(cat, btn) {
