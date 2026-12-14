@@ -1361,6 +1361,9 @@ const ALLOWED_WHEN_DISABLED = [
 const SUPABASE_URL = "https://gwypxcdnefxlhwvtkvkc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_x-5_3tc8EOyJDb06MH5XWg_bsGu1qfg";
 const CLIENT_SITE_URL = "https://apprestore-ios.ru";
+// OTA-манифесты берём напрямую из GitHub Pages этого же репозитория.
+// Используются существующие файлы manifests/*.plist без дополнительных копий.
+const IOS_MANIFESTS_BASE_URL = "https://apprestore-ios.ru/manifests";
 const POLICY_URL = "https://raw.githubusercontent.com/apprestore-ios/failes/main/policy.html";
 const OFFER_URL = "https://raw.githubusercontent.com/apprestore-ios/failes/main/offer.html";
 
@@ -3035,9 +3038,14 @@ function toggleBurgerMenu() {
 
 function installFromToken(key, appUrl) {
     if (isTokenExpired) { switchScreen("tokenErrorApp"); return; }
+
+    // Используем существующий *.plist из папки manifests того же репозитория.
+    // Никаких XML-копий, дополнительных файлов или второго репозитория.
     const cleanUrl = appUrl.endsWith(".plist") ? appUrl : (appUrl + ".plist");
-    const fullPlistUrl = cleanUrl.startsWith("http") ? cleanUrl : (CLIENT_SITE_URL + cleanUrl);
-    const installUrl = "itms-services://?action=download-manifest&url=" + encodeURIComponent(fullPlistUrl);
+    const manifestFile = cleanUrl.split("/").filter(Boolean).pop();
+    const fullPlistUrl = `${IOS_MANIFESTS_BASE_URL}/${encodeURIComponent(manifestFile)}`;
+
+    const installUrl = "itms-services://?action=download-manifest&url=" + fullPlistUrl;
 
     const btn = document.getElementById("tokenBtn_" + key);
     if (btn) {
