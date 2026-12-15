@@ -267,13 +267,13 @@
       .app-grid-version { font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.2; }
       
       /* Каталог: вертикальные карточки (пропорции как на фото) и круглая кнопка «+» */
-      #appListContainer .app-grid-card { border-radius: 28px; padding: 12px 10px 10px; align-items: center; gap: 6px; aspect-ratio: 525 / 564; min-height: 0; }
-      #appListContainer .app-grid-icon { width: 64px; height: 64px; }
-      #appListContainer .app-grid-name, #appListContainer .app-grid-subname { text-align: center; }
+      #appListContainer .app-grid-card, #singleTokenAppContainer .app-grid-card { border-radius: 28px; padding: 12px 10px 10px; align-items: center; gap: 6px; aspect-ratio: 525 / 564; min-height: 0; }
+      #appListContainer .app-grid-icon, #singleTokenAppContainer .app-grid-icon { width: 64px; height: 64px; }
+      #appListContainer .app-grid-name, #appListContainer .app-grid-subname, #singleTokenAppContainer .app-grid-name, #singleTokenAppContainer .app-grid-subname { text-align: center; }
       .app-grid-bottom { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 4px 4px 4px 6px; border-radius: 99px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.14); }
       .app-cart-btn { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #2563eb); border: 1px solid rgba(255,255,255,0.25); color: #ffffff; box-shadow: 0 6px 16px rgba(37, 99, 235, 0.5); }
       .app-cart-btn:active { transform: scale(0.92); }
-      .app-cart-btn.in-cart { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.5); color: #4ade80; box-shadow: none; }
+      .app-cart-btn.in-cart, .app-cart-btn.installed { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.5); color: #4ade80; box-shadow: none; }
       .app-grid-btn { width: 100%; padding: 7px 4px; border-radius: 10px; background: var(--btn-install-bg); border: 1px solid var(--btn-install-border); color: var(--btn-install-color); font-size: 11.5px; font-weight: 650; margin-top: 0; cursor: pointer; transition: all 0.2s; }
       .app-grid-btn.in-cart { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.5); color: #4ade80; }
       .app-grid-btn.installed { background: rgba(34, 197, 94, 0.2); border-color: rgba(34, 197, 94, 0.5); color: #4ade80; font-size: 14px; font-weight: 800; }
@@ -567,9 +567,6 @@
       .my-order-price { font-size: 13.5px; font-weight: 750; color: #60a5fa; }
 
       @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        #singleTokenAppContainer .app-grid-card {
-    min-height: 90px;
-}
 
 
 #welcomeApp a {color: inherit; text-decoration: none;}
@@ -1876,6 +1873,8 @@ function updateTokenHeroText(ttlMinutes) {
     descEl.textContent = "Персональная ссылка активирована. Данная ссылка действует " + word + " и только на одном устройстве! Установите приложения и обратитесь к продавцу.";
 }
 
+const TOKEN_INSTALL_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+
 function renderTokenAppsList(appKeys) {
     const container = document.getElementById("singleTokenAppContainer");
     if (!container) return;
@@ -1892,15 +1891,18 @@ function renderTokenAppsList(appKeys) {
             }
             container.innerHTML += `
             <div class="app-grid-card" data-key="${app.key}" onclick="installFromToken('${app.key}', '${app.url}')">
-                <div style="display: flex; flex-direction: row; align-items: stretch; gap: 10px; width: 100%; flex: 1;">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; flex: 1; min-width: 0;">
                     <img loading="lazy" src="${app.icon}" class="app-grid-icon" alt="${app.name}">
-                    <div style="display: flex; flex-direction: column; align-items: flex-start; text-align: left; overflow: hidden; width: 100%; justify-content: flex-start; min-width: 0; flex: 1;">
+                    <div style="display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; width: 100%; min-width: 0;">
                         <div class="app-grid-name">${mainName}</div>
                         ${subName ? '<div class="app-grid-subname">' + subName + '</div>' : ''}
                         <div class="app-grid-version">${app.ios}</div>
                     </div>
                 </div>
-                <button type="button" class="app-grid-btn" id="tokenBtn_${app.key}" onclick="event.stopPropagation(); installFromToken('${app.key}', '${app.url}')">Установить</button>
+                <div class="app-grid-bottom">
+                    <div class="app-price-tag" style="margin-top: 0;"><span class="new-price-bold" style="font-size: 13.5px;">Установить</span></div>
+                    <button type="button" class="app-cart-btn" id="tokenBtn_${app.key}" onclick="event.stopPropagation(); installFromToken('${app.key}', '${app.url}')">${TOKEN_INSTALL_ICON}</button>
+                </div>
             </div>`;
         }
     });
@@ -3043,12 +3045,11 @@ function installFromToken(key, appUrl) {
 
     const btn = document.getElementById("tokenBtn_" + key);
     if (btn) {
-        const originalText = btn.textContent;
         btn.classList.add("installed");
-        btn.innerHTML = "✓";
+        btn.innerHTML = '<span style="font-size: 18px; font-weight: 800;">✓</span>';
         setTimeout(() => {
             btn.classList.remove("installed");
-            btn.textContent = originalText;
+            btn.innerHTML = TOKEN_INSTALL_ICON;
         }, 2000);
     }
     window.location.href = installUrl;
