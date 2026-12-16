@@ -3411,9 +3411,8 @@ function filterApps() {
         const prev = countEl.textContent;
         countEl.textContent = count;
         const wordEl = document.getElementById("appCountWord");
-        if (wordEl) {
-            const w = lpPlural(count, "Приложение", "Приложения", "Приложений") + ":";
-            if (wordEl.textContent !== w) wordEl.textContent = w;
+        if (wordEl && wordEl.textContent !== "Приложений:") {
+            wordEl.textContent = "Приложений:";
         }
         if (prev !== String(count)) {
             countEl.classList.remove("bump");
