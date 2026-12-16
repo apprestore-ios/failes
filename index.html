@@ -397,21 +397,17 @@
       @keyframes numBump { 0% { transform: scale(0.85); opacity: 0.5; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
       .apps-info-num { min-width: 28px; padding: 4px 7px; border-radius: 9px; background: linear-gradient(135deg, #3b82f6, #6366f1); border: 1px solid rgba(147, 197, 253, 0.5); color: #fff; font-size: 14.5px; font-weight: 800; text-align: center; line-height: 1.1; font-variant-numeric: tabular-nums; }
       /* счётчик приложений и отзывы — стиль «таблеток» как в каталоге iPhone Apps */
-      .apps-info { justify-content: center; gap: 9px; padding: 0 14px; border-radius: 99px; background: rgba(52, 211, 153, 0.10); border: 1px solid rgba(52, 211, 153, 0.25); box-shadow: none; }
-      .apps-info::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); animation: appsPulse 2s infinite; }
-      @keyframes appsPulse { 70% { box-shadow: 0 0 0 7px transparent; } }
-      .apps-info-text { flex: none; color: #6ee7b7; font-weight: 600; }
-      .apps-info-num { min-width: 0; padding: 0; background: none; border: 0; color: #6ee7b7; font-size: clamp(12px, 3.3vw, 13.5px); font-weight: 800; }
+      .apps-info { justify-content: center; gap: 7px; padding: 0 14px; border-radius: 99px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.30), rgba(139, 92, 246, 0.24)); border: 1px solid rgba(147, 197, 253, 0.55); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 14px rgba(99, 102, 241, 0.28); position: relative; overflow: hidden; }
+      .apps-info-icon { width: 24px; height: 24px; flex: none; border-radius: 50%; background: linear-gradient(135deg, #60a5fa, #8b5cf6); box-shadow: 0 2px 8px rgba(99, 102, 241, 0.55), inset 0 1px 0 rgba(255,255,255,0.35); }
+      .apps-info-icon svg { width: 14px; height: 14px; }
+      .apps-info-text { flex: none; color: #dbeafe; font-weight: 700; }
+      .apps-info-num { min-width: 0; padding: 0; background: none; border: 0; color: #fff; font-size: clamp(12px, 3.3vw, 13.5px); font-weight: 800; }
       .reviews-link { justify-content: flex-start; gap: 7px; padding: 0 10px 0 11px; border-radius: 99px; background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(249, 115, 22, 0.10)); border: 1px solid rgba(251, 191, 36, 0.32); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10); position: relative; overflow: hidden; }
-      .reviews-link::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%); transform: translateX(-120%); animation: revShine 4.5s ease-in-out infinite; pointer-events: none; }
-      @keyframes revShine { 50%, 100% { transform: translateX(120%); } }
-      .reviews-link-icon { width: 24px; height: 24px; flex: none; border-radius: 50%; box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.6); animation: revPulse 2s infinite; }
-      @keyframes revPulse { 70% { box-shadow: 0 0 0 5px transparent; } }
-      .reviews-link-icon svg { width: 14px; height: 14px; animation: revStar 2s ease-in-out infinite; }
-      @keyframes revStar { 50% { transform: scale(1.12); } }
+      .reviews-link-icon { width: 24px; height: 24px; flex: none; border-radius: 50%;  }
+      .reviews-link-icon svg { width: 14px; height: 14px; }
       .reviews-link-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: clamp(10.5px, 3vw, 12.5px); text-overflow: clip; color: #fcd34d; font-weight: 700; }
       .reviews-link-arrow { width: 14px; height: 14px; }
-      @media (prefers-reduced-motion: reduce) { .apps-info::before, .reviews-link::after, .reviews-link-icon, .reviews-link-icon svg { animation: none !important; } }
+      @media (prefers-reduced-motion: reduce) { .apps-info::after, .reviews-link::after, .reviews-link-icon, .reviews-link-icon svg { animation: none !important; } }
       .search-suggest { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: #60a5fa; text-decoration: underline; cursor: pointer; }
       .app-search-wrap { position: relative; margin-bottom: 12px; width: 100%; }
       .app-search { width: 100%; height: 42px; padding: 0 84px 0 38px; border-radius: 14px; border: 1.5px solid rgba(148,163,184,0.25); outline: none; background: var(--input-bg); color: var(--text); font-size: 13.5px; }
@@ -986,8 +982,9 @@
     </div>
     <div class="top-row">
     <div class="apps-info">
+        <span class="apps-info-icon"><svg class="sf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-all"/></svg></span>
+        <span class="apps-info-text" id="appCountWord">Приложений:</span>
         <span class="apps-info-num" id="appCountDisplay">0</span>
-        <span class="apps-info-text" id="appCountWord">приложений</span>
     </div>
     <a class="reviews-link" href="https://t.me/apprestore_ios/15?comment=1" target="_blank" rel="noopener noreferrer">
         <div class="reviews-link-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9L12 3.5z" fill="currentColor"/></svg></div>
@@ -3415,7 +3412,7 @@ function filterApps() {
         countEl.textContent = count;
         const wordEl = document.getElementById("appCountWord");
         if (wordEl) {
-            const w = lpPlural(count, "приложение", "приложения", "приложений");
+            const w = lpPlural(count, "Приложение", "Приложения", "Приложений") + ":";
             if (wordEl.textContent !== w) wordEl.textContent = w;
         }
         if (prev !== String(count)) {
