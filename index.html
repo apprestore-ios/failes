@@ -412,6 +412,7 @@
       .reviews-link-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: clamp(10.5px, 3vw, 12.5px); text-overflow: clip; color: #fcd34d; font-weight: 700; }
       .reviews-link-arrow { width: 14px; height: 14px; }
       @media (prefers-reduced-motion: reduce) { .apps-info::before, .reviews-link::after, .reviews-link-icon, .reviews-link-icon svg { animation: none !important; } }
+      .search-suggest { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: #60a5fa; text-decoration: underline; cursor: pointer; }
       .app-search-wrap { position: relative; margin-bottom: 12px; width: 100%; }
       .app-search { width: 100%; height: 42px; padding: 0 84px 0 38px; border-radius: 14px; border: 1.5px solid rgba(148,163,184,0.25); outline: none; background: var(--input-bg); color: var(--text); font-size: 13.5px; }
       .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); }
@@ -878,7 +879,7 @@
       <div class="lp-hero-card lp-reveal">
         <div class="lp-hero-top"><img class="lp-logo" src="https://github.com/apprestore-ios/failes/releases/download/Логотипы/logo_site.png" alt="AppRestore IOS"><div class="lp-eyebrow"><i class="lp-dot"></i>AppRestore Collection</div></div>
         <h1>Ваши приложения.<br><span>В одном каталоге.</span></h1>
-        <p class="lp-lead">AppRestore IOS — каталог из <span data-lp="apps">70</span> приложений для iPhone и iPad. Выберите нужное, оплатите на сайте — мы подготовим установку для вашего устройства. Быстро, понятно и без пароля от Apple ID.</p>
+        <p class="lp-lead">AppRestore IOS — каталог из <span data-lp="apps">70</span> <span data-lp="appsWordGen">приложений</span> для iPhone и iPad. Выберите нужное, оплатите на сайте — мы подготовим установку для вашего устройства. Быстро, понятно и без пароля от Apple ID.</p>
         <div class="lp-cta-row">
           <a class="lp-btn lp-btn-main" href="#" onclick="openCatalog();return false;">Открыть каталог <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="lp-btn lp-btn-ghost" href="https://t.me/apprestore_ios" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg> Мы в Telegram</a>
@@ -948,7 +949,7 @@
         <div class="lp-panel lp-promo lp-reveal" data-lp-bulk>
           <span class="lp-badge">ВЫГОДА</span>
           <div class="lp-big" style="font-size:clamp(44px,12vw,66px)">−<span data-lp="bulk">40</span><small>₽</small></div>
-          <p style="margin-top:10px">на каждое приложение при покупке от <span data-lp="min">3</span> штук</p>
+          <p style="margin-top:10px">на каждое приложение при покупке от <span data-lp="min">3</span> <span data-lp="minWord">штук</span></p>
           <ul class="lp-list">
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Скидка считается в корзине автоматически</li>
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Промокод суммируется с этой акцией</li>
@@ -980,13 +981,13 @@
         </div>
         <div>
             <div class="bulk-banner-title">Скидка <b>-40 ₽</b> на каждое приложение</div>
-            <div class="bulk-banner-sub">При покупке от 3 приложений</div>
+            <div class="bulk-banner-sub">При покупке от <span data-lp="min">3</span> <span data-lp="minAppsWord">приложений</span></div>
         </div>
     </div>
     <div class="top-row">
     <div class="apps-info">
-        <span class="apps-info-text">Приложений</span>
         <span class="apps-info-num" id="appCountDisplay">0</span>
+        <span class="apps-info-text" id="appCountWord">приложений</span>
     </div>
     <a class="reviews-link" href="https://t.me/apprestore_ios/15?comment=1" target="_blank" rel="noopener noreferrer">
         <div class="reviews-link-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.15 1 5.85L12 16.9l-5.25 2.8 1-5.85L3.5 9.7l5.9-.9L12 3.5z" fill="currentColor"/></svg></div>
@@ -1011,7 +1012,7 @@
             <button type="button" class="cat-item" data-cat="other" onclick="setCategory('other', this)"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-other"/></svg><span class="cat-name">Другие</span><span class="cat-check">&#10003;</span></button>
         </div>
     </div>
-    <div id="searchEmpty" style="display:none; text-align:center; color:var(--muted); font-size:13px; padding:30px;"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-search"/></svg> Ничего не найдено</div>
+    <div id="searchEmpty" style="display:none; text-align:center; color:var(--muted); font-size:13px; padding:30px;"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-search"/></svg> Ничего не найдено<div id="searchHint" style="margin-top:8px;"></div></div>
     <div class="apps-grid-container" id="appListContainer"></div>
 </div>
 
@@ -1041,7 +1042,7 @@
 
         <div class="bulk-progress" id="bulkProgress">
             <div class="bulk-progress-head">
-                <div class="bulk-progress-title">Скидка на заказ от 3 приложений</div>
+                <div class="bulk-progress-title">Скидка на заказ от <span data-lp="min">3</span> <span data-lp="minAppsWord">приложений</span></div>
                 <div class="bulk-progress-status" id="bulkProgressStatus"></div>
             </div>
             <div class="bulk-progress-segments">
@@ -1077,7 +1078,7 @@
                 <span id="cartScreenOldPrice" style="color: var(--muted); text-decoration: line-through; font-weight: 600;">0 ₽</span>
             </div>
             <div class="cart-summary-row" id="cartBulkDiscountRow" style="display: none; color: #4ade80;">
-                <span>Скидка от 3 приложений:</span>
+                <span>Скидка от <span data-lp="min">3</span> <span data-lp="minAppsWord">приложений</span>:</span>
                 <span id="cartScreenBulkDiscount">-0 ₽</span>
             </div>
             <div class="cart-summary-row" id="cartPromoRow" style="display: none; color: #4ade80;">
@@ -1728,15 +1729,21 @@ function lpPlural(n, one, few, many) {
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
     return many;
 }
+// после предлогов «из», «от»: 1, 21, 31… → «приложения» (ед. число, род. падеж), остальные → «приложений»
+function lpPluralGen(n, one, many) {
+    return (n % 10 === 1 && n % 100 !== 11) ? one : many;
+}
 function updateLanding() {
-    const root = document.getElementById("welcomeApp");
-    if (!root) return;
+    const root = document.body;
     const set = (name, val) => root.querySelectorAll('[data-lp="' + name + '"]').forEach(el => { if (el.textContent !== String(val)) el.textContent = val; });
     const visible = appsData.filter(a => isAppVisible(a.key)).length;
     set("apps", visible);
     set("price", BASE_PRICE);
     set("bulk", BULK_PER_ITEM);
     set("min", BULK_MIN);
+    set("appsWordGen", lpPluralGen(visible, "приложения", "приложений"));
+    set("minWord", lpPluralGen(BULK_MIN, "штуки", "штук"));
+    set("minAppsWord", lpPluralGen(BULK_MIN, "приложения", "приложений"));
     const forN = root.querySelectorAll("#lp-for .lp-feat").length;
     const whyN = root.querySelectorAll("#lp-why .lp-feat").length;
     set("forCount", forN); set("forWord", lpPlural(forN, "группа", "группы", "групп"));
@@ -2323,9 +2330,7 @@ function updateCartUI() {
     if (barCount && barTotal) {
         let barN = 0;
         cartItems.forEach(k => { if (isAppVisible(k)) barN++; });
-        const m10 = barN % 10, m100 = barN % 100;
-        const word = (m10 === 1 && m100 !== 11) ? "приложение" : (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) ? "приложения" : "приложений";
-        const countText = barN + " " + word;
+        const countText = barN + " " + lpPlural(barN, "приложение", "приложения", "приложений");
         const totalText = getCartFinalTotal() + " ₽";
         if (barCount.textContent !== countText) barCount.textContent = countText;
         if (barTotal.textContent !== totalText) barTotal.textContent = totalText;
@@ -3137,8 +3142,52 @@ const SEARCH_ALIASES = [
     ["клипы", "clips", "клипс", "|", "reels", "shorts"],
     ["музыка", "music", "|", "муз", "песни"],
     ["мессенджер", "messenger", "massanger", "|", "чат", "общение"],
-    ["оригинал", "original", "|", "ориг"]
+    ["оригинал", "original", "|", "ориг"],
+
+    // ---- новые приложения ----
+    ["макс", "max", "мах", "мэкс", "|", "мессенджер", "чат", "общение", "звонки"],
+    ["инси", "incy", "инцы"],
+    ["ржд", "rzd", "|", "поезд", "поезда", "жд", "железная", "дорога", "билеты", "электричка", "пассажирам", "путешествия"],
+    ["автодор", "avtodor", "|", "платные", "дороги", "трасса", "проезд", "транспондер", "магистраль"],
+    ["хараба", "haraba", "харaба"],
+    ["еаптечка", "еаптека", "eapteka", "аптечка", "|", "аптека", "аптеки", "лекарства", "таблетки", "здоровье", "медицина"],
+    ["премьер", "premier", "премиер", "|", "зоо", "zoo", "зоотовары", "зоомагазин", "корм", "питомцы", "животные", "доставка"],
+    ["ренессанс", "ренесанс", "renesans", "renaissance", "ренесс", "|", "банк", "кредит"],
+    ["победа", "pobeda", "|", "авиакомпания", "авиабилеты", "самолет", "самолеты", "перелеты", "авиа", "билеты", "путешествия", "аэропорт"],
+    ["пикабу", "pikabu", "|", "соцсеть", "сообщество", "форум", "мемы", "юмор", "истории"],
+    ["синара", "sinara", "грино", "grino", "|", "банк"],
+    ["yplaces", "yplace", "вайплейс", "вайплейсес", "|", "заведения", "места", "рестораны", "кафе", "отзывы"],
+    ["дзен", "dzen", "zen", "|", "блоги", "статьи", "новости", "чтение", "рекомендации"],
+    ["снгб", "sngb", "черника", "chernika", "|", "банк", "сургут", "югра"],
+    ["металлинвест", "металлинвестбанк", "mibank", "мибанк", "авк", "avk", "|", "банк", "гид"],
+    ["гигачат", "gigachat", "giga", "гига", "|", "нейросеть", "ии", "ai", "сбер", "чатбот", "ассистент", "gpt"],
+    ["сберзвук", "sberzvuk", "звук", "zvuk", "|", "музыка", "подкасты", "аудио", "песни", "плейлист", "сбер"],
+    ["сберkids", "сберкидс", "sberkids", "кидс", "kids", "|", "дети", "детский", "ребенок", "детям", "школьник", "сбер"],
+    ["юmoney", "юмани", "юмоней", "yoomoney", "yumoney", "яндексденьги", "|", "кошелек", "платежи", "платеж", "переводы", "деньги"],
+    ["вжух", "vzuh", "vjuh", "vzhuh", "|", "сбер"],
+    ["тинвест", "tinvest", "тинвестиции", "тинькоффинвестиции", "|", "тинькофф", "tinkoff", "т-банк", "брокер", "биржа", "акции", "инвестиции"],
+    ["тбизнес", "tbiznes", "тинькоффбизнес", "|", "бизнес", "ип", "ооо", "предприниматель", "расчетный", "счет"],
+    ["сбербизнес", "sberbiznes", "|", "бизнес", "ип", "ооо", "предприниматель", "расчетный", "счет", "сбер"],
+    ["втббизнес", "vtbbiznes", "|", "бизнес", "ип", "ооо", "предприниматель", "расчетный", "счет"],
+    ["альфабизнес", "alfabiznes", "|", "бизнес", "ип", "ооо", "предприниматель", "расчетный", "счет"],
+    ["совкомбизнес", "mobilecheck", "|", "бизнес", "ип", "ооо", "предприниматель", "совком", "халва"],
+    ["мтсбанк", "mtsbank", "мтсденьги", "mtsdengi", "|", "деньги", "банк", "карты"],
+    ["альфаинвестиции", "alfainvest", "|", "брокер", "биржа", "акции", "инвестиции"],
+    ["втбинвестиции", "vtbinvest", "|", "брокер", "биржа", "акции", "инвестиции"],
+    ["сбериинвестиции", "sberinvest", "сберинвестиции", "|", "брокер", "биржа", "акции", "инвестиции", "сбер"],
+    ["scb", "сксби", "|", "совком", "заметки", "notes"],
+    ["крафтерси", "craftersy", "|", "т-банк", "тинькофф"],
+    ["такси", "taxi", "|", "поездка", "такси"],
+    ["аэрофлот", "aeroflot", "s7", "|", "авиа", "авиабилеты", "самолет"]
 ];
+
+// Общие слова по категориям каталога — чтобы находить "банки", "соцсети", "инвестиции"
+const CATEGORY_WORDS = {
+    banks: ["банки", "банк", "карты", "карта", "финансы", "деньги", "платежи", "оплата", "кредит", "вклад", "счет"],
+    social: ["соцсети", "соцсеть", "социальные", "общение", "сообщество", "мессенджер", "чат"],
+    investments: ["инвестиции", "инвест", "брокер", "биржа", "акции", "фондовый", "портфель"],
+    other: ["другое", "сервисы", "сервис", "прочее"]
+};
 
 const LAYOUT_EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
 const LAYOUT_RU = "йцукенгшщзхъфывапролджэячсмитьбюё";
@@ -3151,6 +3200,24 @@ function searchCompact(str) {
 }
 function searchTokens(str) {
     return searchNorm(str).split(/[^a-zа-я0-9]+/).filter(Boolean);
+}
+// Убираем падежные окончания: "почту" → "почт", "банка" → "банк", "яндексе" → "яндекс"
+function searchStem(w) {
+    if (w.length < 5) return w;
+    const st = w.replace(/(ами|ями|ого|его|ому|ему|ов|ев|ей|ом|ем|ах|ях|ой|ый|ий|ая|яя|ое|ее|ые|ие|ую|юю|[аяуюыиеоь])$/, "");
+    return st.length >= 3 ? st : w;
+}
+// Фонетический ключ: "тинькофф" и "tinkoff", "ренессанс" и "renesans", "пикабу" и "pikabu" дают одну строку
+const PH_CYR = { а:"a", б:"b", в:"v", г:"g", д:"d", е:"e", ж:"j", з:"z", и:"i", й:"i", к:"k", л:"l", м:"m", н:"n", о:"o", п:"p", р:"r", с:"s", т:"t", у:"u", ф:"f", х:"h", ц:"c", ч:"ch", ш:"sh", щ:"sh", ъ:"", ы:"i", ь:"", э:"e", ю:"u", я:"a", ё:"e" };
+function phonKey(str) {
+    let t = String(str || "").toLowerCase().replace(/[^a-zа-яё0-9]+/g, "");
+    if (!t) return "";
+    t = t.replace(/[а-яё]/g, ch => PH_CYR[ch] !== undefined ? PH_CYR[ch] : ch);
+    t = t.replace(/shch|sch/g, "sh").replace(/zh/g, "j").replace(/kh/g, "h").replace(/ts/g, "c")
+         .replace(/yu/g, "u").replace(/ya/g, "a").replace(/yo/g, "o").replace(/ye/g, "e")
+         .replace(/ph/g, "f").replace(/ck/g, "k").replace(/c(?=[eiy])/g, "s").replace(/c(?!h)/g, "k")
+         .replace(/y/g, "i").replace(/w/g, "v").replace(/q/g, "k").replace(/x/g, "ks");
+    return t.replace(/(.)\1+/g, "$1");
 }
 function swapLayout(str) {
     const low = String(str || "").toLowerCase();
@@ -3204,8 +3271,13 @@ function buildSearchIndex(card) {
             searchTokens(term).forEach(w => aliasSet.add(w));
         });
     });
+    // общие слова категории (банки, соцсети, инвестиции…)
+    (CATEGORY_WORDS[card.getAttribute("data-category")] || []).forEach(w => { aliasSet.add(searchCompact(w)); });
     nameWords.forEach(w => aliasSet.delete(w));
-    return { nameWords, aliasWords: Array.from(aliasSet), nameCompact };
+    const aliasWords = Array.from(aliasSet);
+    const stems = Array.from(new Set(nameWords.concat(aliasWords).map(searchStem)));
+    const phon = Array.from(new Set(nameWords.concat(aliasWords).map(phonKey).filter(Boolean)));
+    return { nameWords, aliasWords, nameCompact, nameStems: nameWords.map(searchStem), stems, phon };
 }
 
 // Оценка совпадения одного слова запроса: 0 — нет совпадения, больше — лучше
@@ -3221,7 +3293,21 @@ function scoreToken(tok, idx) {
     if (idx.aliasWords.some(w => w.startsWith(tok))) return 3;
     // 3) середина составного слова ("банк" в "Сбербанк") — только от 4 букв
     if (tok.length >= 4 && idx.nameWords.some(w => w.includes(tok))) return 2;
-    // 4) опечатки — только для слов от 5 букв, первая буква должна совпасть
+    // 4) падежи: "почту" → "почта", "банку" → "банк", "в яндексе" → "яндекс"
+    if (tok.length >= 4) {
+        const st = searchStem(tok);
+        if (st.length >= 3 && idx.stems.some(w => w === st || (st.length >= 4 && w.startsWith(st)))) return 3;
+    }
+    // 5) звучание: русский запрос ↔ латинское название и наоборот ("тинькофф" ↔ tinkoff, "пикабу" ↔ pikabu)
+    if (tok.length >= 3) {
+        const pk = phonKey(tok);
+        if (pk.length >= 3) {
+            if (idx.phon.some(w => w === pk)) return 3.5;
+            if (idx.phon.some(w => w.startsWith(pk))) return 3;
+            if (pk.length >= 5 && idx.phon.some(w => w.length >= 4 && w[0] === pk[0] && editDistance(pk, w.slice(0, pk.length), 1) <= 1)) return 1.2;
+        }
+    }
+    // 6) опечатки — только для слов от 5 букв, первая буква должна совпасть
     if (tok.length >= 5) {
         const max = tok.length >= 8 ? 2 : 1;
         const all = idx.nameWords.concat(idx.aliasWords);
@@ -3306,17 +3392,65 @@ function filterApps() {
     });
 
     const emptyEl = document.getElementById("searchEmpty");
-    if (emptyEl) emptyEl.style.display = count === 0 ? "block" : "none";
+    if (emptyEl) {
+        emptyEl.style.display = count === 0 ? "block" : "none";
+        const hintEl = document.getElementById("searchHint");
+        if (hintEl) {
+            hintEl.textContent = "";
+            const sug = count === 0 && rawQuery ? findSearchSuggestion(rawQuery) : "";
+            if (sug && searchNorm(sug) !== searchNorm(rawQuery)) {
+                hintEl.append("Возможно, вы искали: ");
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "search-suggest";
+                b.textContent = sug;
+                b.onclick = () => applySearchSuggestion(sug);
+                hintEl.appendChild(b);
+            }
+        }
+    }
     const countEl = document.getElementById("appCountDisplay");
     if (countEl) {
         const prev = countEl.textContent;
         countEl.textContent = count;
+        const wordEl = document.getElementById("appCountWord");
+        if (wordEl) {
+            const w = lpPlural(count, "приложение", "приложения", "приложений");
+            if (wordEl.textContent !== w) wordEl.textContent = w;
+        }
         if (prev !== String(count)) {
             countEl.classList.remove("bump");
             void countEl.offsetWidth;
             countEl.classList.add("bump");
         }
     }
+}
+
+// Подсказка при пустой выдаче: ближайшее по написанию/звучанию название
+function findSearchSuggestion(rawQuery) {
+    const q = phonKey(rawQuery);
+    if (q.length < 3) return "";
+    let best = "", bestD = 99;
+    const seen = new Set();
+    appsData.forEach(a => {
+        if (!isAppVisible(a.key)) return;
+        const brand = String(a.name || "").split("(")[0].trim();
+        brand.split(/[\s\-\.]+/).concat([brand]).forEach(part => {
+            const pk = phonKey(part);
+            if (pk.length < 3 || seen.has(part.toLowerCase())) return;
+            seen.add(part.toLowerCase());
+            const max = Math.max(1, Math.floor(Math.max(q.length, pk.length) / 3));
+            const d = Math.min(editDistance(q, pk, max), editDistance(q, pk.slice(0, q.length), max) + 1);
+            if (d <= max && d < bestD) { bestD = d; best = part; }
+        });
+    });
+    return best;
+}
+function applySearchSuggestion(text) {
+    const input = document.getElementById("appSearchInput");
+    if (!input) return;
+    input.value = text;
+    filterApps();
 }
 
 function clearAppSearch() {
