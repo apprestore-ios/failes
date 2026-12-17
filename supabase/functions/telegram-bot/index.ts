@@ -139,8 +139,11 @@ serve(async (req) => {
       if (Number(bulk_discount) > 0) {
         text += `🎁 *Оптовая скидка:* -${bulk_discount} ₽\n`
       }
+      if (Number(body.fortune_discount) > 0) {
+        text += `🎡 *Колесо фортуны:* -${Number(body.fortune_percent) || 0}% (-${body.fortune_discount} ₽)\n`
+      }
       // Фоллбэк: если старый клиент не передал раздельные скидки, но передал общую
-      if (!promo_code && !Number(bulk_discount) && Number(discount) > 0) {
+      if (!promo_code && !Number(bulk_discount) && !Number(body.fortune_discount) && Number(discount) > 0) {
         text += `🎁 *Скидка:* -${discount} ₽\n`
       }
 
