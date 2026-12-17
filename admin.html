@@ -464,8 +464,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
           { key: "grino", name: "Синара Банк (Grino)", category: "banks", url: "/manifests/grino.plist", icon: L_BASE + "grino.png", ios: "iOS 16.0+" },
           { key: "tbiznes2", name: "Т-Бизнес (MysticalMerchant)", category: "other", url: "/manifests/tbiznes2.plist", icon: L_BASE + "tbiznes2.png", ios: "iOS 16.0+" },
           { key: "yplaces", name: "YPLACES (Оригинал)", category: "other", url: "/manifests/yplaces.plist", icon: L_BASE + "yplaces.png", ios: "iOS 15.0+" },
-          { key: "dzen", name: "Дзен (Оригинал)", category: "other", url: "/manifests/dzen.plist", icon: L_BASE + "dzen.png", ios: "iOS 15.8.3+" },
-          { key: "cppk", name: "ЦППК (Расписание и билеты)", category: "other", url: "/manifests/cppk.plist", icon: L_BASE + "cppk.png", ios: "iOS 15.0+" }
+          { key: "dzen", name: "Дзен (Оригинал)", category: "other", url: "/manifests/dzen.plist", icon: L_BASE + "dzen.png", ios: "iOS 15.8.3+" }
         ];
 
 /* ----- УМНЫЙ ПОИСК ПРИЛОЖЕНИЙ (как в каталоге) ----- */
@@ -931,12 +930,14 @@ function renderOrdersList() {
         const disc = Number(order.discount) || 0;
         const total = Number(order.total_price) || 0;
         const BULK_PER_APP = 40;
-        const bulkAmount = rowsCount >= 3 ? BULK_PER_APP * rowsCount : 0;
+        const fortuneDisc = Number(order.fortune_discount) || 0;
+    const bulkAmount = rowsCount >= 3 && !fortuneDisc ? BULK_PER_APP * rowsCount : 0;
         const hasBulk = disc > 0 && bulkAmount > 0 && disc >= bulkAmount;
         const promoAmount = order.promo_code ? Math.max(0, disc - (hasBulk ? bulkAmount : 0)) : 0;
-        const tags = (hasBulk ? `<div class="o-tag">${ic('tag')}Скидка от 3 приложений −${bulkAmount} ₽</div>` : '')
+        const tags = (fortuneDisc > 0 ? `<div class="o-tag">${ic('gift')}Колесо фортуны −${Number(order.fortune_percent) || 0}% (−${fortuneDisc} ₽)</div>` : '')
+      + (hasBulk ? `<div class="o-tag">${ic('tag')}Скидка от 3 приложений −${bulkAmount} ₽</div>` : '')
             + (order.promo_code ? `<div class="o-tag">${ic('tag')}Промокод ${order.promo_code}${promoAmount > 0 ? ` −${promoAmount} ₽` : ''}</div>` : '')
-            + (!hasBulk && !order.promo_code && disc > 0 ? `<div class="o-tag">${ic('tag')}Скидка −${disc} ₽</div>` : '');
+            + (!fortuneDisc && !hasBulk && !order.promo_code && disc > 0 ? `<div class="o-tag">${ic('tag')}Скидка −${disc} ₽</div>` : '');
         const linkUrl = order.link_token ? `${CLIENT_SITE_URL}/?${order.link_token}` : "";
         const link = linkUrl ? `<div class="o-link" onclick="copyText('${linkUrl}')">${ic('link')}<span>${linkUrl}</span>${ic('copy')}</div>` : "";
         let linkBadge = `<div class="st none">${ic('link')}Ссылка не создана</div>`;

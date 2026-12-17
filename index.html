@@ -1575,8 +1575,7 @@ const appsData = [
   { key: "grino", name: "Синара Банк (Grino)", category: "banks", url: "/manifests/grino.plist", icon: L_BASE + "grino.png", ios: "iOS 16.0+" },
   { key: "tbiznes2", name: "Т-Бизнес (MysticalMerchant)", category: "other", url: "/manifests/tbiznes2.plist", icon: L_BASE + "tbiznes2.png", ios: "iOS 16.0+" },
   { key: "yplaces", name: "YPLACES (Оригинал)", category: "other", url: "/manifests/yplaces.plist", icon: L_BASE + "yplaces.png", ios: "iOS 15.0+" },
-  { key: "dzen", name: "Дзен (Оригинал)", category: "other", url: "/manifests/dzen.plist", icon: L_BASE + "dzen.png", ios: "iOS 15.8.3+" },
-  { key: "cppk", name: "ЦППК (Расписание и билеты)", category: "other", url: "/manifests/cppk.plist", icon: L_BASE + "cppk.png", ios: "iOS 15.0+" }
+  { key: "dzen", name: "Дзен (Оригинал)", category: "other", url: "/manifests/dzen.plist", icon: L_BASE + "dzen.png", ios: "iOS 15.8.3+" }
 ];
 
 let siteState = { prices: {}, visibility: {}, newApps: {} };
@@ -3057,6 +3056,11 @@ async function confirmOrderPaid() {
 
         if (orderRow && orderRow.id) {
             activeOrderId = orderRow.id;
+  // отдельным запросом: если колонок ещё нет в базе, заказ всё равно оформится
+  await sbFetch(`orders?id=eq.${orderRow.id}`, {
+    method: "PATCH",
+    body: JSON.stringify({ fortune_percent: fortuneInfo ? fortuneInfo.pct : 0, fortune_discount: fortuneAmount })
+  });
 
             // Заказ создан — только теперь сжигаем промокод
             if (currentPromoCode) {
