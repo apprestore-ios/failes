@@ -178,12 +178,6 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 .prev-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet.tall{height:86dvh;display:flex;flex-direction:column;text-align:left}
 .sheet.tall .sl{flex:1;overflow-y:auto;margin:0 -4px;padding:0 4px}
-.pill:active{transform:scale(.96)}
-.set-h{margin:4px 6px 8px}
-.set-group{padding:4px 14px}
-.set-row{padding:11px 0}
-.set-row+.set-row{border-top:1px solid var(--line)}
-#issue-panel .seg{margin-top:0}
 .fw-more{margin-top:12px;border-top:1px solid var(--line)}
 .fw-more summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding-top:12px;font-size:14px;font-weight:700;cursor:pointer}
 .fw-more summary::-webkit-details-marker{display:none}
@@ -229,7 +223,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 <!-- СТАТИСТИКА -->
 <section class="page active" id="page-home">
   <div class="top"><div><h1>Статистика</h1></div>
-    <div class="pill" onclick="goTab('system')"><span class="dot" id="site-dot"></span><span id="site-pill">Сайт работает</span></div></div>
+    <button class="iconbtn" onclick="goTab('system')"><svg class="ic"><use href="#i-gear"/></svg></button></div>
   <div class="seg" id="stat-seg">
     <button data-p="day" class="active" onclick="setStatPeriod('day')">Сегодня</button><button data-p="week" onclick="setStatPeriod('week')">Неделя</button><button data-p="month" onclick="setStatPeriod('month')">Месяц</button><button data-p="all" onclick="setStatPeriod('all')">Всё время</button>
   </div>
@@ -255,8 +249,8 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 <!-- ПРИЛОЖЕНИЯ -->
 <section class="page" id="page-apps">
   <div class="top"><div><h1>Каталог</h1></div></div>
-  <div class="seg" id="apps-seg"><button class="active" onclick="setAppsMode('prices',this)">Цены</button><button onclick="setAppsMode('vis',this)">Видимость</button><button onclick="setAppsMode('promo',this)">Акции</button><button onclick="setAppsMode('issue',this)">Выдача</button></div>
-  <div class="sbox" id="apps-sbox"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="apps-search" class="field" placeholder="Поиск приложения..." oninput="renderAppsList()"></div>
+  <div class="seg" id="apps-seg"><button class="active" onclick="setAppsMode('prices',this)">Цены</button><button onclick="setAppsMode('vis',this)">Видимость</button><button onclick="setAppsMode('promo',this)">Акции</button></div>
+  <div class="sbox"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="apps-search" class="field" placeholder="Поиск приложения..." oninput="renderAppsList()"></div>
   <div id="mass-panel" class="card hide">
     <div class="sale-head">
       <div class="sale-count"><span class="sale-b">SALE</span><span>В акции: <b id="sale-count">0</b></span></div>
@@ -268,8 +262,12 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
     <button class="btn danger small" id="btn-clear-sales" style="margin-top:8px" onclick="clearAllSales()"><svg class="ic"><use href="#i-x"/></svg>Отменить все акции</button>
   </div>
   <div id="list-apps"></div>
-  <div id="issue-panel" class="hide">
-    <div class="seg" id="tools-seg"><button class="active" onclick="setToolMode('link')">Ссылка</button><button onclick="setToolMode('promo')">Промокоды</button></div>
+</section>
+
+<!-- ВЫДАЧА -->
+<section class="page" id="page-tools">
+  <div class="top"><div><h1>Для клиентов</h1></div></div>
+  <div class="seg" id="tools-seg"><button class="active" onclick="setToolMode('link')">Ссылка</button><button onclick="setToolMode('promo')">Промокоды</button></div>
   <div id="tool-link">
     <div class="card">
       <div class="label">Время работы после открытия клиентом</div>
@@ -287,29 +285,23 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
     <div class="card-h" style="margin:4px 4px 8px">Список промокодов</div>
     <div id="promo-codes-container"></div>
   </div>
-</div>
 </section>
-
 
 <!-- НАСТРОЙКИ -->
 <section class="page" id="page-system">
   <div class="top"><div><h1>Настройки</h1></div></div>
-  <div class="card-h set-h">Магазин</div>
-  <div class="card set-group">
-    <div class="row set-row" onclick="toggleSite()"><span class="ibox" style="background:rgba(52,211,153,.18);color:var(--green)"><svg class="ic"><use href="#i-power"/></svg></span><div class="t"><b>Сайт</b><span id="site-state">Работает</span></div><div class="switch" id="sw-site"></div></div>
-    <div class="row set-row" onclick="toggleBulk()"><span class="ibox" style="background:rgba(251,191,36,.18);color:var(--amber)"><svg class="ic"><use href="#i-percent"/></svg></span><div class="t"><b>Скидка от 3 приложений</b><span id="bulk-state">Включена</span></div><div class="switch" id="sw-bulk"></div></div>
-  </div>
-  <div class="card-h set-h">Бонусы</div>
-  <div class="card">
-    <div class="row" onclick="toggleFortune()"><span class="ibox" style="background:rgba(236,72,153,.18);color:#f472b6"><svg class="ic"><use href="#i-gift"/></svg></span><div class="t"><b>Колесо фортуны</b><span id="fw-state">Включено</span></div><div class="switch" id="sw-fortune"></div></div>
-    <details class="fw-more">
-      <summary><span>Скидки и шансы</span><i></i></summary>
-      <div class="fw-grid" id="fw-rows"></div>
-      <div class="fw-sum" id="fw-sum"></div>
-      <label class="fw-line"><span>Новая попытка</span><select id="fw-days" class="fw-sel" onchange="fortuneDirty = true"></select></label>
-      <button class="btn green" onclick="saveFortune()">Сохранить</button>
-    </details>
-  </div>
+  <div class="card"><div class="row" onclick="toggleSite()"><span class="ibox" style="background:rgba(52,211,153,.18);color:var(--green)"><svg class="ic"><use href="#i-power"/></svg></span><div class="t"><b>Сайт</b><span id="site-state">Работает</span></div><div class="switch" id="sw-site"></div></div></div>
+  <div class="card"><div class="row" onclick="toggleBulk()"><span class="ibox" style="background:rgba(251,191,36,.18);color:var(--amber)"><svg class="ic"><use href="#i-percent"/></svg></span><div class="t"><b>Скидка от 3 приложений</b><span id="bulk-state">Включена</span></div><div class="switch" id="sw-bulk"></div></div></div>
+<div class="card">
+  <div class="row" onclick="toggleFortune()"><span class="ibox" style="background:rgba(236,72,153,.18);color:#f472b6"><svg class="ic"><use href="#i-gift"/></svg></span><div class="t"><b>Колесо фортуны</b><span id="fw-state">Включено</span></div><div class="switch" id="sw-fortune"></div></div>
+  <details class="fw-more">
+    <summary><span>Скидки и шансы</span><i></i></summary>
+    <div class="fw-grid" id="fw-rows"></div>
+    <div class="fw-sum" id="fw-sum"></div>
+    <label class="fw-line"><span>Новая попытка</span><select id="fw-days" class="fw-sel" onchange="fortuneDirty = true"></select></label>
+    <button class="btn green" onclick="saveFortune()">Сохранить</button>
+  </details>
+</div>
 </section>
 </main>
 
@@ -317,7 +309,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <button class="tab active" data-t="home" onclick="goTab('home')"><svg class="ic"><use href="#i-chart"/></svg>Статистика</button>
   <button class="tab" data-t="orders" onclick="goTab('orders')"><svg class="ic"><use href="#i-bag"/></svg>Заказы<span class="tbadge" id="pending-orders-badge">0</span></button>
   <button class="tab" data-t="apps" onclick="goTab('apps')"><svg class="ic"><use href="#i-grid"/></svg>Каталог</button>
-  <button class="tab" data-t="system" onclick="goTab('system')"><svg class="ic"><use href="#i-gear"/></svg>Настройки</button>
+  <button class="tab" data-t="tools" onclick="goTab('tools')"><svg class="ic"><use href="#i-link"/></svg>Выдача</button>
 </nav>
 
 <!-- Шторки -->
@@ -680,7 +672,6 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 
 /* ----- Навигация ----- */
 function goTab(t) {
-    if (t === 'tools') { t = 'apps'; setAppsMode('issue', document.querySelectorAll('#apps-seg button')[3]); }
     closeSheets();
     tab = t;
     try { localStorage.setItem('apprestore_admin_tab', t); } catch (e) {}
@@ -689,7 +680,7 @@ function goTab(t) {
     $('page-' + t).scrollTop = 0;
     if (t === 'orders') loadOrdersList();
     if (t === 'home') renderStats();
-    if (t === 'apps' && appsMode === 'issue' && toolMode === 'promo') loadPromoCodesList();
+    if (t === 'tools' && toolMode === 'promo') loadPromoCodesList();
     tg.HapticFeedback.selectionChanged();
 }
 function openSheet(id) { closeSheets(false); $(id).classList.add('open'); tg.BackButton.show(); }
@@ -700,16 +691,7 @@ function closeSheets(hide = true) {
 tg.BackButton.onClick(() => closeSheets());
 
 function setSeg(id, btn) { document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('active', b === btn)); }
-function setAppsMode(m, btn) {
-    appsMode = m; setSeg('apps-seg', btn);
-    const issue = m === 'issue';
-    $('mass-panel').classList.toggle('hide', m !== 'promo');
-    $('apps-sbox').classList.toggle('hide', issue);
-    $('list-apps').classList.toggle('hide', issue);
-    $('issue-panel').classList.toggle('hide', !issue);
-    if (issue && toolMode === 'promo') loadPromoCodesList();
-    renderAppsList();
-}
+function setAppsMode(m, btn) { appsMode = m; setSeg('apps-seg', btn); $('mass-panel').classList.toggle('hide', m !== 'promo'); renderAppsList(); }
 function setToolMode(m) {
     toolMode = m;
     document.querySelectorAll('#tools-seg button').forEach((b, i) => b.classList.toggle('active', (i === 0) === (m === 'link')));
@@ -1135,7 +1117,7 @@ function appRow(app, o) {
 function renderAppsList() {
     if (appsMode === 'prices') renderPricesList();
     else if (appsMode === 'vis') renderVisibilityList();
-    else if (appsMode === 'promo') renderPromoList();
+    else renderPromoList();
 }
 function appsQuery() { return $('apps-search') ? $('apps-search').value : ''; }
 const naBadge = '<span class="bad">Недоступно</span>';
@@ -1475,8 +1457,6 @@ function renderSettings() {
     $('site-state').textContent = globalData.siteEnabled ? 'Работает' : 'Выключен для клиентов';
     $('sw-bulk').classList.toggle('on', globalData.bulkDiscountEnabled);
     $('bulk-state').textContent = globalData.bulkDiscountEnabled ? 'Включена' : 'Выключена';
-    $('site-dot').classList.toggle('off', !globalData.siteEnabled);
-    $('site-pill').textContent = globalData.siteEnabled ? 'Сайт работает' : 'Сайт выключен';
 }
 function toggleSite() {
     const newState = !globalData.siteEnabled;
@@ -1511,8 +1491,7 @@ loadData();
 loadOrdersList(true);
 try {
     const savedTab = localStorage.getItem('apprestore_admin_tab');
-    if (savedTab === 'tools') goTab('tools');
-    else if (savedTab && savedTab !== 'home' && document.getElementById('page-' + savedTab)) goTab(savedTab);
+    if (savedTab && savedTab !== 'home' && document.getElementById('page-' + savedTab)) goTab(savedTab);
 } catch (e) {}
 </script>
 </body>
