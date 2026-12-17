@@ -178,6 +178,19 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 .prev-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet.tall{height:86dvh;display:flex;flex-direction:column;text-align:left}
 .sheet.tall .sl{flex:1;overflow-y:auto;margin:0 -4px;padding:0 4px}
+.fw-more{margin-top:12px;border-top:1px solid var(--line)}
+.fw-more summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding-top:12px;font-size:14px;font-weight:700;cursor:pointer}
+.fw-more summary::-webkit-details-marker{display:none}
+.fw-more summary i{width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.fw-more[open] summary i{transform:rotate(225deg)}
+.fw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fw-cell{display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-top:3px solid var(--c)}
+.fw-cell label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted)}
+.fw-sel{padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:#111827;color:#fff;font:inherit;font-size:14px;font-weight:700;outline:0}
+.fw-cell .fw-sel{width:76px}
+.fw-sum{margin:8px 2px;font-size:12px;font-weight:700;color:var(--green)}
+.fw-sum.bad{color:#fca5a5}
+.fw-line{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -280,16 +293,16 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <div class="card"><div class="row" onclick="toggleSite()"><span class="ibox" style="background:rgba(52,211,153,.18);color:var(--green)"><svg class="ic"><use href="#i-power"/></svg></span><div class="t"><b>Сайт</b><span id="site-state">Работает</span></div><div class="switch" id="sw-site"></div></div></div>
   <div class="card"><div class="row" onclick="toggleBulk()"><span class="ibox" style="background:rgba(251,191,36,.18);color:var(--amber)"><svg class="ic"><use href="#i-percent"/></svg></span><div class="t"><b>Скидка от 3 приложений</b><span id="bulk-state">Включена</span></div><div class="switch" id="sw-bulk"></div></div></div>
 <div class="card">
-<div class="row" onclick="toggleFortune()"><div style="flex:1"><div class="card-h" style="margin:0">Колесо фортуны</div><div class="label" id="fw-state">Включено</div></div><button type="button" class="btn small" id="fw-toggle" style="width:auto">Выключить</button></div>
-<div class="label" style="display:flex;gap:8px;margin-top:10px"><span style="flex:1">Скидка, %</span><span style="flex:1">Шанс, %</span></div>
-<div id="fw-rows"></div>
-<div class="label" id="fw-sum"></div>
-<div class="label" style="margin-top:10px">Повторная прокрутка через, дней</div>
-<input class="field" id="fw-days" type="tel" inputmode="numeric" value="5" oninput="fortuneDirty = true">
-<button class="btn green" onclick="saveFortune()">Сохранить настройки колеса</button>
+  <div class="row" onclick="toggleFortune()"><span class="ibox" style="background:rgba(236,72,153,.18);color:#f472b6"><svg class="ic"><use href="#i-gift"/></svg></span><div class="t"><b>Колесо фортуны</b><span id="fw-state">Включено</span></div><div class="switch" id="sw-fortune"></div></div>
+  <details class="fw-more">
+    <summary><span>Скидки и шансы</span><i></i></summary>
+    <div class="fw-grid" id="fw-rows"></div>
+    <div class="fw-sum" id="fw-sum"></div>
+    <label class="fw-line"><span>Новая попытка</span><select id="fw-days" class="fw-sel" onchange="fortuneDirty = true"></select></label>
+    <button class="btn green" onclick="saveFortune()">Сохранить</button>
+  </details>
 </div>
-
-  </section>
+</section>
 </main>
 
 <nav class="tabbar">
@@ -1386,19 +1399,31 @@ async function createLink() {
 /* ----- Настройки ----- */
 let fortuneCfg = { enabled: true, days: 5, prizes: [[10,50],[40,10],[20,17],[80,3],[30,15],[50,5]].map(([pct, chance]) => ({ pct, chance })) };
 let fortuneDirty = false;
+function plural(n, a, b, c) { const m = n % 100, k = n % 10; return m > 10 && m < 20 ? c : k === 1 ? a : k > 1 && k < 5 ? b : c; }
+function fwOptions(list, selected, label) {
+  if (!list.includes(selected)) list = [...list, selected].sort((a, b) => a - b);
+  return list.map(v => `<option value="${v}"${v === selected ? ' selected' : ''}>${label(v)}</option>`).join('');
+}
 function renderFortune() {
+  $('sw-fortune').classList.toggle('on', fortuneCfg.enabled);
   $('fw-state').textContent = fortuneCfg.enabled ? 'Включено для клиентов' : 'Выключено';
-  $('fw-toggle').textContent = fortuneCfg.enabled ? 'Выключить' : 'Включить';
   if (fortuneDirty) return;
-  $('fw-days').value = fortuneCfg.days || 5;
-  $('fw-rows').innerHTML = fortuneCfg.prizes.map(p => `<div style="display:flex;gap:8px"><input class="field fw-pct" type="tel" inputmode="numeric" value="${Number(p.pct)}" oninput="fortuneInput()"><input class="field fw-chance" type="tel" inputmode="numeric" value="${Number(p.chance)}" oninput="fortuneInput()"></div>`).join('');
+  const days = fortuneCfg.days || 5;
+  $('fw-days').innerHTML = fwOptions([...Array.from({ length: 30 }, (_, i) => i + 1), 45, 60, 90], days, d => 'через ' + d + ' ' + plural(d, 'день', 'дня', 'дней'));
+  const colors = ['#3b82f6', '#ec4899', '#06b6d4', '#f59e0b', '#22c55e', '#a855f7'];
+  const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  $('fw-rows').innerHTML = fortuneCfg.prizes.map((p, i) => `<div class="fw-cell" style="--c:${colors[i]}"><label>Скидка<select class="fw-sel fw-pct" onchange="fortuneInput()">${fwOptions(range(1, 100), Number(p.pct), v => v + '%')}</select></label><label>Шанс<select class="fw-sel fw-chance" onchange="fortuneInput()">${fwOptions(range(0, 100), Number(p.chance), v => v + '%')}</select></label></div>`).join('');
   fortuneSum();
 }
 function readFortune() {
   const c = document.querySelectorAll('.fw-chance');
   return Array.from(document.querySelectorAll('.fw-pct')).map((el, i) => ({ pct: Number(el.value), chance: Number(c[i].value) }));
 }
-function fortuneSum() { $('fw-sum').textContent = 'Сумма шансов: ' + readFortune().reduce((s, p) => s + p.chance, 0) + '% (нужно 100%)'; }
+function fortuneSum() {
+  const total = readFortune().reduce((s, p) => s + p.chance, 0);
+  $('fw-sum').textContent = total === 100 ? 'Сумма шансов 100% ✓' : 'Сумма шансов ' + total + '%, нужно 100%';
+  $('fw-sum').classList.toggle('bad', total !== 100);
+}
 function fortuneInput() { fortuneDirty = true; fortuneSum(); }
 async function storeFortune(cfg) {
   const res = await sbFetch("site_settings?on_conflict=key", {
