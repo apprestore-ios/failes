@@ -1046,7 +1046,7 @@
         <div class="fw-banner-icon"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-wheel"/></svg></div>
         <div>
             <div class="fw-banner-title">Ваша скидка <b id="fortuneBannerPct">-0%</b></div>
-            <div class="fw-banner-sub">На 1 приложение по обычной цене</div>
+            <div class="fw-banner-sub">На всю корзину: приложения по обычной цене</div>
         </div>
         <div class="fw-banner-timer" id="fortuneBannerTimer">00:00</div>
     </div>
@@ -1056,7 +1056,7 @@
   <div class="fp-kicker" id="fpKicker">Гарантия 100%</div>
   <div class="fp-title" id="fpTitle">Скидка до −80%</div>
   <div class="fp-text" id="fpText">Каждая прокрутка колеса фортуны выигрышная.</div>
-  <div class="fp-rule">Не суммируется с другими акциями: применяется самая выгодная скидка. Действует на 1 приложение по обычной цене.</div>
+  <div class="fp-rule">Не суммируется с другими акциями: применяется самая выгодная скидка. Действует на все приложения в корзине по обычной цене.</div>
   <button type="button" class="fp-btn" id="fpBtn">Крутить</button>
 </div>
 
@@ -1175,7 +1175,7 @@
                 <span id="cartFortuneLabel">Колесо фортуны:</span>
                 <span id="cartScreenFortune">-0 ₽</span>
             </div>
-            <div id="cartFortuneNote" style="display: none; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px;">Применяется самая выгодная скидка: колесо фортуны или акция от 3 приложений с промокодом. Колесо действует на одно приложение по обычной цене.</div>
+            <div id="cartFortuneNote" style="display: none; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px;">Применяется самая выгодная скидка: колесо фортуны или акция от 3 приложений с промокодом. Колесо действует на все приложения в корзине по обычной цене.</div>
             <div class="cart-summary-row total">
                 <span>Итого к оплате:</span>
                 <span id="cartScreenTotal">0 ₽</span>
@@ -1807,7 +1807,7 @@ let FORTUNE_PRIZES = [
 ];
 let FORTUNE_COOLDOWN_MS = 5 * 24 * 3600 * 1000; // одна прокрутка раз в 5 дней (по device id)
 const FORTUNE_TTL_MS = 30 * 60 * 1000;            // скидка живёт 30 минут
-const FORTUNE_MAX_APPS = 1;                       // на сколько приложений в заказе действует скидка
+const FORTUNE_MAX_APPS = Infinity;                       // на сколько приложений в заказе действует скидка
 const FORTUNE_CACHE_KEY = "apprestore_fortune_cache";
 const FORTUNE_LOCAL_KEY = "apprestore_fortune_local";
 const PROMO_FORTUNE_BLOCK_TEXT = "Скидка колеса выгоднее — применена она. Промокод не потрачен";
@@ -2185,7 +2185,7 @@ function fortuneUpdateUI() {
       x = "Следующая прокрутка через " + fortuneFmtCooldown(cooldownLeft) + "."; b = "Открыть";
     } else {
       k = "Гарантия 100%"; t = "Скидка до \u2212" + max + "%";
-      x = "Каждая прокрутка колеса фортуны выигрышная. Действует 30 минут на 1 приложение по обычной цене."; b = "Крутить";
+      x = "Каждая прокрутка колеса фортуны выигрышная. Действует 30 минут на всю корзину (приложения по обычной цене)."; b = "Крутить";
     }
     [["fpKicker", k], ["fpTitle", t], ["fpText", x], ["fpBtn", b]].forEach(([id, v]) => { if ($(id).textContent !== v) $(id).textContent = v; });
   }
