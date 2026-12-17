@@ -1056,7 +1056,7 @@
   <div class="fp-kicker" id="fpKicker">Гарантия 100%</div>
   <div class="fp-title" id="fpTitle">Скидка до −80%</div>
   <div class="fp-text" id="fpText">Каждая прокрутка колеса фортуны выигрышная.</div>
-  <div class="fp-rule">Не суммируется с другими акциями, скидкой от 3 приложений и промокодами. Действует на 1 приложение по обычной цене.</div>
+  <div class="fp-rule">Не суммируется с другими акциями: применяется самая выгодная скидка. Действует на 1 приложение по обычной цене.</div>
   <button type="button" class="fp-btn" id="fpBtn">Крутить</button>
 </div>
 
@@ -1175,7 +1175,7 @@
                 <span id="cartFortuneLabel">Колесо фортуны:</span>
                 <span id="cartScreenFortune">-0 ₽</span>
             </div>
-            <div id="cartFortuneNote" style="display: none; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px;">Скидка колеса фортуны не суммируется с другими акциями, скидкой от 3 приложений и промокодами. Действует на одно приложение по обычной цене.</div>
+            <div id="cartFortuneNote" style="display: none; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px;">Применяется самая выгодная скидка: колесо фортуны или акция от 3 приложений с промокодом. Колесо действует на одно приложение по обычной цене.</div>
             <div class="cart-summary-row total">
                 <span>Итого к оплате:</span>
                 <span id="cartScreenTotal">0 ₽</span>
@@ -1575,8 +1575,7 @@ const appsData = [
   { key: "grino", name: "Синара Банк (Grino)", category: "banks", url: "/manifests/grino.plist", icon: L_BASE + "grino.png", ios: "iOS 16.0+" },
   { key: "tbiznes2", name: "Т-Бизнес (MysticalMerchant)", category: "other", url: "/manifests/tbiznes2.plist", icon: L_BASE + "tbiznes2.png", ios: "iOS 16.0+" },
   { key: "yplaces", name: "YPLACES (Оригинал)", category: "other", url: "/manifests/yplaces.plist", icon: L_BASE + "yplaces.png", ios: "iOS 15.0+" },
-  { key: "dzen", name: "Дзен (Оригинал)", category: "other", url: "/manifests/dzen.plist", icon: L_BASE + "dzen.png", ios: "iOS 15.8.3+" },
-  { key: "cppk", name: "ЦППК (Расписание и билеты)", category: "other", url: "/manifests/cppk.plist", icon: L_BASE + "cppk.png", ios: "iOS 15.0+" }
+  { key: "dzen", name: "Дзен (Оригинал)", category: "other", url: "/manifests/dzen.plist", icon: L_BASE + "dzen.png", ios: "iOS 15.8.3+" }
 ];
 
 let siteState = { prices: {}, visibility: {}, newApps: {} };
@@ -1811,7 +1810,7 @@ const FORTUNE_TTL_MS = 30 * 60 * 1000;            // скидка живёт 30 
 const FORTUNE_MAX_APPS = 1;                       // на сколько приложений в заказе действует скидка
 const FORTUNE_CACHE_KEY = "apprestore_fortune_cache";
 const FORTUNE_LOCAL_KEY = "apprestore_fortune_local";
-const PROMO_FORTUNE_BLOCK_TEXT = "Промокод не суммируется со скидкой колеса фортуны";
+const PROMO_FORTUNE_BLOCK_TEXT = "Скидка колеса выгоднее — применена она. Промокод не потрачен";
 
 let fortune = { pct: 0, expiresAt: 0, nextSpinAt: 0, used: false, offset: 0, loaded: false, err: false, busy: false, local: false, frozen: false, wheelRot: 0, spinRaf: 0, msg: "" };
 let fortuneWasActive = false;
@@ -1861,6 +1860,11 @@ function getFortuneInfo() {
     const used = keys.slice(0, FORTUNE_MAX_APPS);
     let amount = 0;
     used.forEach(k => { amount += Math.round(getAppPrice(k) * fortune.pct / 100); });
+    // выбираем самое выгодное: колесо или скидка от 3 приложений + промокод (вместе они не складываются)
+    let count = 0;
+    cartItems.forEach(k => { if (isAppVisible(k)) count++; });
+    const bulk = (bulkDiscountEnabled && count >= BULK_MIN) ? count * BULK_PER_ITEM : 0;
+    if (!fortune.frozen && amount <= bulk + currentPromoDiscount) return null;
     return { pct: fortune.pct, amount, keys: used };
 }
 
@@ -2629,15 +2633,6 @@ async function applyPromoCode() {
         msgEl.textContent = "Введите промокод";
         return;
     }
-    if (getFortuneInfo()) {
-        msgEl.style.display = "block";
-        msgEl.style.color = "#fca5a5";
-        msgEl.textContent = PROMO_FORTUNE_BLOCK_TEXT;
-        currentPromoCode = null;
-        currentPromoDiscount = 0;
-        renderCartScreen();
-        return;
-    }
     if (cartHasSaleItems()) {
         msgEl.style.display = "block";
         msgEl.style.color = "#fca5a5";
@@ -2664,6 +2659,12 @@ async function applyPromoCode() {
             msgEl.textContent = `Промокод применён! Скидка ${promo.discount} ₽`;
             currentPromoCode = promo.code;
             currentPromoDiscount = Number(promo.discount);
+      if (getFortuneInfo()) { // скидка колеса всё равно больше — промокод не тратим
+        currentPromoCode = null;
+        currentPromoDiscount = 0;
+        msgEl.style.color = "#fbbf24";
+        msgEl.textContent = PROMO_FORTUNE_BLOCK_TEXT;
+      }
         }
     } else {
         msgEl.style.color = "#fca5a5";
