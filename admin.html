@@ -279,6 +279,13 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <div class="top"><div><h1>Настройки</h1></div></div>
   <div class="card"><div class="row" onclick="toggleSite()"><span class="ibox" style="background:rgba(52,211,153,.18);color:var(--green)"><svg class="ic"><use href="#i-power"/></svg></span><div class="t"><b>Сайт</b><span id="site-state">Работает</span></div><div class="switch" id="sw-site"></div></div></div>
   <div class="card"><div class="row" onclick="toggleBulk()"><span class="ibox" style="background:rgba(251,191,36,.18);color:var(--amber)"><svg class="ic"><use href="#i-percent"/></svg></span><div class="t"><b>Скидка от 3 приложений</b><span id="bulk-state">Включена</span></div><div class="switch" id="sw-bulk"></div></div></div>
+<div class="card">
+<div class="row" onclick="toggleFortune()"><div style="flex:1"><div class="card-h" style="margin:0">Колесо фортуны</div><div class="label" id="fw-state">Включено</div></div><button type="button" class="btn small" id="fw-toggle" style="width:auto">Выключить</button></div>
+<div class="label" style="display:flex;gap:8px;margin-top:10px"><span style="flex:1">Скидка, %</span><span style="flex:1">Шанс, %</span></div>
+<div id="fw-rows"></div>
+<div class="label" id="fw-sum"></div>
+<button class="btn green" onclick="saveFortune()">Сохранить размеры и шансы</button>
+</div>
 
   <div class="card">
     <div class="card-h">Страница активации</div>
@@ -771,7 +778,9 @@ function formatMinWord(mins) {
                 const bulkDiscountSetting = settingsRes.find(x => x.key === "bulk_discount_enabled");
                 const bulkDiscountEnabled = bulkDiscountSetting ? bulkDiscountSetting.value === "true" : true;
 
-                globalData.state = { prices, visibility, newApps };
+                try { const f = settingsRes.find(x => x.key === "fortune_config"); if (f) { const c = JSON.parse(f.value); if (Array.isArray(c.prizes)) fortuneCfg = c; } } catch (e) {}
+
+    globalData.state = { prices, visibility, newApps };
                 globalData.siteEnabled = siteEnabled;
                 globalData.bulkDiscountEnabled = bulkDiscountEnabled;
                 try {
@@ -1389,7 +1398,44 @@ async function createLink() {
 }
 
 /* ----- Настройки ----- */
+let fortuneCfg = { enabled: true, prizes: [[10,50],[40,10],[20,17],[80,3],[30,15],[50,5]].map(([pct, chance]) => ({ pct, chance })) };
+let fortuneDirty = false;
+function renderFortune() {
+  $('fw-state').textContent = fortuneCfg.enabled ? 'Включено для клиентов' : 'Выключено';
+  $('fw-toggle').textContent = fortuneCfg.enabled ? 'Выключить' : 'Включить';
+  if (fortuneDirty) return;
+  $('fw-rows').innerHTML = fortuneCfg.prizes.map(p => `<div style="display:flex;gap:8px"><input class="field fw-pct" type="tel" inputmode="numeric" value="${Number(p.pct)}" oninput="fortuneInput()"><input class="field fw-chance" type="tel" inputmode="numeric" value="${Number(p.chance)}" oninput="fortuneInput()"></div>`).join('');
+  fortuneSum();
+}
+function readFortune() {
+  const c = document.querySelectorAll('.fw-chance');
+  return Array.from(document.querySelectorAll('.fw-pct')).map((el, i) => ({ pct: Number(el.value), chance: Number(c[i].value) }));
+}
+function fortuneSum() { $('fw-sum').textContent = 'Сумма шансов: ' + readFortune().reduce((s, p) => s + p.chance, 0) + '% (нужно 100%)'; }
+function fortuneInput() { fortuneDirty = true; fortuneSum(); }
+async function storeFortune(cfg) {
+  const res = await sbFetch("site_settings?on_conflict=key", {
+    method: "POST",
+    headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ key: "fortune_config", value: JSON.stringify(cfg) })
+  });
+  if (res === null) { showToast("Не удалось сохранить настройки колеса"); return false; }
+  fortuneCfg = cfg; return true;
+}
+async function toggleFortune() {
+  if (await storeFortune({ enabled: !fortuneCfg.enabled, prizes: fortuneCfg.prizes })) showToast(fortuneCfg.enabled ? "Колесо включено" : "Колесо выключено");
+  renderFortune();
+}
+async function saveFortune() {
+  const prizes = readFortune();
+  if (prizes.some(p => !Number.isInteger(p.pct) || p.pct < 1 || p.pct > 100)) return showToast("Скидка: целое число от 1 до 100");
+  if (new Set(prizes.map(p => p.pct)).size !== prizes.length) return showToast("Размеры скидок не должны повторяться");
+  if (prizes.some(p => !Number.isInteger(p.chance) || p.chance < 0) || prizes.reduce((s, p) => s + p.chance, 0) !== 100) return showToast("Сумма шансов должна быть ровно 100%");
+  if (await storeFortune({ enabled: fortuneCfg.enabled, prizes })) { fortuneDirty = false; showToast("Сохранено"); renderFortune(); }
+}
+
 function renderSettings() {
+  renderFortune();
     $('sw-site').classList.toggle('on', globalData.siteEnabled);
     $('site-state').textContent = globalData.siteEnabled ? 'Работает' : 'Выключен для клиентов';
     $('sw-bulk').classList.toggle('on', globalData.bulkDiscountEnabled);

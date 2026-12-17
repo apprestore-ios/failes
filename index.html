@@ -789,6 +789,54 @@
 #welcomeApp .lp-panel { padding:14px 16px; }
 #welcomeApp .lp-sub { margin:0 0 12px; }
 #welcomeApp h2 { margin:8px 0 8px; }
+
+      /* ===== Постер колеса на главной ===== */
+      .fp { display: grid; grid-template-columns: 40px 1fr auto; column-gap: 12px; align-items: center; margin: 12px auto; max-width: 520px; width: calc(100% - 28px); box-sizing: border-box; padding: 10px 12px; border-radius: 16px; cursor: pointer; text-align: left; color: #fff; border: 1px solid rgba(251,191,36,.45); background: linear-gradient(135deg, rgba(168,85,247,.3), rgba(245,158,11,.2)), #0f172a; }
+      .fp-wheel { grid-area: 1 / 1 / 3 / 2; width: 40px; height: 40px; border-radius: 50%; background: conic-gradient(#3b82f6 0 60deg, #ec4899 0 120deg, #06b6d4 0 180deg, #f59e0b 0 240deg, #22c55e 0 300deg, #a855f7 0); animation: spin 14s linear infinite; }
+      .fp-kicker { grid-area: 1 / 2; font-size: 10px; font-weight: 800; color: #fbbf24; text-transform: uppercase; letter-spacing: .4px; }
+      .fp-title { grid-area: 2 / 2; font-size: 16px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+      .fp[data-mode="active"] .fp-title { font-size: 20px; color: #fde68a; }
+      .fp[data-mode="wait"] .fp-title { font-size: 13px; }
+      .fp-text { display: none; }
+      .fp-btn { grid-area: 1 / 3 / 3 / 4; padding: 9px 12px; border: 0; border-radius: 11px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; background: #fbbf24; color: #1f1300; }
+
+      /* ===== Колесо фортуны ===== */
+      .fw-menu-tag { margin-left: 4px; font-size: 11px; font-weight: 750; padding: 3px 8px; border-radius: 999px; background: rgba(148,163,184,0.16); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .fw-menu-tag.ready { background: rgba(34,197,94,0.18); color: #4ade80; animation: fwPulse 1.8s ease-in-out infinite; }
+      .fw-menu-tag.active { background: rgba(245,158,11,0.18); color: #fbbf24; }
+      @keyframes fwPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(34,197,94,0); } }
+      .fw-banner { width: 100%; margin-bottom: 12px; padding: 11px 14px; border-radius: 14px; background: linear-gradient(135deg, rgba(245,158,11,0.18), rgba(236,72,153,0.12)); border: 1.5px solid rgba(245,158,11,0.4); display: none; align-items: center; gap: 12px; box-shadow: var(--box-shadow); }
+      .fw-banner-icon { width: 36px; height: 36px; flex-shrink: 0; border-radius: 11px; background: rgba(245,158,11,0.2); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+      .fw-banner-title { font-size: 13.5px; font-weight: 750; color: var(--text); line-height: 1.25; }
+      .fw-banner-title b { color: #fbbf24; font-weight: 800; }
+      .fw-banner-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+      .fw-banner-timer { margin-left: auto; font-size: 17px; font-weight: 850; color: #fbbf24; font-variant-numeric: tabular-nums; }
+      .fw-modal { position: fixed; inset: 0; z-index: 1100; display: none; align-items: center; justify-content: center; padding: 14px; background: rgba(5,7,12,0.62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+      .fw-modal.active { display: flex; }
+      .fw-card { position: relative; width: 100%; max-width: 400px; max-height: 96dvh; overflow-y: auto; overflow-x: hidden; border-radius: 28px; padding: 22px 18px 18px; background: linear-gradient(160deg, rgba(30,41,59,0.96), rgba(15,23,42,0.97)); border: var(--card-border); box-shadow: var(--box-shadow); text-align: center; }
+      .fw-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 12px; border: var(--card-border); background: var(--card-bg); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; z-index: 5; }
+      .fw-title { font-size: 21px; font-weight: 800; margin: 2px 30px 4px; line-height: 1.2; }
+      .fw-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 0 6px 14px; }
+      .fw-wheel-wrap { position: relative; width: min(268px, 70vw); aspect-ratio: 1; margin: 14px auto 16px; }
+      .fw-wheel { width: 100%; height: 100%; border-radius: 50%; will-change: transform; filter: drop-shadow(0 12px 26px rgba(0,0,0,0.55)); }
+      .fw-wheel svg { width: 100%; height: 100%; display: block; }
+      .fw-pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 28px; height: 34px; z-index: 3; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.55)); }
+      .fw-hub { position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; z-index: 2; background: radial-gradient(circle at 35% 30%, #fff, #cbd5e1 60%, #94a3b8); box-shadow: 0 4px 12px rgba(0,0,0,0.5), inset 0 -3px 6px rgba(0,0,0,0.18); display: flex; align-items: center; justify-content: center; color: #0b0f17; font-size: 20px; }
+      .fw-notice { display: flex; align-items: center; gap: 10px; text-align: left; margin-bottom: 14px; padding: 10px 12px; border-radius: 14px; background: rgba(59,130,246,0.1); border: 1px solid rgba(59,130,246,0.35); font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+      .fw-notice .sf-icon { font-size: 20px; color: #60a5fa; }
+      .fw-notice b { color: var(--text); }
+      .fw-odds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
+      .fw-odd { border-radius: 12px; padding: 7px 2px 6px; background: var(--card-bg); border: 1px solid rgba(255,255,255,0.1); border-top: 3px solid var(--c); }
+      .fw-odd b { display: block; font-size: 13px; font-weight: 800; }
+      .fw-odd span { font-size: 10.5px; color: var(--muted); }
+      .fw-info { border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; background: rgba(245,158,11,0.1); border: 1.5px solid rgba(245,158,11,0.35); font-size: 12.5px; line-height: 1.45; color: var(--muted); display: none; }
+      .fw-info b { color: var(--text); }
+      .fw-timer { font-size: 28px; font-weight: 850; font-variant-numeric: tabular-nums; color: #fbbf24; letter-spacing: 0.5px; line-height: 1.2; }
+      .fw-msg { font-size: 12px; font-weight: 600; color: #fca5a5; min-height: 0; margin-bottom: 8px; display: none; }
+      .fw-card .btn:disabled { opacity: 0.55; cursor: default; }
+      .fw-rules { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 12px; }
+      .fw-confetti { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 6; }
+      .fw-confetti i { position: absolute; width: 8px; height: 12px; border-radius: 2px; }
     </style>
 </head>
 <body>
@@ -812,10 +860,30 @@
         <symbol id="i-other" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></symbol>
+<symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3v7.2"/><path d="M12 13.8V21"/><path d="M3.8 7.5l6.6 3.8"/><path d="M13.6 12.7l6.6 3.8"/><path d="M3.8 16.5l6.6-3.8"/><path d="M13.6 11.3l6.6-3.8"/></symbol>
 </defs></svg>
 
 
 <div class="aurora-bg"></div>
+
+<div class="fw-modal" id="fortuneModal" onclick="closeFortune()">
+    <div class="fw-card" onclick="event.stopPropagation()">
+        <button type="button" class="fw-close" onclick="closeFortune()" aria-label="Закрыть"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+        <div class="fw-title" id="fortuneTitle">Колесо фортуны</div>
+        <div class="fw-sub" id="fortuneSub"></div>
+        <div class="fw-wheel-wrap" id="fortuneWheelWrap">
+            <div class="fw-pointer"><svg viewBox="0 0 28 34" width="28" height="34"><path d="M14 33L2.5 11a12.5 12.5 0 1 1 23 0z" fill="#f8fafc" stroke="#0b0f17" stroke-width="1.6" stroke-linejoin="round"/><circle cx="14" cy="12" r="3.2" fill="#0b0f17"/></svg></div>
+            <div class="fw-wheel" id="fortuneWheel"></div>
+            <div class="fw-hub"><svg class="sf-icon" viewBox="0 0 24 24" style="stroke-width:2.4;"><use href="#i-wheel"/></svg></div>
+            <div class="fw-confetti" id="fortuneConfetti"></div>
+        </div>
+        <div class="fw-notice"><svg class="sf-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg><span>Выпавшая скидка действует <b>30 минут</b> и только <b>на этом устройстве</b>.</span></div>
+        <div class="fw-info" id="fortuneInfo"></div>
+        <div class="fw-msg" id="fortuneMsg"></div>
+        <button type="button" class="btn btn-primary" id="fortuneBtn" onclick="fortuneBtnClick()">Крутить колесо</button>
+        <div class="fw-rules">Одна прокрутка раз в 5 дней на устройство. Выигранная скидка действует 30 минут, затем сгорает. Не суммируется с другими акциями, скидкой от 3 приложений и промокодами; применяется к одному приложению по обычной цене.</div>
+    </div>
+</div>
 
 <header class="top-navbar">
     <div class="nav-brand" id="navBrandLink">
@@ -836,6 +904,9 @@
             <button type="button" class="back-btn visible" onclick="toggleBurgerMenu()" title="Назад"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-back"/></svg></button>
             <span style="font-size: 15px; font-weight: 700; color: var(--text);">Навигация</span>
         </div>
+        <button class="menu-item" onclick="openFortune()">
+            <div class="menu-item-left"><div class="menu-icon-wrap" style="background: rgba(245,158,11,0.16); color: #fbbf24;"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-wheel"/></svg></div><span>Колесо фортуны</span><span class="fw-menu-tag" id="fortuneMenuTag" style="display:none;"></span></div><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-fwd"/></svg>
+        </button>
         <button class="menu-item" onclick="showMyOrdersScreen()">
             <div class="menu-item-left"><div class="menu-icon-wrap"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-orders"/></svg></div><span>Мои заказы</span></div><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-fwd"/></svg>
         </button>
@@ -889,7 +960,16 @@
     </div>
     </div>
 
-    <!-- ABOUT -->
+    <!-- ФОРТУНА -->
+<div class="fp lp-reveal" id="fortunePromo" data-mode="poster" onclick="openFortune()">
+  <div class="fp-wheel" aria-hidden="true"></div>
+  <div class="fp-kicker" id="fpKicker">Гарантия 100%</div>
+  <div class="fp-title" id="fpTitle">Скидка до −80%</div>
+  <div class="fp-text" id="fpText">Каждая прокрутка колеса фортуны выигрышная.</div>
+  <button type="button" class="fp-btn" id="fpBtn">Крутить</button>
+</div>
+
+<!-- ABOUT -->
     <section id="lp-about" class="lp-section">
       <div class="lp-tag lp-reveal"><i></i>О проекте</div>
       <h2 class="lp-reveal">Что такое AppRestore IOS?</h2>
@@ -971,6 +1051,14 @@
 </script>
 
 <div class="container" id="mainApp">
+    <div class="fw-banner" id="fortuneBanner" onclick="openFortune()">
+        <div class="fw-banner-icon"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-wheel"/></svg></div>
+        <div>
+            <div class="fw-banner-title">Ваша скидка <b id="fortuneBannerPct">-0%</b></div>
+            <div class="fw-banner-sub">На 1 приложение по обычной цене</div>
+        </div>
+        <div class="fw-banner-timer" id="fortuneBannerTimer">00:00</div>
+    </div>
     <div class="bulk-banner" id="bulkBanner">
         <div class="bulk-banner-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
@@ -1082,6 +1170,11 @@
                 <span>Скидка по промокоду:</span>
                 <span id="cartScreenDiscount">-0 ₽</span>
             </div>
+            <div class="cart-summary-row" id="cartFortuneRow" style="display: none; color: #fbbf24;">
+                <span id="cartFortuneLabel">Колесо фортуны:</span>
+                <span id="cartScreenFortune">-0 ₽</span>
+            </div>
+            <div id="cartFortuneNote" style="display: none; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px;">Скидка колеса фортуны не суммируется с другими акциями, скидкой от 3 приложений и промокодами. Действует на одно приложение по обычной цене.</div>
             <div class="cart-summary-row total">
                 <span>Итого к оплате:</span>
                 <span id="cartScreenTotal">0 ₽</span>
@@ -1634,7 +1727,10 @@ async function fetchSiteDataFromSupabase(forceUpdateUI = false) {
                 }
             }
 
-            const s = settingsRes.find(x => x.key === "site_enabled");
+            const fc = settingsRes.find(x => x.key === "fortune_config");
+      if (fc) fortuneApplyConfig(fc.value);
+
+      const s = settingsRes.find(x => x.key === "site_enabled");
             if (s) {
                 const newEnabled = s.value === "true";
                 const alertEl = document.getElementById("top-toast-alert");
@@ -1698,6 +1794,465 @@ function getOrCreateDeviceId() {
 const BASE_PRICE = 290;       // обычная цена приложения
 const BULK_MIN = 3;           // от скольки приложений действует скидка
 const BULK_PER_ITEM = 40;     // скидка на каждое приложение
+// ===================== КОЛЕСО ФОРТУНЫ =====================
+// Шансы (сумма = 100). Порядок в массиве = порядок секторов по часовой стрелке от указателя.
+let FORTUNE_PRIZES = [
+    { pct: 10, chance: 50, color: "#3b82f6" },
+    { pct: 40, chance: 10, color: "#ec4899" },
+    { pct: 20, chance: 17, color: "#06b6d4" },
+    { pct: 80, chance: 3,  color: "#f59e0b" },
+    { pct: 30, chance: 15, color: "#22c55e" },
+    { pct: 50, chance: 5,  color: "#a855f7" }
+];
+const FORTUNE_COOLDOWN_MS = 5 * 24 * 3600 * 1000; // одна прокрутка раз в 5 дней (по device id)
+const FORTUNE_TTL_MS = 30 * 60 * 1000;            // скидка живёт 30 минут
+const FORTUNE_MAX_APPS = 1;                       // на сколько приложений в заказе действует скидка
+const FORTUNE_CACHE_KEY = "apprestore_fortune_cache";
+const FORTUNE_LOCAL_KEY = "apprestore_fortune_local";
+const PROMO_FORTUNE_BLOCK_TEXT = "Промокод не суммируется со скидкой колеса фортуны";
+
+let fortune = { pct: 0, expiresAt: 0, nextSpinAt: 0, used: false, offset: 0, loaded: false, err: false, busy: false, local: false, frozen: false, wheelRot: 0, spinRaf: 0, msg: "" };
+let fortuneWasActive = false;
+let fortuneEnabled = true;
+
+// настройки из админки (site_settings, ключ fortune_config)
+function fortuneApplyConfig(raw) {
+  try {
+    const c = JSON.parse(raw);
+    fortuneEnabled = c.enabled !== false;
+    if (Array.isArray(c.prizes) && c.prizes.length === FORTUNE_PRIZES.length) {
+      const next = c.prizes.map((p, i) => ({ pct: Number(p.pct), chance: Number(p.chance), color: FORTUNE_PRIZES[i].color }));
+      if (JSON.stringify(next) !== JSON.stringify(FORTUNE_PRIZES)) { FORTUNE_PRIZES = next; fortuneBuildWheel(); }
+    }
+    localStorage.setItem("apprestore_fortune_config", raw);
+  } catch (e) {}
+  fortuneUpdateUI();
+}
+async function fortuneLoadConfig() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?key=eq.fortune_config&select=value`, { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } });
+    const rows = res.ok ? await res.json() : [];
+    if (rows[0]) fortuneApplyConfig(rows[0].value);
+  } catch (e) {}
+}
+
+function fortuneNow() { return Date.now() + fortune.offset; }
+
+function fortuneIsActive() {
+    if (!fortune.pct || fortune.used) return false;
+    return fortune.frozen || fortuneNow() < fortune.expiresAt;
+}
+
+function fortuneCanSpin() {
+    return fortuneEnabled && fortune.loaded && !fortune.busy && fortuneNow() >= fortune.nextSpinAt;
+}
+
+// Скидка, которая реально применится к текущей корзине (или null)
+function getFortuneInfo() {
+    if (!fortuneIsActive()) return null;
+    const keys = [];
+    cartItems.forEach(k => { if (isAppVisible(k) && getAppPrice(k) >= BASE_PRICE) keys.push(k); });
+    if (keys.length === 0) return null;
+    const used = keys.slice(0, FORTUNE_MAX_APPS);
+    let amount = 0;
+    used.forEach(k => { amount += Math.round(getAppPrice(k) * fortune.pct / 100); });
+    return { pct: fortune.pct, amount, keys: used };
+}
+
+function fortuneSaveCache() {
+    try {
+        localStorage.setItem(FORTUNE_CACHE_KEY, JSON.stringify({
+            pct: fortune.pct, expiresAt: fortune.expiresAt, nextSpinAt: fortune.nextSpinAt,
+            used: fortune.used, offset: fortune.offset, local: fortune.local
+        }));
+    } catch (e) {}
+}
+
+function fortuneLoadCache() {
+    try {
+        const c = JSON.parse(localStorage.getItem(FORTUNE_CACHE_KEY) || "null");
+        if (c && typeof c === "object") {
+            fortune.pct = Number(c.pct) || 0;
+            fortune.expiresAt = Number(c.expiresAt) || 0;
+            fortune.nextSpinAt = Number(c.nextSpinAt) || 0;
+            fortune.used = !!c.used;
+            fortune.offset = Number(c.offset) || 0;
+            fortune.local = !!c.local;
+        }
+    } catch (e) {}
+}
+
+function fortuneApplyStatus(st) {
+    if (!st) return;
+    if (st.server_now) fortune.offset = Number(st.server_now) - Date.now();
+    fortune.pct = Number(st.pct) || 0;
+    fortune.expiresAt = Number(st.expires_at) || 0;
+    fortune.nextSpinAt = Number(st.next_spin_at) || 0;
+    fortune.used = !!st.used;
+    fortune.loaded = true;
+    fortune.err = false;
+    fortuneSaveCache();
+}
+
+// --- сервер (Supabase RPC, см. fortune_wheel.sql) ---
+async function fortuneRpc(name) {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+            method: "POST",
+            headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ p_device: getOrCreateDeviceId() })
+        });
+        if (res.status === 404) return { missing: true };
+        if (!res.ok) return { error: true };
+        return { data: await res.json() };
+    } catch (e) { return { error: true }; }
+}
+
+// --- запасной режим: если SQL ещё не выполнен, всё хранится в localStorage ---
+function fortuneLocalStatus() {
+    let r = null;
+    try { r = JSON.parse(localStorage.getItem(FORTUNE_LOCAL_KEY) || "null"); } catch (e) {}
+    if (!r) return { pct: 0, expires_at: 0, next_spin_at: 0, used: false, server_now: Date.now() };
+    return { pct: r.pct, expires_at: r.spun_at + FORTUNE_TTL_MS, next_spin_at: r.spun_at + FORTUNE_COOLDOWN_MS, used: !!r.used, server_now: Date.now() };
+}
+
+function fortunePick() {
+    const buf = new Uint32Array(1);
+    (window.crypto || window.msCrypto).getRandomValues(buf);
+    const r = (buf[0] % 100) + 1;
+    let acc = 0;
+    for (const p of FORTUNE_PRIZES) { acc += p.chance; if (r <= acc) return p.pct; }
+    return FORTUNE_PRIZES[0].pct;
+}
+
+function fortuneLocalSpin() {
+    const st = fortuneLocalStatus();
+    if (st.next_spin_at > Date.now()) return Object.assign({ ok: false, error: "cooldown" }, st);
+    try { localStorage.setItem(FORTUNE_LOCAL_KEY, JSON.stringify({ spun_at: Date.now(), pct: fortunePick(), used: false })); } catch (e) {}
+    return Object.assign({ ok: true }, fortuneLocalStatus());
+}
+
+async function fortuneRefresh() {
+    if (fortune.busy) return;
+    let r = await fortuneRpc("fortune_status");
+    if (fortune.busy) return;
+    if (r.data) { fortune.local = false; fortuneApplyStatus(r.data); }
+    else if (r.missing) { fortune.local = true; fortuneApplyStatus(fortuneLocalStatus()); }
+    else if (fortune.nextSpinAt || fortune.pct) { fortune.loaded = true; fortune.err = false; }  // нет связи, но есть кэш
+    else { fortune.err = true; }
+    fortuneUpdateUI();
+}
+
+async function fortuneSpinRequest() {
+    if (fortune.local) return fortuneLocalSpin();
+    const r = await fortuneRpc("fortune_spin");
+    if (r.missing) { fortune.local = true; return fortuneLocalSpin(); }
+    if (r.error) return { ok: false, error: "network" };
+    return r.data;
+}
+
+async function fortuneConsume() {
+    fortune.used = true;
+    fortune.frozen = false;
+    fortuneSaveCache();
+    if (fortune.local) {
+        try {
+            const r = JSON.parse(localStorage.getItem(FORTUNE_LOCAL_KEY) || "null");
+            if (r) { r.used = true; localStorage.setItem(FORTUNE_LOCAL_KEY, JSON.stringify(r)); }
+        } catch (e) {}
+    } else {
+        await fortuneRpc("fortune_use");
+    }
+    fortuneUpdateUI();
+}
+
+// --- колесо ---
+function fortuneBuildWheel() {
+    const el = document.getElementById("fortuneWheel");
+    if (!el) return;
+    const n = FORTUNE_PRIZES.length, seg = 360 / n, cx = 150, cy = 150, r = 142;
+    const pt = (a, rad) => { const t = a * Math.PI / 180; return [cx + rad * Math.sin(t), cy - rad * Math.cos(t)]; };
+    let s = '<svg viewBox="0 0 300 300" aria-hidden="true"><defs><radialGradient id="fwShade"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.3"/></radialGradient></defs>';
+    s += '<circle cx="150" cy="150" r="149" fill="#0f172a" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>';
+    FORTUNE_PRIZES.forEach((p, i) => {
+        const a0 = i * seg, a1 = (i + 1) * seg;
+        const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r);
+        s += `<path d="M${cx} ${cy}L${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${p.color}" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>`;
+        s += `<g transform="rotate(${a0 + seg / 2} ${cx} ${cy})"><text x="${cx}" y="${cy - 88}" text-anchor="middle" dominant-baseline="middle" font-size="31" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:rgba(0,0,0,0.3);stroke-width:3px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Roboto,sans-serif">\u2212${p.pct}%</text></g>`;
+    });
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#fwShade)"/>`;
+    for (let i = 0; i < 20; i++) { const [x, y] = pt(i * 18 + 9, 146); s += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="2.4" fill="#fde68a"/>`; }
+    s += '</svg>';
+    el.innerHTML = s;
+}
+
+function fortuneSetRot(deg) {
+    fortune.wheelRot = deg;
+    const el = document.getElementById("fortuneWheel");
+    if (el) el.style.transform = `rotate(${deg}deg)`;
+}
+
+// угол, при котором под указателем окажется сектор pct (с небольшим случайным сдвигом внутри сектора)
+function fortuneTargetDelta(pct) {
+    const idx = FORTUNE_PRIZES.findIndex(p => p.pct === pct);
+    if (idx < 0) return null;
+    const seg = 360 / FORTUNE_PRIZES.length;
+    const target = -(idx * seg + seg / 2 + (Math.random() - 0.5) * seg * 0.7);
+    const curMod = ((fortune.wheelRot % 360) + 360) % 360;
+    return (((target - curMod) % 360) + 360) % 360;
+}
+
+// мгновенно поставить колесо на сектор (без анимации)
+function fortuneWheelRotateTo(pct) {
+    const d = fortuneTargetDelta(pct);
+    if (d !== null) fortuneSetRot(fortune.wheelRot + d);
+}
+
+// свободное вращение, пока ждём ответ сервера
+function fortuneFreeSpinStart() {
+    fortuneFreeSpinStop();
+    let last = performance.now();
+    const step = t => {
+        fortuneSetRot(fortune.wheelRot + Math.min(64, t - last) * 1.1);
+        last = t;
+        fortune.spinRaf = requestAnimationFrame(step);
+    };
+    fortune.spinRaf = requestAnimationFrame(step);
+}
+function fortuneFreeSpinStop() {
+    if (fortune.spinRaf) cancelAnimationFrame(fortune.spinRaf);
+    fortune.spinRaf = 0;
+}
+
+// плавное торможение до нужного сектора
+function fortuneDecelerateTo(pct) {
+    fortuneFreeSpinStop();
+    return new Promise(resolve => {
+        const delta = fortuneTargetDelta(pct);
+        if (delta === null) return resolve();
+        const from = fortune.wheelRot, dist = 360 * 4 + delta, dur = 4600;
+        const t0 = performance.now();
+        const step = t => {
+            const k = Math.min(1, (t - t0) / dur);
+            fortuneSetRot(from + dist * (1 - Math.pow(1 - k, 3)));
+            if (k < 1) requestAnimationFrame(step); else resolve();
+        };
+        requestAnimationFrame(step);
+    });
+}
+
+function fortuneConfetti() {
+    const box = document.getElementById("fortuneConfetti");
+    if (!box || !box.animate) return;
+    const wrap = document.getElementById("fortuneWheelWrap");
+    box.style.left = (wrap.offsetWidth / 2) + "px";
+    box.style.top = (wrap.offsetHeight / 2) + "px";
+    const colors = FORTUNE_PRIZES.map(p => p.color).concat(["#fde68a", "#f472b6"]);
+    for (let i = 0; i < 32; i++) {
+        const p = document.createElement("i");
+        p.style.background = colors[i % colors.length];
+        box.appendChild(p);
+        const ang = Math.random() * Math.PI * 2, dist = 90 + Math.random() * 120;
+        const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 40;
+        const anim = p.animate([
+            { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+            { transform: `translate(${dx}px,${dy + 150}px) rotate(${Math.random() * 720 - 360}deg)`, opacity: 0 }
+        ], { duration: 1100 + Math.random() * 600, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
+        anim.onfinish = () => p.remove();
+    }
+}
+
+async function fortuneSpin() {
+    if (!fortuneCanSpin()) return;
+    fortune.busy = true;
+    fortune.msg = "";
+    fortuneUpdateUI();
+    fortuneFreeSpinStart();                      // колесо крутится сразу, не дожидаясь сервера
+    const [res] = await Promise.all([fortuneSpinRequest(), fortuneLoadConfig(), new Promise(r => setTimeout(r, 700))]);
+    if (!res || (!res.ok && res.error !== "cooldown")) {
+        fortuneFreeSpinStop();
+        fortune.busy = false;
+        fortune.msg = "Не удалось связаться с сервером. Попробуйте ещё раз.";
+        fortuneUpdateUI();
+        return;
+    }
+    if (!res.ok) {                               // кулдаун (например, крутили с другой вкладки)
+        fortuneFreeSpinStop();
+        fortune.busy = false;
+        fortuneApplyStatus(res);
+        fortuneUpdateUI();
+        return;
+    }
+    if (!FORTUNE_PRIZES.some(p => p.pct === Number(res.pct))) {
+        // сервер вернул скидку, которой нет на колесе — в Supabase стоит старая версия SQL
+        fortuneFreeSpinStop();
+        fortune.busy = false;
+        fortuneApplyStatus(res);
+        fortune.msg = "Ошибка настройки: обновите функции в Supabase (fortune_wheel.sql).";
+        fortuneUpdateUI();
+        return;
+    }
+    await fortuneDecelerateTo(Number(res.pct));
+    fortune.busy = false;
+    fortuneApplyStatus(res);
+    fortuneWasActive = true;
+    fortuneConfetti();
+    fortuneUpdateUI();
+    try { updateCartUI(); } catch (e) {}
+}
+
+function fortuneBtnClick() {
+    if (fortune.busy) return;
+    if (!fortune.loaded) { fortune.err = false; fortuneUpdateUI(); fortuneRefresh(); return; }
+    if (fortuneCanSpin()) { fortuneSpin(); return; }
+    if (fortuneIsActive()) {
+    closeFortune();
+    if (currentScreenId === "welcomeApp") { openCatalog(); return; }
+    if (sessionStorage.getItem("site_access") === "true" && currentScreenId !== "mainApp") switchScreen("mainApp");
+        window.scrollTo(0, 0);
+    }
+}
+
+function openFortune() {
+  if (!fortuneEnabled && !fortuneIsActive()) return;
+    document.getElementById("burgerMenuModal")?.classList.remove("active");
+    document.getElementById("fortuneModal")?.classList.add("active");
+    fortune.msg = "";
+    if (!fortune.busy && fortune.pct) fortuneWheelRotateTo(fortune.pct);
+    fortuneUpdateUI();
+    fortuneRefresh();
+}
+
+function closeFortune() {
+    document.getElementById("fortuneModal")?.classList.remove("active");
+}
+
+function fortuneFmtTimer(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function fortuneFmtCooldown(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    if (d > 0) return d + " д " + h + " ч";
+    if (h > 0) return h + " ч " + m + " мин";
+    return Math.max(1, m) + " мин";
+}
+
+function fortuneUpdateUI() {
+    const $ = id => document.getElementById(id);
+    const now = fortuneNow();
+    const active = fortuneIsActive();
+    const canSpin = fortuneCanSpin() || (fortune.busy && fortune.loaded && now >= fortune.nextSpinAt);
+    const cooldownLeft = fortune.nextSpinAt - now;
+
+    const tag = $("fortuneMenuTag");
+    if (tag) {
+        let t = "", c = "fw-menu-tag";
+        if (active) { t = "\u2212" + fortune.pct + "% \u00b7 " + fortuneFmtTimer(fortune.expiresAt - now); c += " active"; }
+        else if (canSpin) { t = "Крутить!"; c += " ready"; }
+        else if (fortune.loaded && cooldownLeft > 0) { t = "через " + fortuneFmtCooldown(cooldownLeft); }
+        if (tag.className !== c) tag.className = c;
+        if (tag.textContent !== t) tag.textContent = t;
+        tag.style.display = t ? "" : "none";
+    }
+
+    const menuItem = tag && tag.closest(".menu-item");
+  if (menuItem) menuItem.style.display = (fortuneEnabled || active) ? "" : "none";
+
+  const promo = $("fortunePromo");
+  if (promo) {
+    const spun = !!fortune.pct;
+    promo.style.display = (active || fortuneEnabled) ? "" : "none";
+    promo.dataset.mode = active ? "active" : (spun && cooldownLeft > 0 ? "wait" : "poster");
+    const max = Math.max(...FORTUNE_PRIZES.map(p => p.pct));
+    let k, t, x, b;
+    if (active) {
+      k = "Ваша скидка \u2212" + fortune.pct + "%"; t = fortuneFmtTimer(fortune.expiresAt - now);
+      x = "До конца скидки. Успейте выбрать приложение."; b = "Выбрать";
+    } else if (spun && cooldownLeft > 0) {
+      k = "Колесо фортуны"; t = "Попытка использована";
+      x = "Следующая прокрутка через " + fortuneFmtCooldown(cooldownLeft) + "."; b = "Открыть";
+    } else {
+      k = "Гарантия 100%"; t = "Скидка до \u2212" + max + "%";
+      x = "Каждая прокрутка колеса фортуны выигрышная. Действует 30 минут на 1 приложение по обычной цене."; b = "Крутить";
+    }
+    [["fpKicker", k], ["fpTitle", t], ["fpText", x], ["fpBtn", b]].forEach(([id, v]) => { if ($(id).textContent !== v) $(id).textContent = v; });
+  }
+
+  const banner = $("fortuneBanner");
+    if (banner) {
+        banner.style.display = active ? "flex" : "none";
+        if (active) {
+            $("fortuneBannerPct").textContent = "\u2212" + fortune.pct + "%";
+            $("fortuneBannerTimer").textContent = fortuneFmtTimer(fortune.expiresAt - now);
+        }
+    }
+
+    const modal = $("fortuneModal");
+    if (!modal || !modal.classList.contains("active")) return;
+    const title = $("fortuneTitle"), sub = $("fortuneSub"), info = $("fortuneInfo"), btn = $("fortuneBtn"), msg = $("fortuneMsg");
+    let tText, sText, iHtml = "", bText, bDis = false;
+
+    if (fortune.busy) {
+        tText = "Крутим колесо\u2026"; sText = "Удача уже в пути";
+        bText = "Крутим\u2026"; bDis = true;
+    } else if (!fortune.loaded) {
+        tText = "Колесо фортуны"; sText = "Выиграйте скидку на приложение";
+        bText = fortune.err ? "Нет связи. Повторить" : "Проверяем\u2026"; bDis = !fortune.err;
+    } else if (active) {
+        tText = "Ваша скидка \u2212" + fortune.pct + "%";
+        sText = "Добавьте приложение по обычной цене в корзину \u2014 скидка применится автоматически.";
+        iHtml = `<div>Скидка сгорит через</div><div class="fw-timer">${fortuneFmtTimer(fortune.expiresAt - now)}</div>`
+              + `<div>Следующая прокрутка через <b>${fortuneFmtCooldown(cooldownLeft)}</b></div>`;
+        bText = "Выбрать приложение";
+    } else if (canSpin) {
+        tText = "Испытайте удачу!"; sText = "Крутите колесо: выигранная скидка действует 30 минут.";
+        bText = "Крутить колесо";
+    } else {
+        tText = "Попытка использована";
+        sText = "Следующая прокрутка будет доступна через " + fortuneFmtCooldown(cooldownLeft) + ".";
+        if (fortune.pct) iHtml = fortune.used
+            ? `Скидка <b>\u2212${fortune.pct}%</b> была использована в заказе.`
+            : `Скидка <b>\u2212${fortune.pct}%</b> сгорела: она действует только 30 минут.`;
+        bText = "Доступно через " + fortuneFmtCooldown(cooldownLeft); bDis = true;
+    }
+
+    if (title.textContent !== tText) title.textContent = tText;
+    if (sub.textContent !== sText) sub.textContent = sText;
+    if (info.innerHTML !== iHtml) info.innerHTML = iHtml;
+    info.style.display = iHtml ? "block" : "none";
+    if (btn.textContent !== bText) btn.textContent = bText;
+    btn.disabled = bDis;
+    msg.textContent = fortune.msg;
+    msg.style.display = fortune.msg ? "block" : "none";
+}
+
+function fortuneTick() {
+    // Пока открыта оплата, скидка «заморожена» — чтобы сумма не изменилась между переводом и подтверждением
+    if (fortune.frozen && currentScreenId !== "paymentApp") fortune.frozen = false;
+    const act = fortuneIsActive();
+    if (act !== fortuneWasActive) {
+        fortuneWasActive = act;
+        try { updateCartUI(); } catch (e) {}
+    }
+    fortuneUpdateUI();
+}
+
+function fortuneInit() {
+  try { const c = localStorage.getItem("apprestore_fortune_config"); if (c) fortuneApplyConfig(c); } catch (e) {}
+  fortuneLoadConfig();
+    fortuneBuildWheel();
+    fortuneLoadCache();
+    fortuneWasActive = fortuneIsActive();
+    fortuneUpdateUI();
+    fortuneRefresh();
+    setInterval(fortuneTick, 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { fortuneLoadConfig(); fortuneRefresh(); } });
+}
+// =================== /КОЛЕСО ФОРТУНЫ ======================
+
 function getAppPrice(key) {
     if (siteState.prices && siteState.prices[key] !== undefined) return Number(siteState.prices[key]);
     return BASE_PRICE;
@@ -1714,6 +2269,7 @@ function isAppNew(key) {
 
 function getCartBulkDiscount() {
     if (!bulkDiscountEnabled) return 0;
+    if (getFortuneInfo()) return 0; // скидка колеса не суммируется со скидкой от 3 приложений
     let visibleCount = 0;
     cartItems.forEach(k => { if (isAppVisible(k)) visibleCount++; });
     return visibleCount >= BULK_MIN ? visibleCount * BULK_PER_ITEM : 0;
@@ -1756,7 +2312,7 @@ function updateBulkBanner() {
 function updateBulkProgress() {
     const box = document.getElementById("bulkProgress");
     if (!box) return;
-    if (!bulkDiscountEnabled || cartItems.size === 0) {
+    if (!bulkDiscountEnabled || cartItems.size === 0 || getFortuneInfo()) {
         box.style.display = "none";
         return;
     }
@@ -1781,14 +2337,16 @@ const PROMO_SALE_BLOCK_TEXT = "Промокод не действует на п�
 
 // Если в корзине появились акционные приложения — снимаем уже применённый промокод
 function revalidatePromo() {
-    if (currentPromoCode && cartHasSaleItems()) {
+    if (!currentPromoCode) return false;
+    const reason = cartHasSaleItems() ? PROMO_SALE_BLOCK_TEXT : (getFortuneInfo() ? PROMO_FORTUNE_BLOCK_TEXT : null);
+    if (reason) {
         currentPromoCode = null;
         currentPromoDiscount = 0;
         const pm = document.getElementById("promoMessage");
         if (pm) {
             pm.style.display = "block";
             pm.style.color = "#fca5a5";
-            pm.textContent = PROMO_SALE_BLOCK_TEXT;
+            pm.textContent = reason;
         }
         return true;
     }
@@ -1806,7 +2364,8 @@ function getCartFinalTotal() {
     revalidatePromo();
     let total = 0;
     cartItems.forEach(k => { if (isAppVisible(k)) total += getAppPrice(k); });
-    let finalTotal = total - getCartBulkDiscount() - currentPromoDiscount;
+    const fi = getFortuneInfo();
+    let finalTotal = total - getCartBulkDiscount() - currentPromoDiscount - (fi ? fi.amount : 0);
     return finalTotal < 0 ? 0 : finalTotal;
 }
 
@@ -2064,6 +2623,15 @@ async function applyPromoCode() {
         msgEl.textContent = "Введите промокод";
         return;
     }
+    if (getFortuneInfo()) {
+        msgEl.style.display = "block";
+        msgEl.style.color = "#fca5a5";
+        msgEl.textContent = PROMO_FORTUNE_BLOCK_TEXT;
+        currentPromoCode = null;
+        currentPromoDiscount = 0;
+        renderCartScreen();
+        return;
+    }
     if (cartHasSaleItems()) {
         msgEl.style.display = "block";
         msgEl.style.color = "#fca5a5";
@@ -2198,7 +2766,9 @@ function renderCartScreen() {
     // SALE показываем у всех позиций, если в корзине действует любая скидка (акция, скидка от 3 приложений, промокод)
     let rawSum = 0;
     cartItems.forEach(k => { if (isAppVisible(k)) rawSum += getAppPrice(k); });
-    const anyDiscount = getCartOldTotal() > Math.max(0, rawSum - getCartBulkDiscount() - currentPromoDiscount);
+    const fortuneInfo = getFortuneInfo();
+    const fortuneAmt = fortuneInfo ? fortuneInfo.amount : 0;
+    const anyDiscount = getCartOldTotal() > Math.max(0, rawSum - getCartBulkDiscount() - currentPromoDiscount - fortuneAmt);
 
     // Скидка от 3 приложений — по 40 ₽ на каждое, показываем её прямо в цене позиции
     const bulkPerItem = getCartBulkDiscount() > 0 ? BULK_PER_ITEM : 0;
@@ -2208,9 +2778,10 @@ function renderCartScreen() {
         const app = appsData.find(a => a.key === k);
         if (!app) return;
         const p = getAppPrice(k);
-        const shownPrice = Math.max(0, p - bulkPerItem);
+        const fortuneOff = (fortuneInfo && fortuneInfo.keys.includes(k)) ? Math.round(p * fortuneInfo.pct / 100) : 0;
+        const shownPrice = Math.max(0, p - bulkPerItem - fortuneOff);
         const fullPrice = Math.max(p, BASE_PRICE);
-        let priceHtml = `<span class="new-price-bold">${shownPrice} ₽</span>`;
+        let priceHtml = (fortuneOff ? `<span class="diagonal-strike">${p}</span> ` : "") + `<span class="new-price-bold">${shownPrice} ₽</span>`;
         let oldPriceHtml = "", saleBadgeHtml = "";
         let cartName = app.name;
         const brIdx = cartName.indexOf(" (");
@@ -2256,7 +2827,7 @@ function renderCartScreen() {
     if (countEl) countEl.textContent = cartItems.size + " шт.";
 
     const bulkDiscount = getCartBulkDiscount();
-    const totalDiscount = bulkDiscount + currentPromoDiscount;
+    const totalDiscount = bulkDiscount + currentPromoDiscount + fortuneAmt;
     let finalTotal = total - totalDiscount;
     if (finalTotal < 0) finalTotal = 0;
     updateBulkProgress();
@@ -2274,6 +2845,17 @@ function renderCartScreen() {
         if (discountEl) discountEl.textContent = "-" + currentPromoDiscount + " ₽";
     } else {
         if (promoRow) promoRow.style.display = "none";
+    }
+
+    const fortuneRow = document.getElementById("cartFortuneRow");
+    const fortuneNote = document.getElementById("cartFortuneNote");
+    if (fortuneRow) fortuneRow.style.display = fortuneAmt > 0 ? "flex" : "none";
+    if (fortuneNote) fortuneNote.style.display = fortuneAmt > 0 ? "block" : "none";
+    if (fortuneAmt > 0) {
+        const fl = document.getElementById("cartFortuneLabel");
+        const fv = document.getElementById("cartScreenFortune");
+        if (fl) fl.textContent = "Колесо фортуны \u2212" + fortuneInfo.pct + "%:";
+        if (fv) fv.textContent = "-" + fortuneAmt + " ₽";
     }
 
     const oldPriceRow = document.getElementById("cartOldPriceRow");
@@ -2373,6 +2955,7 @@ function copyRequisite(text, btnId) {
 
 function checkoutCart() {
     if (cartItems.size === 0) return;
+    fortune.frozen = !!getFortuneInfo(); // фиксируем скидку на время оплаты
     if (!currentOrderNumber) currentOrderNumber = "#" + Math.floor(10000 + Math.random() * 90000);
     const finalTotal = getCartFinalTotal();
     const orderNumEl = document.getElementById("paymentOrderNum");
@@ -2401,7 +2984,10 @@ async function confirmOrderPaid() {
         return a ? a.name : k;
     });
     const finalTotal = getCartFinalTotal();
-    const totalOrderDiscount = getCartBulkDiscount() + (currentPromoDiscount || 0);
+    const fortuneInfo = getFortuneInfo();
+    const fortuneAmount = fortuneInfo ? fortuneInfo.amount : 0;
+    const bulkDiscountNow = getCartBulkDiscount();
+    const totalOrderDiscount = bulkDiscountNow + (currentPromoDiscount || 0) + fortuneAmount;
     const deviceId = getOrCreateDeviceId();
 
     if (!currentOrderNumber) currentOrderNumber = "#" + Math.floor(10000 + Math.random() * 90000);
@@ -2497,9 +3083,14 @@ async function confirmOrderPaid() {
                     promo_code: currentPromoCode,
                     discount: totalOrderDiscount,
                     promo_discount: currentPromoDiscount || 0,
-                    bulk_discount: getCartBulkDiscount()
+                    bulk_discount: bulkDiscountNow,
+                    fortune_discount: fortuneAmount,
+                    fortune_percent: fortuneInfo ? fortuneInfo.pct : 0
                 })
             }).catch(() => {});
+
+            // Скидка колеса использована — сжигаем её
+            if (fortuneInfo) await fortuneConsume();
 
             const waitOrderEl = document.getElementById("waitOrderNum");
             if (waitOrderEl) waitOrderEl.textContent = currentOrderNumber;
@@ -3596,6 +4187,7 @@ function renderIconTicker() {
     fill("tickerTrack2", appsData.slice(12, 24));
 }
 renderIconTicker();
+fortuneInit();
 </script>
 </body>
 </html>
