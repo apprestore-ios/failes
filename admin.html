@@ -279,13 +279,17 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <div class="top"><div><h1>Настройки</h1></div></div>
   <div class="card"><div class="row" onclick="toggleSite()"><span class="ibox" style="background:rgba(52,211,153,.18);color:var(--green)"><svg class="ic"><use href="#i-power"/></svg></span><div class="t"><b>Сайт</b><span id="site-state">Работает</span></div><div class="switch" id="sw-site"></div></div></div>
   <div class="card"><div class="row" onclick="toggleBulk()"><span class="ibox" style="background:rgba(251,191,36,.18);color:var(--amber)"><svg class="ic"><use href="#i-percent"/></svg></span><div class="t"><b>Скидка от 3 приложений</b><span id="bulk-state">Включена</span></div><div class="switch" id="sw-bulk"></div></div></div>
+<div class="card">
+<div class="row" onclick="toggleFortune()"><div style="flex:1"><div class="card-h" style="margin:0">Колесо фортуны</div><div class="label" id="fw-state">Включено</div></div><button type="button" class="btn small" id="fw-toggle" style="width:auto">Выключить</button></div>
+<div class="label" style="display:flex;gap:8px;margin-top:10px"><span style="flex:1">Скидка, %</span><span style="flex:1">Шанс, %</span></div>
+<div id="fw-rows"></div>
+<div class="label" id="fw-sum"></div>
+<div class="label" style="margin-top:10px">Повторная прокрутка через, дней</div>
+<input class="field" id="fw-days" type="tel" inputmode="numeric" value="5" oninput="fortuneDirty = true">
+<button class="btn green" onclick="saveFortune()">Сохранить настройки колеса</button>
+</div>
 
-  <div class="card">
-    <div class="card-h">Страница активации</div>
-    <div id="act-apps"><div class="empty">Загрузка...</div></div>
-  </div>
-  <div class="card"><div class="row" onclick="openActCreds()"><span class="ibox" style="background:rgba(167,139,250,.18);color:var(--violet)"><svg class="ic"><use href="#i-gear"/></svg></span><div class="t"><b>Вход на странице активации</b><span>Посмотреть и изменить логин и пароль</span></div></div></div>
-</section>
+  </section>
 </main>
 
 <nav class="tabbar">
@@ -317,16 +321,6 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <input type="text" id="res-input" class="field" readonly style="font-weight:750;text-align:center" onclick="copyText(this.value)">
   <button class="btn" id="res-forward"><svg class="ic"><use href="#i-send"/></svg>Переслать покупателю</button>
   <button class="btn ghost" style="margin-top:8px" onclick="copyText($('res-input').value)"><svg class="ic"><use href="#i-copy"/></svg>Копировать</button>
-</div></div>
-
-<div class="sheet-wrap" id="sheet-actcreds" onclick="if(event.target===this)closeSheets()"><div class="sheet">
-  <div class="grab"></div>
-  <h2>Вход на странице активации</h2><p>Текущие данные берутся из базы. Измените и сохраните. Логин от 3 символов, пароль от 6.</p>
-  <label class="fl" for="ac-login">Логин</label>
-  <input type="text" id="ac-login" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Загрузка..." disabled>
-  <label class="fl" for="ac-pass">Пароль</label>
-  <input type="text" id="ac-pass" class="field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Загрузка..." disabled>
-  <button class="btn" id="btn-save-actcreds" onclick="saveActCreds()"><svg class="ic"><use href="#i-check"/></svg>Сохранить</button>
 </div></div>
 
 <script>
@@ -672,7 +666,6 @@ function goTab(t) {
     $('page-' + t).scrollTop = 0;
     if (t === 'orders') loadOrdersList();
     if (t === 'home') renderStats();
-    if (t === 'system') loadActApps();
     if (t === 'tools' && toolMode === 'promo') loadPromoCodesList();
     tg.HapticFeedback.selectionChanged();
 }
@@ -771,7 +764,9 @@ function formatMinWord(mins) {
                 const bulkDiscountSetting = settingsRes.find(x => x.key === "bulk_discount_enabled");
                 const bulkDiscountEnabled = bulkDiscountSetting ? bulkDiscountSetting.value === "true" : true;
 
-                globalData.state = { prices, visibility, newApps };
+                try { const f = settingsRes.find(x => x.key === "fortune_config"); if (f) { const c = JSON.parse(f.value); if (Array.isArray(c.prizes)) fortuneCfg = c; } } catch (e) {}
+
+    globalData.state = { prices, visibility, newApps };
                 globalData.siteEnabled = siteEnabled;
                 globalData.bulkDiscountEnabled = bulkDiscountEnabled;
                 try {
@@ -1389,7 +1384,47 @@ async function createLink() {
 }
 
 /* ----- Настройки ----- */
+let fortuneCfg = { enabled: true, days: 5, prizes: [[10,50],[40,10],[20,17],[80,3],[30,15],[50,5]].map(([pct, chance]) => ({ pct, chance })) };
+let fortuneDirty = false;
+function renderFortune() {
+  $('fw-state').textContent = fortuneCfg.enabled ? 'Включено для клиентов' : 'Выключено';
+  $('fw-toggle').textContent = fortuneCfg.enabled ? 'Выключить' : 'Включить';
+  if (fortuneDirty) return;
+  $('fw-days').value = fortuneCfg.days || 5;
+  $('fw-rows').innerHTML = fortuneCfg.prizes.map(p => `<div style="display:flex;gap:8px"><input class="field fw-pct" type="tel" inputmode="numeric" value="${Number(p.pct)}" oninput="fortuneInput()"><input class="field fw-chance" type="tel" inputmode="numeric" value="${Number(p.chance)}" oninput="fortuneInput()"></div>`).join('');
+  fortuneSum();
+}
+function readFortune() {
+  const c = document.querySelectorAll('.fw-chance');
+  return Array.from(document.querySelectorAll('.fw-pct')).map((el, i) => ({ pct: Number(el.value), chance: Number(c[i].value) }));
+}
+function fortuneSum() { $('fw-sum').textContent = 'Сумма шансов: ' + readFortune().reduce((s, p) => s + p.chance, 0) + '% (нужно 100%)'; }
+function fortuneInput() { fortuneDirty = true; fortuneSum(); }
+async function storeFortune(cfg) {
+  const res = await sbFetch("site_settings?on_conflict=key", {
+    method: "POST",
+    headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify({ key: "fortune_config", value: JSON.stringify(cfg) })
+  });
+  if (res === null) { showToast("Не удалось сохранить настройки колеса"); return false; }
+  fortuneCfg = cfg; return true;
+}
+async function toggleFortune() {
+  if (await storeFortune({ enabled: !fortuneCfg.enabled, days: fortuneCfg.days || 5, prizes: fortuneCfg.prizes })) showToast(fortuneCfg.enabled ? "Колесо включено" : "Колесо выключено");
+  renderFortune();
+}
+async function saveFortune() {
+  const prizes = readFortune();
+  const days = Number($('fw-days').value);
+  if (!Number.isInteger(days) || days < 1 || days > 365) return showToast("Срок: целое число дней от 1 до 365");
+  if (prizes.some(p => !Number.isInteger(p.pct) || p.pct < 1 || p.pct > 100)) return showToast("Скидка: целое число от 1 до 100");
+  if (new Set(prizes.map(p => p.pct)).size !== prizes.length) return showToast("Размеры скидок не должны повторяться");
+  if (prizes.some(p => !Number.isInteger(p.chance) || p.chance < 0) || prizes.reduce((s, p) => s + p.chance, 0) !== 100) return showToast("Сумма шансов должна быть ровно 100%");
+  if (await storeFortune({ enabled: fortuneCfg.enabled, days, prizes })) { fortuneDirty = false; showToast("Сохранено"); renderFortune(); }
+}
+
 function renderSettings() {
+  renderFortune();
     $('sw-site').classList.toggle('on', globalData.siteEnabled);
     $('site-state').textContent = globalData.siteEnabled ? 'Работает' : 'Выключен для клиентов';
     $('sw-bulk').classList.toggle('on', globalData.bulkDiscountEnabled);
@@ -1422,68 +1457,6 @@ async function toggleBulk() {
         showToast(newState ? "Скидка от 3 приложений включена" : "Скидка от 3 приложений выключена");
     }
     renderSettings();
-}
-
-/* ----- Страница активации ----- */
-let actApps = [];
-const escAct = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-async function loadActApps() {
-    const c = $('act-apps');
-    c.innerHTML = '<div class="empty">Загрузка...</div>';
-    const res = await sbFetch("activate_apps?select=key,name,subtitle&order=sort.asc,created_at.asc");
-    if (res === null || !Array.isArray(res)) {
-        c.innerHTML = '<div class="empty" style="color:#fca5a5">Ошибка загрузки. Выполните activate_setup.sql в Supabase</div>';
-        return;
-    }
-    actApps = res;
-    if (!res.length) { c.innerHTML = '<div class="empty">Приложений на странице нет</div>'; return; }
-    c.innerHTML = res.map((a, i) => `
-        <div class="ar">
-            <span class="ibox">${ic('grid')}</span>
-            <div class="nm"><b>${escAct(a.name)}</b><span>${escAct(a.subtitle || '')}${a.subtitle ? ' · ' : ''}${escAct(a.key)}</span></div>
-            <button class="ob del" onclick="deleteActApp(${i})">${ic('trash')}</button>
-        </div>`).join('');
-}
-async function deleteActApp(i) {
-    const a = actApps[i];
-    if (!a) return;
-    tg.HapticFeedback.impactOccurred('medium');
-    if (!confirm("Удалить «" + a.name + (a.subtitle ? " — " + a.subtitle : "") + "» со страницы активации?")) return;
-    const res = await sbFetch("activate_apps?key=eq." + encodeURIComponent(a.key), {
-        method: "DELETE",
-        headers: { "Prefer": "return=representation" }
-    });
-    if (res === null) { showToast("Ошибка при удалении"); return; }
-    if (Array.isArray(res) && res.length === 0) { showToast("Не удалось удалить приложение"); return; }
-    showToast("Приложение удалено");
-    loadActApps();
-}
-async function openActCreds() {
-    const l = $('ac-login'), p = $('ac-pass');
-    l.value = ''; p.value = ''; l.disabled = p.disabled = true;
-    l.placeholder = p.placeholder = 'Загрузка...';
-    openSheet('sheet-actcreds');
-    const res = await sbFetch("rpc/activate_get_admin", { method: "POST", body: "{}" });
-    if (res === null) { closeSheets(); showToast("Ошибка. Выполните activate_setup.sql в Supabase"); return; }
-    l.disabled = p.disabled = false;
-    l.placeholder = 'Логин'; p.placeholder = 'Пароль';
-    l.value = (res && res.login) || ''; p.value = (res && res.password) || '';
-}
-async function saveActCreds() {
-    const nl = $('ac-login').value.trim(), np = $('ac-pass').value;
-    if (nl.length < 3) { showToast("Логин: минимум 3 символа"); return; }
-    if (np.length < 6) { showToast("Пароль: минимум 6 символов"); return; }
-    const btn = $('btn-save-actcreds');
-    btn.disabled = true;
-    const res = await sbFetch("rpc/activate_set_admin", {
-        method: "POST",
-        body: JSON.stringify({ p_login: nl, p_pass: np })
-    });
-    btn.disabled = false;
-    if (res === 'ok') { closeSheets(); showToast("Данные для входа сохранены"); }
-    else if (res === 'bad_new') showToast("Логин или пароль слишком короткие");
-    else showToast("Ошибка сохранения");
 }
 
 loadData();
