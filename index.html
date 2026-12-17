@@ -882,7 +882,6 @@
         <div class="fw-info" id="fortuneInfo"></div>
         <div class="fw-msg" id="fortuneMsg"></div>
         <button type="button" class="btn btn-primary" id="fortuneBtn" onclick="fortuneBtnClick()">Крутить колесо</button>
-        <div class="fw-rules">Одна прокрутка раз в 5 дней на устройство. Выигранная скидка действует 30 минут, затем сгорает. Не суммируется с другими акциями, скидкой от 3 приложений и промокодами; применяется к одному приложению по обычной цене.</div>
     </div>
 </div>
 
@@ -1828,11 +1827,12 @@ function fortuneApplyConfig(raw) {
     }
     localStorage.setItem("apprestore_fortune_config", raw);
   } catch (e) {}
-  fortuneUpdateUI();
+  if (!fortuneEnabled) closeFortune();
+  fortuneTick();
 }
 async function fortuneLoadConfig() {
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?key=eq.fortune_config&select=value`, { headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?key=eq.fortune_config&select=value`, { cache: "no-store", headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` } });
     const rows = res.ok ? await res.json() : [];
     if (rows[0]) fortuneApplyConfig(rows[0].value);
   } catch (e) {}
@@ -1841,6 +1841,7 @@ async function fortuneLoadConfig() {
 function fortuneNow() { return Date.now() + fortune.offset; }
 
 function fortuneIsActive() {
+  if (!fortuneEnabled && !fortune.frozen) return false; // выключено в админке
     if (!fortune.pct || fortune.used) return false;
     return fortune.frozen || fortuneNow() < fortune.expiresAt;
 }
@@ -2245,6 +2246,7 @@ function fortuneTick() {
 function fortuneInit() {
   try { const c = localStorage.getItem("apprestore_fortune_config"); if (c) fortuneApplyConfig(c); } catch (e) {}
   fortuneLoadConfig();
+  setInterval(fortuneLoadConfig, 15000);
     fortuneBuildWheel();
     fortuneLoadCache();
     fortuneWasActive = fortuneIsActive();
