@@ -280,6 +280,8 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <div id="tool-promo" class="hide">
     <div class="card">
       <input type="tel" inputmode="numeric" id="promo-code-discount-input" class="field" placeholder="Скидка в рублях, например 100">
+      <input type="tel" inputmode="numeric" id="promo-code-uses-input" class="field" placeholder="Количество активаций (пусто = 1)">
+      <input type="tel" inputmode="numeric" id="promo-code-days-input" class="field" placeholder="Срок действия в днях (пусто = бессрочно)">
       <button class="btn green" id="btn-generate-promo-code" onclick="createPromoCode()"><svg class="ic"><use href="#i-gift"/></svg>Сгенерировать</button>
     </div>
     <div class="card-h" style="margin:4px 4px 8px">Список промокодов</div>
@@ -1039,12 +1041,19 @@ async function loadPromoCodesList() {
     const res = await sbFetch("promo_codes?select=*&order=created_at.desc");
     if (res === null) { c.innerHTML = '<div class="empty" style="color:#fca5a5">Ошибка загрузки</div>'; return; }
     if (res.length === 0) { c.innerHTML = '<div class="empty">Промокодов пока нет</div>'; return; }
-    c.innerHTML = res.map(p => `
+    c.innerHTML = res.map(p => {
+        const maxUses = p.max_uses ?? 1, usedCount = p.used_count ?? 0;
+        const expired = p.expires_at && new Date(p.expires_at) < new Date();
+        const exhausted = p.is_used || usedCount >= maxUses;
+        const status = exhausted ? ['rejected', 'Использован'] : expired ? ['rejected', 'Истёк'] : ['approved', 'Активен'];
+        const until = p.expires_at ? ' · до ' + new Date(p.expires_at).toLocaleDateString('ru-RU') : '';
+        return `
         <div class="promo">
-            <div class="pc" onclick="copyText('${p.code}')"><b>${p.code}</b><span>Скидка ${p.discount} ₽</span></div>
-            <div class="st ${p.is_used ? 'rejected' : 'approved'}">${p.is_used ? 'Использован' : 'Активен'}</div>
+            <div class="pc" onclick="copyText('${p.code}')"><b>${p.code}</b><span>Скидка ${p.discount} ₽ · ${usedCount}/${maxUses}${until}</span></div>
+            <div class="st ${status[0]}">${status[1]}</div>
             <button class="ob del" onclick="deletePromoCode(${p.id})">${ic('trash')}</button>
-        </div>`).join('');
+        </div>`;
+    }).join('');
 }
 
 // Открывает встроенное окно Telegram с выбором диалога для отправки (без перехода в браузер).
@@ -1072,6 +1081,10 @@ function showResult(o) {
 async function createPromoCode() {
     const discount = parseInt($('promo-code-discount-input').value.trim(), 10);
     if (isNaN(discount) || discount <= 0) { showToast("Введите корректную сумму скидки!"); tg.HapticFeedback.notificationOccurred('error'); return; }
+    const maxUses = parseInt($('promo-code-uses-input').value.trim(), 10) || 1;
+    const days = parseInt($('promo-code-days-input').value.trim(), 10);
+    if (maxUses < 1) { showToast("Активаций должно быть не меньше 1!"); tg.HapticFeedback.notificationOccurred('error'); return; }
+    const expiresAt = days > 0 ? new Date(Date.now() + days * 86400000).toISOString() : null;
     const btn = $('btn-generate-promo-code');
     btn.disabled = true;
 
@@ -1084,18 +1097,20 @@ async function createPromoCode() {
     const res = await sbFetch("promo_codes", {
         method: "POST",
         headers: { "Prefer": "resolution=merge-duplicates" },
-        body: JSON.stringify({ code: promoText, discount: discount, is_used: false })
+        body: JSON.stringify({ code: promoText, discount: discount, is_used: false, max_uses: maxUses, used_count: 0, expires_at: expiresAt })
     });
     btn.disabled = false;
     if (res === null) { showToast("Ошибка при создании промокода в БД!"); return; }
 
     $('promo-code-discount-input').value = '';
+    $('promo-code-uses-input').value = '';
+    $('promo-code-days-input').value = '';
     loadPromoCodesList();
     showResult({
         icon: 'gift', bg: 'rgba(52,211,153,.18)', color: '#4ade80', title: 'Промокод создан',
-        desc: `Скидка ${discount} ₽`, value: promoText,
+        desc: `Скидка ${discount} ₽ · активаций: ${maxUses}` + (expiresAt ? ` · до ${new Date(expiresAt).toLocaleDateString('ru-RU')}` : ''), value: promoText,
         onForward: () => {
-            const text = `🎁 Промокод на скидку ${discount} ₽\n\nКод: ${promoText}\n\n• Работает при любом количестве приложений\n• Суммируется только со скидкой от 3 приложений\n• С другими акциями не работает\n• Одноразовый\n\nЗаказать со скидкой: ${CLIENT_SITE_URL}`;
+            const text = `🎁 Промокод на скидку ${discount} ₽\n\nКод: ${promoText}\n\n• Работает при любом количестве приложений\n• Суммируется только со скидкой от 3 приложений\n• С другими акциями не работает\n• ${maxUses === 1 ? 'Одноразовый' : 'Активаций: ' + maxUses}${expiresAt ? '\n• Действует до ' + new Date(expiresAt).toLocaleDateString('ru-RU') : ''}\n\nЗаказать со скидкой: ${CLIENT_SITE_URL}`;
             shareViaTelegram(text);
         }
     });

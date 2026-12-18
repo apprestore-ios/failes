@@ -2630,6 +2630,14 @@ function removeFromCart(key) {
     if (cartItems.size < 2 && isCartListVisible) isCartListVisible = false;
 }
 
+// Состояние промокода: null — можно использовать, иначе текст причины отказа
+function promoBlockReason(p) {
+    const maxUses = p.max_uses ?? 1, usedCount = p.used_count ?? 0;
+    if (p.is_used || usedCount >= maxUses) return "Промокод уже использован";
+    if (p.expires_at && new Date(p.expires_at) < new Date()) return "Срок действия промокода истёк";
+    return null;
+}
+
 async function applyPromoCode() {
     const input = document.getElementById("promoCodeInput");
     const msgEl = document.getElementById("promoMessage");
@@ -2656,9 +2664,10 @@ async function applyPromoCode() {
     const res = await sbFetch(`promo_codes?code=eq.${code}&select=*`);
     if (res && Array.isArray(res) && res.length > 0) {
         const promo = res[0];
-        if (promo.is_used) {
+        const blockReason = promoBlockReason(promo);
+        if (blockReason) {
             msgEl.style.color = "#fca5a5";
-            msgEl.textContent = "Промокод уже использован";
+            msgEl.textContent = blockReason;
             currentPromoCode = null;
             currentPromoDiscount = 0;
         } else {
@@ -3011,18 +3020,19 @@ async function confirmOrderPaid() {
         const existing = await sbFetch(`orders?order_number=eq.${encodeURIComponent(currentOrderNumber)}&select=*`);
 
         // Перед созданием заказа ещё раз проверяем, что промокод не успели использовать
+        const sameOrderHasPromo = !!currentPromoCode && Array.isArray(existing) && existing.length > 0 && existing[0].promo_code === currentPromoCode;
         if (currentPromoCode) {
-            const sameOrderHasPromo = Array.isArray(existing) && existing.length > 0 && existing[0].promo_code === currentPromoCode;
             if (!sameOrderHasPromo) {
-                const chk = await sbFetch(`promo_codes?code=eq.${encodeURIComponent(currentPromoCode)}&select=is_used`);
-                if (Array.isArray(chk) && chk.length > 0 && chk[0].is_used) {
+                const chk = await sbFetch(`promo_codes?code=eq.${encodeURIComponent(currentPromoCode)}&select=*`);
+                const chkReason = Array.isArray(chk) && chk.length > 0 ? promoBlockReason(chk[0]) : null;
+                if (chkReason) {
                     currentPromoCode = null;
                     currentPromoDiscount = 0;
                     const pm = document.getElementById("promoMessage");
                     if (pm) {
                         pm.style.display = "block";
                         pm.style.color = "#fca5a5";
-                        pm.textContent = "Промокод уже использован";
+                        pm.textContent = chkReason;
                     }
                     renderCartScreen();
                     switchScreen("cartApp", false);
@@ -3072,10 +3082,11 @@ async function confirmOrderPaid() {
   });
 
             // Заказ создан — только теперь сжигаем промокод
-            if (currentPromoCode) {
-                await sbFetch(`promo_codes?code=eq.${encodeURIComponent(currentPromoCode)}`, {
-                    method: "PATCH",
-                    body: JSON.stringify({ is_used: true })
+            // (если этот же заказ уже содержал промокод — повторно активацию не списываем)
+            if (currentPromoCode && !sameOrderHasPromo) {
+                await sbFetch("rpc/use_promo", {
+                    method: "POST",
+                    body: JSON.stringify({ p_code: currentPromoCode })
                 });
             }
             
