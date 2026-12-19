@@ -121,7 +121,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 .app.na>*{opacity:.5}
 .app img{width:42px;height:42px;border-radius:12px;object-fit:cover;border:1px solid var(--line);flex-shrink:0}
 .ai{flex:1;min-width:0}
-.an{font-size:14.5px;font-weight:700;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;overflow-wrap:anywhere;line-height:1.2}
+.an{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .as{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
 .bad{background:rgba(248,113,113,.15);color:#fca5a5;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700}
 .cb{width:24px;height:24px;border-radius:8px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:transparent;font-size:15px;transition:.15s}
@@ -134,6 +134,8 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 .sale-head .chip-f{padding:7px 12px;font-size:12.5px;white-space:nowrap}
 .prr{display:flex;align-items:center;gap:8px}
 .newb{padding:5px 9px;border-radius:9px;font-size:11px;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--muted)}
+.flags{display:flex;align-items:center;gap:6px;margin-top:6px}
+.flags .newb{padding:3px 8px;font-size:10px;letter-spacing:.3px}
 .newb.active{background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(236,72,153,.4)}
 .newb.latest.active{background:linear-gradient(135deg,#4ade80,#22c55e);color:#052e16;box-shadow:0 4px 12px rgba(34,197,94,.4)}
 .switch{position:relative;width:50px;height:30px;border-radius:15px;background:rgba(255,255,255,.13);flex-shrink:0;transition:.25s}
@@ -1139,6 +1141,21 @@ function renderAppsList() {
     if (appsMode === 'prices') renderPricesList();
     else if (appsMode === 'vis') renderVisibilityList();
     else renderPromoList();
+    fitAdminNames();
+}
+function fitAdminNames() {
+    requestAnimationFrame(() => {
+        document.querySelectorAll('.an').forEach(el => {
+            if (!el.clientWidth) return;
+            let size = 14.5;
+            el.style.fontSize = size + 'px';
+            while (el.scrollWidth > el.clientWidth && size > 8.5) {
+                size -= 0.5;
+                el.style.fontSize = size + 'px';
+            }
+            el.style.textOverflow = (el.scrollWidth > el.clientWidth) ? 'ellipsis' : 'clip';
+        });
+    });
 }
 function appsQuery() { return $('apps-search') ? $('apps-search').value : ''; }
 const naBadge = '<span class="bad">Недоступно</span>';
@@ -1186,9 +1203,9 @@ function renderVisibilityList() {
         const isVis = globalData.state.visibility[app.key] !== false;
         const isNew = Boolean(globalData.state.newApps && globalData.state.newApps[app.key]);
         const isLatest = Boolean(globalData.state.latestApps && globalData.state.latestApps[app.key]);
-        return appRow(app, { click: `toggleVisibility('${app.key}')`, sid: 'vis-status-' + app.key, sub: isVis ? 'Показано в каталоге' : 'Скрыто из каталога',
-            right: `<div class="newb ${isNew ? 'active' : ''}" id="new-badge-${app.key}" onclick="toggleNewBadge('${app.key}', event)">NEW</div><div class="newb latest ${isLatest ? 'active' : ''}" id="latest-badge-${app.key}" onclick="toggleLatestBadge('${app.key}', event)">LATEST</div><div class="switch ${isVis ? 'on' : ''}" id="vis-switch-${app.key}"></div>` });
+        return `<div class="app" data-key="${app.key}" onclick="toggleVisibility('${app.key}')"><img src="${app.icon}"><div class="ai"><div class="an" title="${app.name}">${app.name}</div><div class="as" id="vis-status-${app.key}">${isVis ? 'Показано в каталоге' : 'Скрыто из каталога'}</div><div class="flags"><span class="newb ${isNew ? 'active' : ''}" id="new-badge-${app.key}" onclick="toggleNewBadge('${app.key}', event)">NEW</span><span class="newb latest ${isLatest ? 'active' : ''}" id="latest-badge-${app.key}" onclick="toggleLatestBadge('${app.key}', event)">LATEST</span></div></div><div class="switch ${isVis ? 'on' : ''}" id="vis-switch-${app.key}"></div></div>`;
     }).join('');
+    fitAdminNames();
 }
 
 function toggleAppForPromo(key) {
@@ -1402,6 +1419,7 @@ function renderCreateLinkList() {
         const vis = globalData.state.visibility[app.key] !== false;
         return appRow(app, { na: true, click: vis ? 'toggleAppForLink(this.dataset.key)' : '', left: `<div class="cb ${selectedAppsForLink.has(app.key) ? 'on' : ''}" id="check-${app.key}" style="${vis ? '' : 'display:none'}">${ic('check')}</div>`, sub: vis ? app.ios : naBadge });
     }).join('');
+    fitAdminNames();
 }
 function toggleAppForLink(key) {
     if (globalData.state.visibility[key] === false) return;
