@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head><style data-hera-map-attribution>.leaflet-control-attribution .leaflet-attribution-flag,.leaflet-control-attribution a[href="https://leafletjs.com"] svg,.leaflet-control-attribution a[href="https://leafletjs.com/"] svg{display:none!important}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>AppRestore Admin</title>
@@ -135,6 +135,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 .prr{display:flex;align-items:center;gap:8px}
 .newb{padding:5px 9px;border-radius:9px;font-size:11px;font-weight:800;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--muted)}
 .newb.active{background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(236,72,153,.4)}
+.newb.latest.active{background:linear-gradient(135deg,#4ade80,#22c55e);color:#052e16;box-shadow:0 4px 12px rgba(34,197,94,.4)}
 .switch{position:relative;width:50px;height:30px;border-radius:15px;background:rgba(255,255,255,.13);flex-shrink:0;transition:.25s}
 .switch.on{background:#34c759;box-shadow:0 0 10px rgba(52,199,89,.4)}
 .switch::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.25s cubic-bezier(.175,.885,.32,1.275)}
@@ -660,7 +661,7 @@ function setHTML(el, html) {
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24"><use href="#i-${n}"/></svg>`;
 const ADMIN_TZ_OFFSET = 5 * 3600 * 1000;
 
-let globalData = { state: { prices: {}, visibility: {}, newApps: {} }, siteEnabled: true, bulkDiscountEnabled: true, saleApps: [] };
+let globalData = { state: { prices: {}, visibility: {}, newApps: {}, latestApps: {} }, siteEnabled: true, bulkDiscountEnabled: true, saleApps: [] };
 let selectedAppsForLink = new Set();
 let selectedAppsForPromo = new Set();
 let selectedTtlMinutes = 5;
@@ -743,10 +744,12 @@ function formatMinWord(mins) {
                 const pCache = localStorage.getItem("apprestore_prices_cache");
                 const vCache = localStorage.getItem("apprestore_visibility_cache");
                 const nCache = localStorage.getItem("apprestore_new_apps_cache");
+                const lCache = localStorage.getItem("apprestore_latest_apps_cache");
                 const sCache = localStorage.getItem("apprestore_site_enabled_cache");
                 if (pCache) globalData.state.prices = JSON.parse(pCache);
                 if (vCache) globalData.state.visibility = JSON.parse(vCache);
                 if (nCache) globalData.state.newApps = JSON.parse(nCache);
+                if (lCache) globalData.state.latestApps = JSON.parse(lCache);
                 if (sCache !== null) globalData.siteEnabled = sCache === "true";
             } catch(e) {}
 
@@ -769,9 +772,11 @@ function formatMinWord(mins) {
                 
                 const visibility = {};
                 const newApps = {};
+                const latestApps = {};
                 visRes.forEach(row => { 
                     visibility[row.app_key] = row.is_visible; 
                     newApps[row.app_key] = Boolean(row.is_new);
+                    latestApps[row.app_key] = Boolean(row.is_latest);
                 });
 
                 let siteEnabled = true;
@@ -782,7 +787,7 @@ function formatMinWord(mins) {
 
                 try { const f = settingsRes.find(x => x.key === "fortune_config"); if (f) { const c = JSON.parse(f.value); if (Array.isArray(c.prizes)) fortuneCfg = c; } } catch (e) {}
 
-    globalData.state = { prices, visibility, newApps };
+    globalData.state = { prices, visibility, newApps, latestApps };
                 globalData.siteEnabled = siteEnabled;
                 globalData.bulkDiscountEnabled = bulkDiscountEnabled;
                 try {
@@ -795,6 +800,7 @@ function formatMinWord(mins) {
                     localStorage.setItem("apprestore_prices_cache", JSON.stringify(prices));
                     localStorage.setItem("apprestore_visibility_cache", JSON.stringify(visibility));
                     localStorage.setItem("apprestore_new_apps_cache", JSON.stringify(newApps));
+                    localStorage.setItem("apprestore_latest_apps_cache", JSON.stringify(latestApps));
                     localStorage.setItem("apprestore_site_enabled_cache", String(siteEnabled));
                     localStorage.setItem("apprestore_bulk_discount_enabled_cache", String(bulkDiscountEnabled));
                 } catch(e) {}
@@ -1179,8 +1185,9 @@ function renderVisibilityList() {
     $('list-apps').innerHTML = smartFilterAdminApps(appsQuery()).map(app => {
         const isVis = globalData.state.visibility[app.key] !== false;
         const isNew = Boolean(globalData.state.newApps && globalData.state.newApps[app.key]);
+        const isLatest = Boolean(globalData.state.latestApps && globalData.state.latestApps[app.key]);
         return appRow(app, { click: `toggleVisibility('${app.key}')`, sid: 'vis-status-' + app.key, sub: isVis ? 'Показано в каталоге' : 'Скрыто из каталога',
-            right: `<div class="newb ${isNew ? 'active' : ''}" id="new-badge-${app.key}" onclick="toggleNewBadge('${app.key}', event)">NEW</div><div class="switch ${isVis ? 'on' : ''}" id="vis-switch-${app.key}"></div>` });
+            right: `<div class="newb ${isNew ? 'active' : ''}" id="new-badge-${app.key}" onclick="toggleNewBadge('${app.key}', event)">NEW</div><div class="newb latest ${isLatest ? 'active' : ''}" id="latest-badge-${app.key}" onclick="toggleLatestBadge('${app.key}', event)">LATEST</div><div class="switch ${isVis ? 'on' : ''}" id="vis-switch-${app.key}"></div>` });
     }).join('');
 }
 
@@ -1295,6 +1302,7 @@ function toggleNewBadge(key, event) {
             } catch(e) {}
 
             const isVis = globalData.state.visibility[key] !== false;
+            const isLatest = Boolean(globalData.state.latestApps && globalData.state.latestApps[key]);
 
             sbFetch("app_visibility?on_conflict=app_key", {
                 method: "POST",
@@ -1302,13 +1310,49 @@ function toggleNewBadge(key, event) {
                 body: JSON.stringify({ 
                     app_key: key, 
                     is_visible: isVis,
-                    is_new: isNowNew 
+                    is_new: isNowNew,
+                    is_latest: isLatest
                 })
             }).then(result => {
                 if (result === null) {
                     showToast("Ошибка сохранения статуса NEW в Supabase");
                 } else {
                     showToast(isNowNew ? "Плашка NEW включена" : "Плашка NEW убрана");
+                }
+            });
+        }
+
+        function toggleLatestBadge(key, event) {
+            if (event) event.stopPropagation();
+            if (!globalData.state.latestApps) globalData.state.latestApps = {};
+
+            const isNowLatest = !globalData.state.latestApps[key];
+            globalData.state.latestApps[key] = isNowLatest;
+
+            document.getElementById('latest-badge-' + key)?.classList.toggle('active', isNowLatest);
+            tg.HapticFeedback.selectionChanged();
+
+            try {
+                localStorage.setItem("apprestore_latest_apps_cache", JSON.stringify(globalData.state.latestApps));
+            } catch(e) {}
+
+            const isVis = globalData.state.visibility[key] !== false;
+            const isNew = Boolean(globalData.state.newApps && globalData.state.newApps[key]);
+
+            sbFetch("app_visibility?on_conflict=app_key", {
+                method: "POST",
+                headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+                body: JSON.stringify({ 
+                    app_key: key, 
+                    is_visible: isVis,
+                    is_new: isNew,
+                    is_latest: isNowLatest
+                })
+            }).then(result => {
+                if (result === null) {
+                    showToast("Ошибка сохранения статуса LATEST в Supabase");
+                } else {
+                    showToast(isNowLatest ? "Плашка LATEST включена" : "Плашка LATEST убрана");
                 }
             });
         }
@@ -1333,6 +1377,7 @@ function toggleNewBadge(key, event) {
             showToast(makeVisible ? "Приложение показано" : "Приложение скрыто");
 
             const isNew = Boolean(globalData.state.newApps && globalData.state.newApps[key]);
+            const isLatest = Boolean(globalData.state.latestApps && globalData.state.latestApps[key]);
 
             sbFetch("app_visibility?on_conflict=app_key", {
                 method: "POST",
@@ -1340,7 +1385,8 @@ function toggleNewBadge(key, event) {
                 body: JSON.stringify({ 
                     app_key: key, 
                     is_visible: makeVisible,
-                    is_new: isNew
+                    is_new: isNew,
+                    is_latest: isLatest
                 })
             }).then(result => {
                 if (result === null) showToast("Ошибка сохранения видимости в Supabase");

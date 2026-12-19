@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head><style data-hera-map-attribution>.leaflet-control-attribution .leaflet-attribution-flag,.leaflet-control-attribution a[href="https://leafletjs.com"] svg,.leaflet-control-attribution a[href="https://leafletjs.com/"] svg{display:none!important}</style>
     <title>AppRestore IOS</title>
     <meta name="format-detection" content="telephone=no">
     <meta charset="UTF-8">
@@ -265,6 +265,23 @@
       .app-grid-name { font-size: clamp(11.5px, 15cqi, 13.5px); font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; line-height: 1.2; letter-spacing: -0.2px; }
       .app-grid-subname { font-size: 11px; font-weight: 500; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; line-height: 1.2; margin-top: 2px; letter-spacing: -0.2px; }
       .app-grid-version { font-size: 11px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+      .ver-chip {
+          display: inline-flex; align-items: center; gap: 3px;
+          margin-left: 4px; padding: 1px 6px;
+          font-size: 9px; font-weight: 800; letter-spacing: .4px;
+          color: #052e16;
+          background: linear-gradient(135deg, #4ade80, #22c55e);
+          border-radius: 99px;
+          box-shadow: 0 2px 8px rgba(34,197,94,.35);
+          line-height: 1.25;
+          vertical-align: middle;
+          white-space: nowrap;
+      }
+      .ver-chip::before {
+          content: ""; width: 4px; height: 4px; border-radius: 50%;
+          background: #052e16; opacity: .75;
+      }
+      .ver-chip.hidden { display: none; }
       
       /* Каталог: вертикальные карточки (пропорции как на фото) и круглая кнопка «+» */
       #appListContainer .app-grid-card, #singleTokenAppContainer .app-grid-card { border-radius: 28px; padding: 12px 10px 10px; align-items: center; gap: 6px; aspect-ratio: 525 / 564; min-height: 0; }
@@ -1581,7 +1598,7 @@ const appsData = [
   { key: "cppk", name: "ЦППК (Расписание и билеты)", category: "other", url: "/manifests/cppk.plist", icon: L_BASE + "cppk.png", ios: "iOS 15.0+" },
 ];
 
-let siteState = { prices: {}, visibility: {}, newApps: {} };
+let siteState = { prices: {}, visibility: {}, newApps: {}, latestApps: {} };
 let siteEnabled = true;
 let bulkDiscountEnabled = true;
 let saleApps = new Set(); // приложения с ценой, изменённой через раздел «Акции» (промокоды на них не работают)
@@ -1649,12 +1666,14 @@ function loadFromLocalStorageCache() {
         const pCache = localStorage.getItem("apprestore_prices_cache");
         const vCache = localStorage.getItem("apprestore_visibility_cache");
         const nCache = localStorage.getItem("apprestore_new_apps_cache");
+        const lCache = localStorage.getItem("apprestore_latest_apps_cache");
         const sCache = localStorage.getItem("apprestore_site_enabled_cache");
         const bCache = localStorage.getItem("apprestore_bulk_discount_enabled_cache");
         
         if (pCache) siteState.prices = JSON.parse(pCache);
         if (vCache) siteState.visibility = JSON.parse(vCache);
         if (nCache) siteState.newApps = JSON.parse(nCache);
+        if (lCache) siteState.latestApps = JSON.parse(lCache);
         if (bCache !== null) bulkDiscountEnabled = bCache === "true";
         try { const saCache = JSON.parse(localStorage.getItem("apprestore_sale_apps_cache") || "[]"); if (Array.isArray(saCache)) saleApps = new Set(saCache); } catch (e) {}
         if (sCache !== null) {
@@ -1695,10 +1714,12 @@ async function fetchSiteDataFromSupabase(forceUpdateUI = false) {
 
         const newVis = {};
         const newAppsObj = {};
+        const newLatestObj = {};
         if (Array.isArray(visRes)) {
             visRes.forEach(row => {
                 newVis[row.app_key] = row.is_visible;
                 newAppsObj[row.app_key] = Boolean(row.is_new);
+                newLatestObj[row.app_key] = Boolean(row.is_latest);
             });
         }
         if (JSON.stringify(newVis) !== JSON.stringify(siteState.visibility)) {
@@ -1707,6 +1728,10 @@ async function fetchSiteDataFromSupabase(forceUpdateUI = false) {
         }
         if (JSON.stringify(newAppsObj) !== JSON.stringify(siteState.newApps)) {
             siteState.newApps = newAppsObj;
+            hasChanges = true;
+        }
+        if (JSON.stringify(newLatestObj) !== JSON.stringify(siteState.latestApps)) {
+            siteState.latestApps = newLatestObj;
             hasChanges = true;
         }
 
@@ -1758,6 +1783,7 @@ async function fetchSiteDataFromSupabase(forceUpdateUI = false) {
             localStorage.setItem("apprestore_prices_cache", JSON.stringify(siteState.prices));
             localStorage.setItem("apprestore_visibility_cache", JSON.stringify(siteState.visibility));
             localStorage.setItem("apprestore_new_apps_cache", JSON.stringify(siteState.newApps));
+            localStorage.setItem("apprestore_latest_apps_cache", JSON.stringify(siteState.latestApps));
             localStorage.setItem("apprestore_site_enabled_cache", String(siteEnabled));
             localStorage.setItem("apprestore_bulk_discount_enabled_cache", String(bulkDiscountEnabled));
             localStorage.setItem("apprestore_sale_apps_cache", JSON.stringify(Array.from(saleApps)));
@@ -2283,6 +2309,9 @@ function isAppVisible(key) {
 function isAppNew(key) {
     return Boolean(siteState.newApps && siteState.newApps[key]);
 }
+function isAppLatest(key) {
+    return Boolean(siteState.latestApps && siteState.latestApps[key]);
+}
 
 function getCartBulkDiscount() {
     if (!bulkDiscountEnabled) return 0;
@@ -2482,7 +2511,7 @@ function renderTokenAppsList(appKeys) {
                     <div style="display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; width: 100%; min-width: 0;">
                         <div class="app-grid-name">${mainName}</div>
                         ${subName ? '<div class="app-grid-subname">' + subName + '</div>' : ''}
-                        <div class="app-grid-version">${app.ios}</div>
+                        <div class="app-grid-version">${app.ios}<span class="ver-chip ${isAppLatest(app.key) ? '' : 'hidden'}" id="gridLatest_${app.key}">LATEST</span></div>
                     </div>
                 </div>
                 <div class="app-grid-bottom">
@@ -2555,7 +2584,7 @@ function generateAppsGrid() {
                 <div style="display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; width: 100%; min-width: 0;">
                     <div class="app-grid-name">${mainName}</div>
                     ${subName ? '<div class="app-grid-subname">' + subName + '</div>' : ''}
-                    <div class="app-grid-version">${app.ios}</div>
+                    <div class="app-grid-version">${app.ios}<span class="ver-chip ${isAppLatest(app.key) ? '' : 'hidden'}" id="gridLatest_${app.key}">LATEST</span></div>
                 </div>
             </div>
             <div class="app-grid-bottom">
@@ -2896,9 +2925,11 @@ function updateCartUI() {
         const btn = document.getElementById("gridBtn_" + app.key);
         const priceTag = document.getElementById("gridPrice_" + app.key);
         const newBadge = document.getElementById("gridNew_" + app.key);
+        const latestBadge = document.getElementById("gridLatest_" + app.key);
         const isVisible = isAppVisible(app.key);
         if (card) card.classList.toggle("app-unavailable", !isVisible);
         if (newBadge) newBadge.classList.toggle("visible", isAppNew(app.key));
+        if (latestBadge) latestBadge.classList.toggle("hidden", !isAppLatest(app.key));
         
         if (priceTag) {
             const p = getAppPrice(app.key);
