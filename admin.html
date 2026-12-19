@@ -1165,7 +1165,7 @@ function renderPricesList() {
     if (appsMode !== 'prices') return;
     $('list-apps').innerHTML = smartFilterAdminApps(appsQuery()).map(app => {
         const price = getAdminAppPrice(app.key);
-        return `<div class="app" data-key="${app.key}" onclick="openPriceDetail('${app.key}')"><img src="${app.icon}"><div class="ai"><div class="an" title="${app.name}">${app.name}</div><div class="as">${app.ios}</div><div class="flags"><span class="price">${price} ₽</span>${isSaleApp(app.key) ? '<span class="sale-b">SALE</span>' : ''}</div></div></div>`;
+        return `<div class="app" data-key="${app.key}" onclick="openPriceDetail('${app.key}')"><img src="${app.icon}"><div class="ai"><div class="an" title="${app.name}">${app.name}</div><div class="as">${app.ios}</div><div class="flags"><span class="price">${price} ₽</span></div></div>${isSaleApp(app.key) ? '<span class="sale-b">SALE</span>' : ''}</div>`;
     }).join('');
     fitAdminNames();
 }
