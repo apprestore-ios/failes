@@ -478,6 +478,22 @@
       .legal-text:last-child { margin-bottom: 0; }
       .legal-link { color: #60a5fa; text-decoration: underline; font-weight: 650; }
 
+      /* ===== Предупреждение: только iPhone и iPad ===== */
+      .device-warning {
+          display: flex; align-items: flex-start; gap: 9px;
+          width: 100%; margin: 10px 0 0; padding: 11px 13px;
+          background: rgba(245, 158, 11, 0.18);
+          border: 1.5px solid rgba(251, 191, 36, 0.8);
+          border-radius: 14px;
+          color: #fef3c7; font-size: 13px; font-weight: 750;
+          line-height: 1.42; text-align: left;
+          box-shadow: 0 8px 22px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      }
+      .device-warning .dw-icon { flex-shrink: 0; font-size: 17px; line-height: 1.15; }
+      .device-warning b { color: #fbbf24; font-weight: 800; }
+      .story-slide-text .device-warning { margin-top: 14px; }
+      .requisites-card .device-warning { margin-top: 10px; }
+
       /* ===== Инструкция в виде историй ===== */
       #guideApp .auth-box { padding: 12px 14px 14px; gap: 6px; }
       #guideApp .auth-title { font-size: 17px; }
@@ -1281,7 +1297,7 @@
         <div class="auth-title" style="color: #4ade80; font-size: 22px;">Оплата подтверждена!</div>
         <div class="order-num-pill">Номер заказа: <b id="approvedOrderNum">#00000</b></div>
         <div class="requisites-card" style="padding: 14px; text-align: center; border-color: rgba(74, 222, 128, 0.4); margin-top: 14px;">
-            <div style="font-size: 13.5px; color: var(--text); line-height: 1.6;">Для установки приложений нажмите на кнопку «Начать установку».</div>
+            <div style="font-size: 13.5px; color: var(--text); line-height: 1.6;">Для установки приложений нажмите на кнопку «Начать установку».</div><div class="device-warning"><span class="dw-icon">&#9888;&#65039;</span><span>Установка работает <b>только на устройствах Apple — iPhone и iPad</b>. На других устройствах и операционных системах приложения не установятся.</span></div>
         </div>
         <button type="button" class="btn btn-primary" onclick="startApprovedInstallation()" style="min-height: 52px; font-size: 15.5px;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px; flex-shrink: 0;"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>Начать установку
@@ -1332,6 +1348,7 @@
     <div class="catalog-notice" style="margin-top: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;">
         <div class="order-num-pill" id="tokenOrderNumBox" style="display: none; margin-bottom: 2px;">Номер заказа: <b id="tokenOrderNum">#00000</b></div>
         <div class="catalog-notice-text">Установите все приложения в течении <b style="color: #4ade80; font-weight: 750;">15 минут!</b> После установки приложений обратитесь в поддержку для их активации!</div>
+        <div class="device-warning"><span class="dw-icon">&#9888;&#65039;</span><span>Установка работает <b>только на устройствах Apple — iPhone и iPad</b>. На других устройствах и операционных системах приложения не установятся.</span></div>
         <button type="button" class="btn btn-secondary" onclick="showActivationGuideScreen()" style="margin: 0; max-width: 260px;">Инструкция по активации</button>
     </div>
     <div class="info-grid">
@@ -1384,6 +1401,7 @@
                         <p>После подтверждения оплаты нажмите <b>«Начать установку»</b> — откроется разовая ссылка в Safari.</p>
                         <p>Дождитесь загрузки приложений на главный экран iPhone и свяжитесь с продавцом для активации.</p>
                         <p>Далее — как зайти в другой аккаунт в разделе «Контент и покупки» (на фото).</p>
+                        <div class="device-warning"><span class="dw-icon">&#9888;&#65039;</span><span>Установка работает <b>только на устройствах Apple — iPhone и iPad</b>. На других устройствах и операционных системах приложения не установятся.</span></div>
                     </div>
                 </div>
             </div>
@@ -1426,6 +1444,10 @@
             <div class="faq-item">
                 <button type="button" class="faq-q" aria-expanded="false"><span>6. Как работает промокод?</span><svg class="sf-icon faq-chev" viewBox="0 0 24 24"><use href="#i-fwd"/></svg></button>
                 <div class="faq-a"><div class="faq-a-inner"><div class="faq-text">Промокод действует <b>один раз</b> и суммируется только с акцией при покупке <b>от 3 приложений</b>.</div></div></div>
+            </div>
+            <div class="faq-item">
+                <button type="button" class="faq-q" aria-expanded="false"><span>7. Для каких устройств подходит?</span><svg class="sf-icon faq-chev" viewBox="0 0 24 24"><use href="#i-fwd"/></svg></button>
+                <div class="faq-a"><div class="faq-a-inner"><div class="faq-text">Сервис подходит <b>только для устройств Apple — iPhone и iPad</b>. На устройствах других производителей и под управлением других операционных систем (Android, Windows и др.) установка не выполняется.</div></div></div>
             </div>
         </div>
         <button type="button" class="btn btn-primary guide-catalog-back" onclick="goBackFromInfo(false)" style="margin-top: 18px;"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-back"/></svg> Назад</button>
