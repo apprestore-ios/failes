@@ -1120,12 +1120,24 @@ body.lp-lock #welcomeApp { touch-action:none; }
   };
   // главная не листается, пока не открыт блок «о проекте» (и только если всё помещается на экран)
   var home=document.getElementById("welcomeApp"), more=document.getElementById("lp-more"), homeBtn=home.querySelector(":scope > .lp-scroll");
+  var ticker=home.querySelector(".icon-ticker");
+  function btnBottom(){
+    var bottom=homeBtn.offsetHeight;
+    for(var n=homeBtn;n;n=n.offsetParent) bottom+=n.offsetTop;
+    return bottom;
+  }
   function lpLock(){
     var lock=home.classList.contains("active-screen") && more.hidden;
     if(lock){
-      var bottom=homeBtn.offsetHeight;
-      for(var n=homeBtn;n;n=n.offsetParent) bottom+=n.offsetTop;
-      lock=bottom<=window.innerHeight+1;
+      // опускаем ленту и кнопку, чтобы внизу не оставалось пустоты
+      ticker.style.marginTop=""; homeBtn.style.marginTop="";
+      var free=Math.floor(window.innerHeight-btnBottom()-18);
+      if(free>0){
+        var up=Math.round(free*0.45);
+        ticker.style.marginTop=(parseFloat(getComputedStyle(ticker).marginTop)+up)+"px";
+        homeBtn.style.marginTop=(parseFloat(getComputedStyle(homeBtn).marginTop)+free-up)+"px";
+      }
+      lock=btnBottom()<=window.innerHeight+1;
     }
     if(lock && !document.body.classList.contains("lp-lock")){ document.body.scrollTop=0; window.scrollTo(0,0); }
     document.body.classList.toggle("lp-lock",lock);
