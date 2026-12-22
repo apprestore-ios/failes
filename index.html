@@ -2399,10 +2399,10 @@ function fortuneUpdateUI() {
     let tText, sText, iHtml = "", bText, bDis = false;
 
     if (fortune.busy) {
-        tText = "Крутим колесо\u2026"; sText = "Удача уже в пути";
+        tText = "Крутим колесо\u2026"; sText = "Скидка уже в пути";
         bText = "Крутим\u2026"; bDis = true;
     } else if (!fortune.loaded) {
-        tText = "Колесо фортуны"; sText = "Выиграйте скидку на приложения";
+        tText = "Колесо фортуны"; sText = "Выиграйте скидку на приложения!";
         bText = fortune.err ? "Нет связи. Повторить" : "Проверяем\u2026"; bDis = !fortune.err;
     } else if (active) {
         tText = "Ваша скидка \u2212" + fortune.pct + "%";
@@ -2411,7 +2411,7 @@ function fortuneUpdateUI() {
               + `<div>Следующая прокрутка через <b>${fortuneFmtCooldown(cooldownLeft)}</b></div>`;
         bText = "Выбрать приложение";
     } else if (canSpin) {
-        tText = "Испытайте удачу!"; sText = "Крутите колесо: выигранная скидка действует 30 минут.";
+        tText = "Колесо фортуны"; sText = "Выиграйте скидку на приложения!";
         bText = "Крутить колесо";
     } else {
         tText = "Попытка использована";
