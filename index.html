@@ -353,9 +353,6 @@
       .bulk-tiers b { display: block; margin-top: 2px; font-size: 20px; font-weight: 800; color: #4ade80; }
       .bulk-tiers b small { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
       #lp-price .bulk-tiers { margin-top: 14px; }
-      .bulk-banner .bulk-tiers > div { background: rgba(5, 46, 22, 0.55); border-color: rgba(74, 222, 128, 0.5); color: var(--text); font-weight: 650; text-align: center; }
-      .bulk-banner .bulk-tiers b { font-size: 26px; line-height: 1.15; }
-      .bulk-banner .bulk-tiers b small { display: block; font-size: 11px; }
       #lp-price .lp-promo { display: block !important; padding-top: 16px; padding-bottom: 14px; }
       body.cart-lock { overflow: hidden !important; overscroll-behavior: none; }
       #cartApp > .auth-box { padding: 16px 16px 14px !important; gap: 9px; margin-top: 0; }
@@ -363,6 +360,9 @@
       #cartApp .cart-summary-card { padding: 10px 14px; gap: 5px; margin-top: 0; }
       #cartApp .cart-toggle-btn { margin: 0; }
       #cartApp .cart-offer-note { margin-top: 0; margin-bottom: 0; }
+      .bulk-banner .bulk-tiers > div { background: rgba(5, 46, 22, 0.55); border-color: rgba(74, 222, 128, 0.5); color: var(--text); font-weight: 650; text-align: center; }
+      .bulk-banner .bulk-tiers b { font-size: 26px; line-height: 1.15; }
+      .bulk-banner .bulk-tiers b small { display: block; font-size: 11px; }
       .bulk-progress { width: 100%; display: none; flex-direction: column; gap: 8px; padding: 11px 14px 9px; border-radius: 16px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(96, 165, 250, 0.22); transition: background 0.3s ease, border-color 0.3s ease; }
       .bulk-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
       .bulk-progress-title { font-size: 13px; font-weight: 750; color: var(--text); }
@@ -1192,15 +1192,15 @@ body.lp-lock #welcomeApp { touch-action:none; }
   <div class="fp-kicker" id="fpKicker">Колесо фортуны</div>
   <div class="fp-title" id="fpTitle">Скидка до −80%</div>
   <div class="fp-text" id="fpText">Крутите колесо — приз есть всегда. Выигранную скидку нужно использовать за 30 минут.</div>
-  <div class="fp-rule">Скидка работает на приложения без акции. С другими скидками не суммируется — в корзине применится самая выгодная для Вас скидка!</div>
+  <div class="fp-rule">Скидка работает на приложение без акции. С другими скидками не складывается — в корзине применится самая выгодная скидка!</div>
   <button type="button" class="fp-btn" id="fpBtn">Крутить</button>
 </div>
 
     <div class="bulk-banner" id="bulkBanner">
-        <div class="bulk-banner-title">Чем больше в заказе, тем дешевле каждое</div>
+        <div class="bulk-banner-title">Чем больше приложений, тем выгоднее</div>
         <div class="bulk-tiers">
-            <div>3–4 штуки<b>−<span data-lp="bulk1">40</span> ₽</b></div>
-            <div><span data-lp="min2">5</span> и больше<b>−<span data-lp="bulk2">70</span> ₽</b></div>
+            <div>от <span data-lp="min1">3</span> приложений<b>−<span data-lp="bulk1">40</span> ₽ <small>на каждое</small></b></div>
+            <div>от <span data-lp="min2">5</span> приложений<b>−<span data-lp="bulk2">70</span> ₽ <small>на каждое</small></b></div>
         </div>
     </div>
     <div class="top-row">
