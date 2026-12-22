@@ -796,7 +796,6 @@
 #welcomeApp .icon-ticker { margin:2px -16px 0; gap:4px; }
 #welcomeApp #lp-about { margin-top:-16px; }
 #welcomeApp .lp-footer { padding:18px 0 4px; }
-#welcomeApp .ticker-row.reverse { display:none; }
 #welcomeApp .icon-ticker { margin:2px -16px 0; }
 #welcomeApp .lp-section { padding-top:20px; }
 #welcomeApp #lp-about { margin-top:0; padding-top:20px; }
@@ -892,7 +891,19 @@
       .qr-code { width: 240px; height: 240px; padding: 12px; border-radius: 16px; background: #fff; color: #0b0f17; display: flex; align-items: center; justify-content: center; font-size: 13px; }
       .qr-code svg { width: 100%; height: 100%; display: block; }
       .qr-note { font-size: 12px; line-height: 1.5; color: #94a3b8; }
-    #welcomeApp > .lp-scroll { margin-top:clamp(32px, 11dvh, 100px); }
+    #welcomeApp > .lp-scroll { margin-top:clamp(14px, 9dvh, 90px); flex-shrink:0; }
+body.lp-lock { overflow:hidden !important; overscroll-behavior:none; }
+body.lp-lock #welcomeApp { touch-action:none; }
+@media (max-height: 760px) {
+  #welcomeApp .lp-hero-card { padding:14px 14px 12px; }
+  #welcomeApp .lp-logo { width:46px; height:46px; border-radius:14px; }
+  #welcomeApp .lp-hero-card h1 { margin:10px 0 6px; font-size:clamp(26px,7.4vw,32px); }
+  #welcomeApp .lp-lead { font-size:13.5px; line-height:1.3; margin-bottom:12px; }
+  #welcomeApp .lp-btn { min-height:44px; }
+  #welcomeApp .lp-cta-row { gap:8px; }
+  #welcomeApp > .lp-scroll { margin-top:14px; }
+}
+@media (max-height: 620px) { #welcomeApp .lp-lead { display:none; } }
 #welcomeApp #lp-more { animation: lpOpen .35s ease; scroll-margin-top: 76px; }
 #welcomeApp #lp-more[hidden] { display:none; }
 #welcomeApp .lp-chev svg { transition: transform .25s ease; }
@@ -1089,26 +1100,41 @@
           <p class="bulk-compact-title">Скидка на каждое приложение</p>
           <div class="bulk-tiers">
             <div>от <span data-lp="min1">3</span> приложений<b>−<span data-lp="bulk1">40</span> ₽ <small>на каждое</small></b></div>
-            <div>от <span data-lp="min2">5</span> приложений<b>−<span data-lp="bulk2">90</span> ₽ <small>на каждое</small></b></div>
+            <div>от <span data-lp="min2">5</span> приложений<b>−<span data-lp="bulk2">70</span> ₽ <small>на каждое</small></b></div>
           </div>
         </div>
       </div>
     </section>
     </div>
 
-    <div class="lp-footer">© <span id="lpYear"></span> AppRestore IOS</div>
 
 </div>
 
 <script>
 (function(){
-  var y=document.getElementById("lpYear"); if(y) y.textContent=new Date().getFullYear();
   window.lpScrollTo=function(id){var t=document.getElementById(id); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:"smooth"});};
   window.lpToggleMore=function(btn){
     var box=document.getElementById("lp-more"), open=box.hidden;
     box.hidden=!open; btn.setAttribute("aria-expanded",String(open));
     if(open) box.scrollIntoView({behavior:"smooth",block:"start"});
   };
+  // главная не листается, пока не открыт блок «о проекте» (и только если всё помещается на экран)
+  var home=document.getElementById("welcomeApp"), more=document.getElementById("lp-more"), homeBtn=home.querySelector(":scope > .lp-scroll");
+  function lpLock(){
+    var lock=home.classList.contains("active-screen") && more.hidden;
+    if(lock){
+      var bottom=homeBtn.offsetHeight;
+      for(var n=homeBtn;n;n=n.offsetParent) bottom+=n.offsetTop;
+      lock=bottom<=window.innerHeight+1;
+    }
+    if(lock && !document.body.classList.contains("lp-lock")){ document.body.scrollTop=0; window.scrollTo(0,0); }
+    document.body.classList.toggle("lp-lock",lock);
+  }
+  new MutationObserver(lpLock).observe(home,{attributes:true,attributeFilter:["class"]});
+  new MutationObserver(lpLock).observe(more,{attributes:true,attributeFilter:["hidden"]});
+  if("ResizeObserver" in window) new ResizeObserver(lpLock).observe(home);
+  window.addEventListener("resize",lpLock);
+  window.addEventListener("load",lpLock);
   var els=document.querySelectorAll("#welcomeApp .lp-reveal");
   if("IntersectionObserver" in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("lp-in");io.unobserve(e.target);}});},{threshold:0.08});
@@ -1140,7 +1166,7 @@
         <div class="bulk-banner-title">Скидка на каждое приложение</div>
         <div class="bulk-tiers">
             <div>от <span data-lp="min1">3</span> приложений<b>−<span data-lp="bulk1">40</span> ₽ <small>на каждое</small></b></div>
-            <div>от <span data-lp="min2">5</span> приложений<b>−<span data-lp="bulk2">90</span> ₽ <small>на каждое</small></b></div>
+            <div>от <span data-lp="min2">5</span> приложений<b>−<span data-lp="bulk2">70</span> ₽ <small>на каждое</small></b></div>
         </div>
     </div>
     <div class="top-row">
@@ -1897,7 +1923,7 @@ const BASE_PRICE = 290;       // обычная цена приложения
 // скидка за количество: чем больше приложений, тем больше скидка на каждое (по возрастанию min)
 const BULK_TIERS = [
     { min: 3, per: 40 },
-    { min: 5, per: 90 }
+    { min: 5, per: 70 }
 ];
 // уровень скидки для заказа из count приложений (или null)
 function getBulkTier(count) {
@@ -2420,6 +2446,7 @@ function updateLanding() {
     const set = (name, val) => root.querySelectorAll('[data-lp="' + name + '"]').forEach(el => { if (el.textContent !== String(val)) el.textContent = val; });
     const visible = appsData.filter(a => isAppVisible(a.key)).length;
     set("apps", visible);
+    renderIconTicker();
     set("price", BASE_PRICE);
     BULK_TIERS.forEach((t, i) => { set("bulk" + (i + 1), t.per); set("min" + (i + 1), t.min); });
     set("appsWordGen", lpPluralGen(visible, "приложения", "приложений"));
@@ -4360,14 +4387,21 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 function renderIconTicker() {
+    // все иконки видимых приложений (без повторов), поровну на два ряда
+    const icons = [...new Set(appsData.filter(x => isAppVisible(x.key)).map(x => x.icon))];
+    const signature = icons.join("|");
+    if (!icons.length || renderIconTicker.last === signature) return;
+    renderIconTicker.last = signature;
+    const half = Math.ceil(icons.length / 2);
     const fill = (id, list) => {
         const track = document.getElementById(id);
         if (!track || !list.length) return;
-        const one = list.map(a => `<img class="ticker-item" src="${a.icon}" alt="" draggable="false" onerror="this.style.opacity='0'">`).join("");
+        const one = list.map(src => `<img class="ticker-item" src="${src}" alt="" draggable="false" onerror="this.style.opacity='0'">`).join("");
         track.innerHTML = one + one;
+        track.style.animationDuration = Math.round(list.length * 3.8) + "s"; // скорость не зависит от числа иконок
     };
-    fill("tickerTrack1", appsData.slice(0, 12));
-    fill("tickerTrack2", appsData.slice(12, 24));
+    fill("tickerTrack1", icons.slice(0, half));
+    fill("tickerTrack2", icons.slice(half));
 }
 renderIconTicker();
 fortuneInit();
