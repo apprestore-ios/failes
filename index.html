@@ -785,7 +785,6 @@
 #welcomeApp .icon-ticker { margin:2px -16px 0; gap:4px; }
 #welcomeApp #lp-about { margin-top:-16px; }
 #welcomeApp .lp-footer { padding:18px 0 4px; }
-#welcomeApp .ticker-row.reverse { display:none; }
 #welcomeApp .icon-ticker { margin:2px -16px 0; }
 #welcomeApp .lp-section { padding-top:20px; }
 #welcomeApp #lp-about { margin-top:0; padding-top:20px; }
@@ -883,7 +882,14 @@
       .qr-code { width: 240px; height: 240px; padding: 12px; border-radius: 16px; background: #fff; color: #0b0f17; display: flex; align-items: center; justify-content: center; font-size: 13px; }
       .qr-code svg { width: 100%; height: 100%; display: block; }
       .qr-note { font-size: 12px; line-height: 1.5; color: #94a3b8; }
-    </style>
+    #faqRules h4 { margin: 16px 0 8px; font-size: 14px; color: #60a5fa; }
+#faqRules h4:first-child { margin-top: 2px; }
+#faqRules ul { margin: 0; padding-left: 18px; }
+#faqRules li { margin-bottom: 8px; line-height: 1.5; }
+#welcomeApp .lp-what { width: 100%; box-sizing: border-box; margin-top: 14px; padding: 15px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--card); color: #fff; font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+#welcomeApp #lpMore[hidden] { display: none; }
+html.no-scroll, html.no-scroll body { overflow: hidden !important; }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1005,8 +1011,7 @@
           <a class="lp-btn lp-btn-main" href="#" onclick="openCatalog();return false;">Открыть каталог <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="lp-btn lp-btn-ghost" href="https://t.me/apprestore_ios" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg> Мы в Telegram</a>
         </div>
-        <a class="lp-scroll" href="#lp-first" onclick="lpScrollTo('lp-first');return false;"><div><b>Листайте вниз</b><small>Ниже — о проекте, преимущества и цены</small></div><span class="lp-chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></a>
-      </div>
+        </div>
 
       <div class="icon-ticker" aria-hidden="true">
         <div class="ticker-row"><div class="ticker-track" id="tickerTrack1"></div></div>
@@ -1014,7 +1019,9 @@
     </div>
     </div>
 
-    <!-- ABOUT -->
+    <button type="button" class="lp-what" id="lpWhat" aria-expanded="false" onclick="lpToggleMore()">Что такое AppRestore IOS?</button>
+<div id="lpMore" hidden>
+<!-- ABOUT -->
     <section id="lp-about" class="lp-section">
       <div class="lp-tag lp-reveal"><i></i>О проекте</div>
       <h2 class="lp-reveal">Что такое AppRestore IOS?</h2>
@@ -1082,11 +1089,13 @@
     <div class="lp-footer">© <span id="lpYear"></span> AppRestore IOS</div>
 
 </div>
+</div>
 
 <script>
 (function(){
   var y=document.getElementById("lpYear"); if(y) y.textContent=new Date().getFullYear();
-  window.lpScrollTo=function(id){var t=document.getElementById(id); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:"smooth"});};
+  window.lpToggleMore=function(){var m=document.getElementById("lpMore"),b=document.getElementById("lpWhat");m.hidden=!m.hidden;b.setAttribute("aria-expanded",String(!m.hidden));if(m.hidden)window.scrollTo(0,0);};
+window.lpScrollTo=function(id){var t=document.getElementById(id); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:"smooth"});};
   var els=document.querySelectorAll("#welcomeApp .lp-reveal");
   if("IntersectionObserver" in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("lp-in");io.unobserve(e.target);}});},{threshold:0.08});
@@ -1476,16 +1485,28 @@
 <div class="faq-item" id="faqRules">
 <button type="button" class="faq-q" aria-expanded="false"><span>8. Правила акций</span><svg class="sf-icon faq-chev" viewBox="0 0 24 24"><use href="#i-fwd"/></svg></button>
 <div class="faq-a"><div class="faq-a-inner"><div class="faq-text">
-<b>Колесо фортуны</b><br>
-• Каждая прокрутка выигрышная, скидка до 80%.<br>
-• Скидка действует 30 минут после выигрыша и только на один заказ.<br>
-• Распространяется на приложения в корзине по обычной цене.<br>
-• Следующая прокрутка — через 5 дней.<br>
-• Не суммируется с другими акциями: применяется самая выгодная скидка, неиспользованный промокод сохраняется.<br><br>
-<b>Скидка за количество</b><br>
-• От 3 приложений — 40 ₽ на каждое.<br>
-• От 5 приложений — 70 ₽ на каждое.<br>
-• Считается в корзине автоматически, суммируется с промокодом.
+<h4>Колесо фортуны</h4>
+<ul>
+<li>Каждая прокрутка выигрышная, скидка до <span id="faqMaxPct">80</span>%.</li>
+<li>Скидка действует 30 минут после выигрыша и только на один заказ.</li>
+<li>Распространяется на приложения по обычной цене.</li>
+<li>Следующая прокрутка — через <span id="faqCooldown">5 дней</span>.</li>
+<li>Не суммируется с другими скидками и предложениями.</li>
+</ul>
+<h4>Скидка за количество</h4>
+<ul>
+<li>От 3 приложений — 40 ₽ на каждое.</li>
+<li>От 5 приложений — 70 ₽ на каждое.</li>
+<li>Считается в корзине автоматически.</li>
+</ul>
+<h4>Пересечение акций</h4>
+<ul>
+<li>✅ Скидка за количество + промокод: работают вместе.</li>
+<li>✅ Скидка за количество + акционные приложения: работают вместе.</li>
+<li>❌ Колесо + скидка за количество и промокод: не складываются, применяется более выгодный вариант. Если это колесо, промокод не тратится.</li>
+<li>❌ Колесо + акционные приложения: на них скидка колеса не действует.</li>
+<li>❌ Промокод + акционные приложения: промокод не применяется.</li>
+</ul>
 </div></div></div>
 </div>
 </div>
@@ -2264,7 +2285,15 @@ function fortuneFmtCooldown(ms) {
     return Math.max(1, m) + " мин";
 }
 
+function fortuneUpdateRules() {
+  const cd = document.getElementById("faqCooldown"), mp = document.getElementById("faqMaxPct");
+  const h = Math.round(FORTUNE_COOLDOWN_MS / 3600000), days = h % 24 === 0;
+  const n = days ? h / 24 : h;
+  if (cd) cd.textContent = n + " " + (days ? lpPlural(n, "день", "дня", "дней") : lpPlural(n, "час", "часа", "часов"));
+  if (mp) mp.textContent = Math.max(...FORTUNE_PRIZES.map(p => p.pct));
+}
 function fortuneUpdateUI() {
+  fortuneUpdateRules();
     const $ = id => document.getElementById(id);
     const now = fortuneNow();
     const active = fortuneIsActive();
@@ -2422,6 +2451,7 @@ function updateLanding() {
     root.querySelectorAll("[data-lp-bulk]").forEach(el => { el.style.display = bulkDiscountEnabled ? "" : "none"; });
 }
 function updateBulkBanner() {
+    if (document.getElementById("tickerTrack1")) renderIconTicker();
     const banner = document.getElementById("bulkBanner");
     if (banner) banner.style.display = bulkDiscountEnabled ? "block" : "none";
     updateLanding();
@@ -4349,17 +4379,38 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 function renderIconTicker() {
-    const fill = (id, list) => {
-        const track = document.getElementById(id);
-        if (!track || !list.length) return;
+    const all = appsData.filter(a => isAppVisible(a.key));
+    const sign = all.map(a => a.key).join();
+    if (sign === renderIconTicker.sign) return;
+    renderIconTicker.sign = sign;
+    const half = Math.ceil(all.length / 2);
+    [all.slice(0, half), all.slice(half)].forEach((list, n) => {
+        const track = document.getElementById("tickerTrack" + (n + 1));
+        if (!track) return;
         const one = list.map(a => `<img class="ticker-item" src="${a.icon}" alt="" draggable="false" onerror="this.style.opacity='0'">`).join("");
         track.innerHTML = one + one;
-    };
-    fill("tickerTrack1", appsData.slice(0, 12));
-    fill("tickerTrack2", appsData.slice(12, 24));
+        track.style.animationDuration = Math.max(30, list.length * 2) + "s";
+    });
 }
 renderIconTicker();
 fortuneInit();
+// Главная со скрытым списком и корзина без развёрнутого списка не листаются, если всё помещается на экран
+function updateScrollLock() {
+    const root = document.documentElement;
+    const home = currentScreenId === "welcomeApp" && document.getElementById("lpMore").hidden;
+    const cart = currentScreenId === "cartApp" && (!isCartListVisible || cartItems.size <= 1);
+    const box = document.getElementById(currentScreenId);
+    const fits = !!box && box.offsetTop + box.offsetHeight <= window.innerHeight + 4;
+    const lock = (home || cart) && fits;
+    if (lock && !root.classList.contains("no-scroll")) window.scrollTo(0, 0);
+    root.classList.toggle("no-scroll", lock);
+}
+const scrollLockObserver = new ResizeObserver(updateScrollLock);
+["welcomeApp", "cartApp"].forEach(id => scrollLockObserver.observe(document.getElementById(id)));
+window.addEventListener("resize", updateScrollLock);
+document.addEventListener("touchmove", e => {
+    if (document.documentElement.classList.contains("no-scroll") && e.target.closest("#welcomeApp, #cartApp") && !e.target.closest(".cart-items-list")) e.preventDefault();
+}, { passive: false });
 </script>
 </body>
 </html>
