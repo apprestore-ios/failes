@@ -1107,11 +1107,13 @@ body.lp-lock #welcomeApp { touch-action:none; }
     </section>
     </div>
 
+    <div class="lp-footer">© <span id="lpYear"></span> AppRestore IOS</div>
 
 </div>
 
 <script>
 (function(){
+  var y=document.getElementById("lpYear"); if(y) y.textContent=new Date().getFullYear();
   window.lpScrollTo=function(id){var t=document.getElementById(id); if(t) window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:"smooth"});};
   window.lpToggleMore=function(btn){
     var box=document.getElementById("lp-more"), open=box.hidden;
@@ -1120,24 +1122,38 @@ body.lp-lock #welcomeApp { touch-action:none; }
   };
   // главная не листается, пока не открыт блок «о проекте» (и только если всё помещается на экран)
   var home=document.getElementById("welcomeApp"), more=document.getElementById("lp-more"), homeBtn=home.querySelector(":scope > .lp-scroll");
-  var ticker=home.querySelector(".icon-ticker");
-  function btnBottom(){
-    var bottom=homeBtn.offsetHeight;
-    for(var n=homeBtn;n;n=n.offsetParent) bottom+=n.offsetTop;
+  var foot=home.querySelector(".lp-footer");
+  function bottomOf(el){
+    var bottom=el.offsetHeight;
+    for(var n=el;n;n=n.offsetParent) bottom+=n.offsetTop;
     return bottom;
+  }
+  // одинаковый отступ: шапка → окно → лента → кнопка
+  function topOf(el){ return bottomOf(el)-el.offsetHeight; }
+  function evenGaps(){
+    var bar=document.querySelector(".top-navbar"), card=home.querySelector(".lp-hero-card"), ticker=home.querySelector(".icon-ticker");
+    if(!bar||!card||!ticker) return;
+    var items=[card,ticker,homeBtn];
+    items.forEach(function(el){ el.style.marginTop=""; });
+    var used=card.offsetHeight+ticker.offsetHeight+homeBtn.offsetHeight;
+    var barBottom=bar.offsetTop+bar.offsetHeight;
+    var room=window.innerHeight-barBottom-used-foot.offsetHeight-8;
+    var gap=Math.max(12,Math.min(32,Math.floor(room/3)));
+    var prev=barBottom;
+    items.forEach(function(el){
+      el.style.marginTop=(parseFloat(getComputedStyle(el).marginTop)+prev+gap-topOf(el))+"px";
+      prev=bottomOf(el);
+    });
   }
   function lpLock(){
     var lock=home.classList.contains("active-screen") && more.hidden;
+    foot.style.marginTop="";
     if(lock){
-      // опускаем ленту и кнопку, чтобы внизу не оставалось пустоты
-      ticker.style.marginTop=""; homeBtn.style.marginTop="";
-      var free=Math.floor(window.innerHeight-btnBottom()-18);
-      if(free>0){
-        var up=Math.round(free*0.45);
-        ticker.style.marginTop=(parseFloat(getComputedStyle(ticker).marginTop)+up)+"px";
-        homeBtn.style.marginTop=(parseFloat(getComputedStyle(homeBtn).marginTop)+free-up)+"px";
-      }
-      lock=btnBottom()<=window.innerHeight+1;
+      evenGaps();
+      // подпись с названием держим у нижнего края экрана
+      var free=Math.floor(window.innerHeight-bottomOf(foot)-8);
+      if(free>0) foot.style.marginTop=(parseFloat(getComputedStyle(foot).marginTop)+free)+"px";
+      lock=bottomOf(foot)<=window.innerHeight+1;
     }
     if(lock && !document.body.classList.contains("lp-lock")){ document.body.scrollTop=0; window.scrollTo(0,0); }
     document.body.classList.toggle("lp-lock",lock);
