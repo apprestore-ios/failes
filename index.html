@@ -1,26 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><style data-hera-map-attribution>.leaflet-control-attribution .leaflet-attribution-flag,.leaflet-control-attribution a[href="https://leafletjs.com"] svg,.leaflet-control-attribution a[href="https://leafletjs.com/"] svg{display:none!important}
-/* Компактные широкие карточки скидок и состояния колеса */
-.bulk-banner { display:none; flex-direction:column; align-items:stretch; gap:8px; padding:10px 11px; margin:0 0 12px; background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(168,85,247,.13)); border:1px solid rgba(148,163,184,.22); }
-.bulk-banner-heading { font-size:15px; font-weight:800; text-align:center; color:var(--text); line-height:1.2; }
-.bulk-banner-cards { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-.bulk-mini-card { min-width:0; min-height:54px; display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; align-items:center; justify-content:center; column-gap:7px; row-gap:1px; padding:7px 9px; border-radius:12px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.09); text-align:left; }
-.bulk-mini-card b { grid-column:1; grid-row:1 / 3; color:#4ade80; font-size:21px; line-height:1; white-space:nowrap; }
-.bulk-mini-card span { grid-column:2; grid-row:1; font-size:12px; line-height:1.15; color:var(--text); white-space:nowrap; }
-.bulk-mini-card small { grid-column:1 / 3; grid-row:2; justify-self:center; font-size:11px; line-height:1.15; color:var(--muted); white-space:nowrap; }
-.fp { grid-template-columns:40px minmax(0,1fr) auto; grid-template-rows:auto auto auto auto; row-gap:2px; cursor:default; }
-.fp-wheel { grid-area:1 / 1 / 3 / 2; }
-.fp-title { grid-area:1 / 2; font-size:15px !important; }
-.fp-subtitle { grid-area:2 / 2; font-size:12px; color:rgba(255,255,255,.75); }
-.fp-btn { grid-area:1 / 3 / 3 / 4; }
-.fp-rule-link { grid-area:4 / 1 / 5 / 4; justify-self:start; margin-top:7px; padding:5px 0 0; border:0; border-top:1px solid rgba(255,255,255,.14); width:100%; background:none; color:#c4b5fd; text-align:left; font:inherit; font-size:11px; cursor:pointer; }
-.fp-state { grid-area:3 / 1 / 4 / 4; font-size:11px; color:#fde68a; padding-top:4px; line-height:1.3; }
-.fp[data-mode="active"] .fp-title { color:#fde68a; font-size:15px !important; }
-.fp[data-mode="active"] .fp-btn { display:block !important; }
-.fw-sub:empty { display:none; }
-
-</style>
+<head><style data-hera-map-attribution>.leaflet-control-attribution .leaflet-attribution-flag,.leaflet-control-attribution a[href="https://leafletjs.com"] svg,.leaflet-control-attribution a[href="https://leafletjs.com/"] svg{display:none!important}</style>
     <title>AppRestore IOS</title>
     <meta name="format-detection" content="telephone=no">
     <meta charset="UTF-8">
@@ -951,7 +931,7 @@
             <div class="fw-hub"><svg class="sf-icon" viewBox="0 0 24 24" style="stroke-width:2.4;"><use href="#i-wheel"/></svg></div>
             <div class="fw-confetti" id="fortuneConfetti"></div>
         </div>
-
+        <div class="fw-notice"><svg class="sf-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg><span>Выпавшая скидка действует <b>30 минут</b> и только <b>на этом устройстве</b>.</span></div>
         <div class="fw-info" id="fortuneInfo"></div>
         <div class="fw-msg" id="fortuneMsg"></div>
         <button type="button" class="btn btn-primary" id="fortuneBtn" onclick="fortuneBtnClick()">Крутить колесо</button>
@@ -1123,21 +1103,23 @@
         </div>
         <div class="fw-banner-timer" id="fortuneBannerTimer">00:00</div>
     </div>
-<!-- Колесо фортуны: компактный блок -->
-<div class="fp" id="fortunePromo" data-mode="poster">
+<!-- ФОРТУНА -->
+<div class="fp" id="fortunePromo" data-mode="poster" onclick="if (this.dataset.mode !== 'active') openFortune()">
   <div class="fp-wheel" aria-hidden="true"></div>
-  <div class="fp-title">Колесо фортуны</div>
-  <div class="fp-subtitle" id="fpTitle">Скидка до 80%</div>
-  <button type="button" class="fp-btn" id="fpBtn" onclick="fortunePromoAction(event)">Крутить</button>
-  <button type="button" class="fp-rule-link" onclick="openDiscountRules(event)">Правила акции</button>
-  <div class="fp-state" id="fpState" style="display:none"></div>
+  <div class="fp-kicker" id="fpKicker">Гарантия 100%</div>
+  <div class="fp-title" id="fpTitle">Скидка до −80%</div>
+  <div class="fp-text" id="fpText">Каждая прокрутка колеса фортуны выигрышная.</div>
+  <div class="fp-rule">Не суммируется с другими акциями: применяется самая выгодная скидка. Действует на все приложения в корзине по обычной цене.</div>
+  <button type="button" class="fp-btn" id="fpBtn">Крутить</button>
 </div>
 
     <div class="bulk-banner" id="bulkBanner">
-        <div class="bulk-banner-heading">Чем больше приложений, тем выгодней</div>
-        <div class="bulk-banner-cards">
-            <div class="bulk-mini-card"><b>−40 ₽</b><span>на каждое</span><small>от 3 приложений</small></div>
-            <div class="bulk-mini-card"><b>−70 ₽</b><span>на каждое</span><small>от 5 приложений</small></div>
+        <div class="bulk-banner-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
+        </div>
+        <div>
+            <div class="bulk-banner-title">Скидка <b>-40 ₽</b> на каждое приложение</div>
+            <div class="bulk-banner-sub">При покупке от <span data-lp="min">3</span> <span data-lp="minAppsWord">приложений</span></div>
         </div>
     </div>
     <div class="top-row">
@@ -1199,11 +1181,11 @@
 
         <div class="bulk-progress" id="bulkProgress">
             <div class="bulk-progress-head">
-                <div class="bulk-progress-title" id="bulkProgressTitle">Добавьте приложения — получите скидку</div>
+                <div class="bulk-progress-title">Скидка на заказ от <span data-lp="min">3</span> <span data-lp="minAppsWord">приложений</span></div>
                 <div class="bulk-progress-status" id="bulkProgressStatus"></div>
             </div>
             <div class="bulk-progress-segments">
-                <div class="bulk-seg"></div><div class="bulk-seg"></div><div class="bulk-seg"></div><div class="bulk-seg"></div><div class="bulk-seg"></div>
+                <div class="bulk-seg"></div><div class="bulk-seg"></div><div class="bulk-seg"></div>
             </div>
         </div>
 
@@ -1246,7 +1228,7 @@
                 <span id="cartFortuneLabel">Колесо фортуны:</span>
                 <span id="cartScreenFortune">-0 ₽</span>
             </div>
-            <div id="cartFortuneNote" style="display: none; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px;">Применяется самая выгодная скидка: колесо фортуны или скидка за количество приложений вместе с промокодом. Колесо действует на все приложения в корзине по обычной цене.</div>
+            <div id="cartFortuneNote" style="display: none; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px;">Применяется самая выгодная скидка: колесо фортуны или акция от 3 приложений с промокодом. Колесо действует на все приложения в корзине по обычной цене.</div>
             <div class="cart-summary-row total">
                 <span>Итого к оплате:</span>
                 <span id="cartScreenTotal">0 ₽</span>
@@ -1489,19 +1471,11 @@
             </div>
             <div class="faq-item">
                 <button type="button" class="faq-q" aria-expanded="false"><span>6. Как работает промокод?</span><svg class="sf-icon faq-chev" viewBox="0 0 24 24"><use href="#i-fwd"/></svg></button>
-                <div class="faq-a"><div class="faq-a-inner"><div class="faq-text">Промокод действует <b>один раз</b> и суммируется со скидкой за количество приложений при покупке <b>от 3 приложений</b>.</div></div></div>
+                <div class="faq-a"><div class="faq-a-inner"><div class="faq-text">Промокод действует <b>один раз</b> и суммируется только с акцией при покупке <b>от 3 приложений</b>.</div></div></div>
             </div>
             <div class="faq-item">
                 <button type="button" class="faq-q" aria-expanded="false"><span>7. Для каких устройств подходит?</span><svg class="sf-icon faq-chev" viewBox="0 0 24 24"><use href="#i-fwd"/></svg></button>
                 <div class="faq-a"><div class="faq-a-inner"><div class="faq-text">Сервис подходит <b>только для устройств Apple — iPhone и iPad</b>. На устройствах других производителей и под управлением других операционных систем (Android, Windows и др.) установка не выполняется.</div></div></div>
-            </div>
-            <div class="faq-item" id="faqDiscountRules">
-                <button type="button" class="faq-q" aria-expanded="false"><span>8. Правила акций и скидок</span><svg class="sf-icon faq-chev" viewBox="0 0 24 24"><use href="#i-fwd"/></svg></button>
-                <div class="faq-a"><div class="faq-a-inner"><div class="faq-text">
-                    <b>Скидка за количество приложений:</b><br>• от 3 до 4 приложений — скидка 40 ₽ на каждое приложение;<br>• от 5 приложений — скидка 70 ₽ на каждое приложение.<br><br>
-                    Скидка рассчитывается автоматически для всех приложений в корзине по обычной цене. Акционные цены на отдельные приложения не уменьшаются этой скидкой. Промокод суммируется с акцией за количество приложений.<br><br>
-                    <b>Колесо фортуны:</b> каждая доступная прокрутка выигрышная. Выигранная скидка действует 30 минут после выигрыша и только на этом устройстве. Она применяется к приложениям по обычной цене и не суммируется с другими скидками: сайт автоматически выбирает наиболее выгодный вариант. После использования скидки повторно применить её нельзя.
-                </div></div></div>
             </div>
         </div>
         <button type="button" class="btn btn-primary guide-catalog-back" onclick="goBackFromInfo(false)" style="margin-top: 18px;"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-back"/></svg> Назад</button>
@@ -1900,11 +1874,8 @@ function getOrCreateDeviceId() {
 }
 
 const BASE_PRICE = 290;       // обычная цена приложения
-const BULK_MIN = 3;           // первый порог акции
-const BULK_PER_ITEM = 40;     // скидка на каждое приложение от 3 шт.
-const BULK_SECOND_MIN = 5;    // второй порог акции
-const BULK_SECOND_PER_ITEM = 70; // скидка на каждое приложение от 5 шт.
-function getBulkPerItem(count) { return count >= BULK_SECOND_MIN ? BULK_SECOND_PER_ITEM : (count >= BULK_MIN ? BULK_PER_ITEM : 0); }
+const BULK_MIN = 3;           // от скольки приложений действует скидка
+const BULK_PER_ITEM = 40;     // скидка на каждое приложение
 // ===================== КОЛЕСО ФОРТУНЫ =====================
 // Шансы (сумма = 100). Порядок в массиве = порядок секторов по часовой стрелке от указателя.
 let FORTUNE_PRIZES = [
@@ -1973,7 +1944,7 @@ function getFortuneInfo() {
     // выбираем самое выгодное: колесо или скидка от 3 приложений + промокод (вместе они не складываются)
     let count = 0;
     cartItems.forEach(k => { if (isAppVisible(k)) count++; });
-    const bulk = bulkDiscountEnabled ? count * getBulkPerItem(count) : 0;
+    const bulk = (bulkDiscountEnabled && count >= BULK_MIN) ? count * BULK_PER_ITEM : 0;
     if (!fortune.frozen && amount <= bulk + currentPromoDiscount) return null;
     return { pct: fortune.pct, amount, keys: used };
 }
@@ -2224,39 +2195,16 @@ async function fortuneSpin() {
     try { updateCartUI(); } catch (e) {}
 }
 
-function fortuneGoToCatalog() {
-    closeFortune();
-    if (currentScreenId === "welcomeApp") openCatalog();
-    else if (currentScreenId !== "mainApp") switchScreen("mainApp");
-    setTimeout(() => {
-        const target = document.getElementById("appSearchInput");
-        if (target) {
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
-            try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
-        }
-    }, 180);
-}
-
 function fortuneBtnClick() {
     if (fortune.busy) return;
     if (!fortune.loaded) { fortune.err = false; fortuneUpdateUI(); fortuneRefresh(); return; }
     if (fortuneCanSpin()) { fortuneSpin(); return; }
-    if (fortuneIsActive()) { fortuneGoToCatalog(); return; }
-}
-
-function fortunePromoAction(event) {
-    if (event) event.stopPropagation();
-    if (fortuneIsActive()) { fortuneGoToCatalog(); return; }
-    openFortune();
-}
-
-function openDiscountRules(event) {
-  if (event) event.stopPropagation();
-  switchScreen("tipsApp");
-  setTimeout(() => {
-    const item = document.getElementById("faqDiscountRules");
-    if (item) { item.classList.add("open"); const q=item.querySelector(".faq-q"); if(q) q.setAttribute("aria-expanded","true"); item.scrollIntoView({behavior:"smooth",block:"center"}); }
-  }, 80);
+    if (fortuneIsActive()) {
+    closeFortune();
+    if (currentScreenId === "welcomeApp") { openCatalog(); return; }
+    if (sessionStorage.getItem("site_access") === "true" && currentScreenId !== "mainApp") switchScreen("mainApp");
+        window.scrollTo(0, 0);
+    }
 }
 
 function openFortune() {
@@ -2310,29 +2258,21 @@ function fortuneUpdateUI() {
   const promo = $("fortunePromo");
   if (promo) {
     const spun = !!fortune.pct;
-    const expired = spun && !active && !fortune.used;
-    const used = spun && fortune.used;
-    promo.style.display = (active || fortuneEnabled || spun) ? "" : "none";
-    promo.dataset.mode = active ? "active" : (used ? "used" : (expired ? "expired" : "poster"));
-    const title = $("fpTitle"), btn = $("fpBtn"), state = $("fpState");
+    promo.style.display = (active || fortuneEnabled) ? "" : "none";
+    promo.dataset.mode = active ? "active" : (spun && cooldownLeft > 0 ? "wait" : "poster");
+    const max = Math.max(...FORTUNE_PRIZES.map(p => p.pct));
+    let k, t, x, b;
     if (active) {
-      if (title) title.textContent = "Ваша скидка " + fortune.pct + "%";
-      if (btn) btn.textContent = "Перейти";
-      if (state) { state.style.display = "block"; state.textContent = "Действует ещё " + fortuneFmtTimer(fortune.expiresAt-now); }
-    } else if (expired) {
-      if (title) title.textContent = "Скидка сгорела";
-      if (btn) btn.textContent = "Перейти";
-      if (state) { state.style.display = "block"; state.textContent = "Она действовала 30 минут после выигрыша"; }
-    } else if (used) {
-      if (title) title.textContent = "Скидка использована";
-      if (btn) btn.textContent = "Перейти";
-      if (state) { state.style.display = "block"; state.textContent = "Выигрыш уже применён в заказе"; }
+      k = "Ваша скидка \u2212" + fortune.pct + "%"; t = fortuneFmtTimer(fortune.expiresAt - now);
+      x = "До конца скидки."; b = "";
+    } else if (spun && cooldownLeft > 0) {
+      k = "Колесо фортуны"; t = "Попытка использована";
+      x = "Следующая прокрутка через " + fortuneFmtCooldown(cooldownLeft) + "."; b = "Открыть";
     } else {
-      if (title) title.textContent = "Скидка до 80%";
-      if (btn) btn.textContent = "Крутить";
-      if (state) state.style.display = "none";
+      k = "Гарантия 100%"; t = "Скидка до \u2212" + max + "%";
+      x = "Каждая прокрутка колеса фортуны выигрышная. Действует 30 минут на всю корзину (приложения по обычной цене)."; b = "Крутить";
     }
-    if (btn) btn.disabled = fortune.busy || (!active && !used && !expired && !canSpin && fortune.loaded);
+    [["fpKicker", k], ["fpTitle", t], ["fpText", x], ["fpBtn", b]].forEach(([id, v]) => { if ($(id).textContent !== v) $(id).textContent = v; });
   }
 
   const banner = $("fortuneBanner");
@@ -2350,32 +2290,27 @@ function fortuneUpdateUI() {
     let tText, sText, iHtml = "", bText, bDis = false;
 
     if (fortune.busy) {
-        tText = "Колесо фортуны"; sText = "";
-        bText = "Крутим…"; bDis = true;
+        tText = "Крутим колесо\u2026"; sText = "Удача уже в пути";
+        bText = "Крутим\u2026"; bDis = true;
     } else if (!fortune.loaded) {
-        tText = "Колесо фортуны"; sText = "";
-        bText = fortune.err ? "Повторить" : "Проверяем…"; bDis = !fortune.err;
+        tText = "Колесо фортуны"; sText = "Выиграйте скидку на приложения";
+        bText = fortune.err ? "Нет связи. Повторить" : "Проверяем\u2026"; bDis = !fortune.err;
     } else if (active) {
-        tText = "Ваша скидка −" + fortune.pct + "%"; sText = "";
-        iHtml = `<div>Действует ещё</div><div class="fw-timer">${fortuneFmtTimer(fortune.expiresAt - now)}</div>`;
-        bText = "Перейти";
-    } else if (fortune.pct && fortune.used) {
-        tText = "Скидка использована"; sText = "";
-        iHtml = "Выигрыш уже применён в заказе.";
-        bText = canSpin ? "Крутить колесо" : "Следующая попытка через " + fortuneFmtCooldown(cooldownLeft);
-        bDis = !canSpin;
-    } else if (fortune.pct && !active) {
-        tText = "Скидка сгорела"; sText = "";
-        iHtml = "Она действовала 30 минут после выигрыша.";
-        bText = cooldownLeft > 0 ? "Следующая попытка через " + fortuneFmtCooldown(cooldownLeft) : "Крутить колесо";
-        bDis = cooldownLeft > 0;
+        tText = "Ваша скидка \u2212" + fortune.pct + "%";
+        sText = "Добавьте приложение по обычной цене в корзину \u2014 скидка применится автоматически.";
+        iHtml = `<div>Скидка сгорит через</div><div class="fw-timer">${fortuneFmtTimer(fortune.expiresAt - now)}</div>`
+              + `<div>Следующая прокрутка через <b>${fortuneFmtCooldown(cooldownLeft)}</b></div>`;
+        bText = "Выбрать приложение";
     } else if (canSpin) {
-        tText = "Колесо фортуны"; sText = "";
+        tText = "Испытайте удачу!"; sText = "Крутите колесо: выигранная скидка действует 30 минут.";
         bText = "Крутить колесо";
     } else {
-        tText = "Колесо фортуны"; sText = "";
-        iHtml = "Следующая попытка через " + fortuneFmtCooldown(cooldownLeft) + ".";
-        bText = "Попробовать позже"; bDis = true;
+        tText = "Попытка использована";
+        sText = "Следующая прокрутка будет доступна через " + fortuneFmtCooldown(cooldownLeft) + ".";
+        if (fortune.pct) iHtml = fortune.used
+            ? `Скидка <b>\u2212${fortune.pct}%</b> была использована в заказе.`
+            : `Скидка <b>\u2212${fortune.pct}%</b> сгорела: она действует только 30 минут.`;
+        bText = "Доступно через " + fortuneFmtCooldown(cooldownLeft); bDis = true;
     }
 
     if (title.textContent !== tText) title.textContent = tText;
@@ -2435,7 +2370,7 @@ function getCartBulkDiscount() {
     if (getFortuneInfo()) return 0; // скидка колеса не суммируется со скидкой от 3 приложений
     let visibleCount = 0;
     cartItems.forEach(k => { if (isAppVisible(k)) visibleCount++; });
-    return visibleCount >= BULK_MIN ? visibleCount * getBulkPerItem(visibleCount) : 0;
+    return visibleCount >= BULK_MIN ? visibleCount * BULK_PER_ITEM : 0;
 }
 
 
@@ -2475,17 +2410,18 @@ function updateBulkBanner() {
 function updateBulkProgress() {
     const box = document.getElementById("bulkProgress");
     if (!box) return;
-    if (!bulkDiscountEnabled || cartItems.size === 0 || getFortuneInfo()) { box.style.display = "none"; return; }
-    let count = 0; cartItems.forEach(k => { if (isAppVisible(k)) count++; });
-    const rate = getBulkPerItem(count);
+    if (!bulkDiscountEnabled || cartItems.size === 0 || getFortuneInfo()) {
+        box.style.display = "none";
+        return;
+    }
+    let count = 0;
+    cartItems.forEach(k => { if (isAppVisible(k)) count++; });
     const statusEl = document.getElementById("bulkProgressStatus");
-    const titleEl = document.getElementById("bulkProgressTitle");
-    const left = count < 3 ? 3-count : (count < 5 ? 5-count : 0);
+    const left = BULK_MIN - count;
     box.style.display = "flex";
-    box.classList.toggle("done", count >= 3);
-    box.querySelectorAll(".bulk-seg").forEach((seg, i) => seg.classList.toggle("on", i < Math.min(count,5)));
-    if (titleEl) titleEl.textContent = count >= 5 ? "Максимальная скидка активна" : count >= 3 ? "Добавьте ещё " + left + " — скидка вырастет до 70 ₽ на каждое" : "Добавьте ещё " + left + " — получите скидку 40 ₽ на каждое";
-    if (statusEl) statusEl.textContent = count >= 5 ? "−70 ₽ / шт. ✓" : count >= 3 ? "−40 ₽ / шт." : "ещё " + left;
+    box.classList.toggle("done", left <= 0);
+    box.querySelectorAll(".bulk-seg").forEach((seg, i) => seg.classList.toggle("on", i < count));
+    if (statusEl) statusEl.textContent = left <= 0 ? "Активна ✓" : "ещё " + left;
 }
 
 // Есть ли в корзине приложения с ценой из раздела «Акции»
@@ -2939,8 +2875,7 @@ function renderCartScreen() {
     const anyDiscount = getCartOldTotal() > Math.max(0, rawSum - getCartBulkDiscount() - currentPromoDiscount - fortuneAmt);
 
     // Скидка от 3 приложений — по 40 ₽ на каждое, показываем её прямо в цене позиции
-    let visibleCartCount = 0; cartItems.forEach(k => { if (isAppVisible(k)) visibleCartCount++; });
-    const bulkPerItem = getCartBulkDiscount() > 0 ? getBulkPerItem(visibleCartCount) : 0;
+    const bulkPerItem = getCartBulkDiscount() > 0 ? BULK_PER_ITEM : 0;
 
     let total = 0, html = "";
     cartItems.forEach(k => {
