@@ -357,6 +357,12 @@
       .bulk-banner .bulk-tiers b { font-size: 26px; line-height: 1.15; }
       .bulk-banner .bulk-tiers b small { display: block; font-size: 11px; }
       #lp-price .lp-promo { display: block !important; padding-top: 16px; padding-bottom: 14px; }
+      body.cart-lock { overflow: hidden !important; overscroll-behavior: none; }
+      #cartApp > .auth-box { padding: 16px 16px 14px !important; gap: 9px; margin-top: 0; }
+      #cartApp .cart-header-row { margin-bottom: 2px; }
+      #cartApp .cart-summary-card { padding: 10px 14px; gap: 5px; margin-top: 0; }
+      #cartApp .cart-toggle-btn { margin: 0; }
+      #cartApp .cart-offer-note { margin-top: 0; margin-bottom: 0; }
       .bulk-progress { width: 100%; display: none; flex-direction: column; gap: 8px; padding: 11px 14px 9px; border-radius: 16px; background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(96, 165, 250, 0.22); transition: background 0.3s ease, border-color 0.3s ease; }
       .bulk-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
       .bulk-progress-title { font-size: 13px; font-weight: 750; color: var(--text); }
@@ -1097,10 +1103,10 @@ body.lp-lock #welcomeApp { touch-action:none; }
         </div>
         <div class="lp-panel lp-promo lp-reveal" data-lp-bulk>
           <span class="lp-badge">ВЫГОДА</span>
-          <p class="bulk-compact-title">Скидка на каждое приложение</p>
+          <p class="bulk-compact-title">Чем больше в заказе, тем дешевле каждое</p>
           <div class="bulk-tiers">
-            <div>от <span data-lp="min1">3</span> приложений<b>−<span data-lp="bulk1">40</span> ₽ <small>на каждое</small></b></div>
-            <div>от <span data-lp="min2">5</span> приложений<b>−<span data-lp="bulk2">70</span> ₽ <small>на каждое</small></b></div>
+            <div>3–4 штуки<b>−<span data-lp="bulk1">40</span> ₽</b></div>
+            <div><span data-lp="min2">5</span> и больше<b>−<span data-lp="bulk2">70</span> ₽</b></div>
           </div>
         </div>
       </div>
@@ -1183,18 +1189,18 @@ body.lp-lock #welcomeApp { touch-action:none; }
 <!-- ФОРТУНА -->
 <div class="fp" id="fortunePromo" data-mode="poster" onclick="if (this.dataset.mode !== 'active') openFortune()">
   <div class="fp-wheel" aria-hidden="true"></div>
-  <div class="fp-kicker" id="fpKicker">Гарантия 100%</div>
+  <div class="fp-kicker" id="fpKicker">Колесо фортуны</div>
   <div class="fp-title" id="fpTitle">Скидка до −80%</div>
-  <div class="fp-text" id="fpText">Каждая прокрутка колеса фортуны выигрышная.</div>
-  <div class="fp-rule">Не суммируется со скидкой за количество и промокодом: применяется то, что выгоднее. Действует на все приложения в корзине по обычной цене.</div>
+  <div class="fp-text" id="fpText">Крутите колесо — приз есть всегда. Выигранную скидку нужно использовать за 30 минут.</div>
+  <div class="fp-rule">Скидка работает на приложение без акции. С другими скидками не складывается — в корзине применится самая выгодная скидка!</div>
   <button type="button" class="fp-btn" id="fpBtn">Крутить</button>
 </div>
 
     <div class="bulk-banner" id="bulkBanner">
-        <div class="bulk-banner-title">Скидка на каждое приложение</div>
+        <div class="bulk-banner-title">Чем больше в заказе, тем дешевле каждое</div>
         <div class="bulk-tiers">
-            <div>от <span data-lp="min1">3</span> приложений<b>−<span data-lp="bulk1">40</span> ₽ <small>на каждое</small></b></div>
-            <div>от <span data-lp="min2">5</span> приложений<b>−<span data-lp="bulk2">70</span> ₽ <small>на каждое</small></b></div>
+            <div>3–4 штуки<b>−<span data-lp="bulk1">40</span> ₽</b></div>
+            <div><span data-lp="min2">5</span> и больше<b>−<span data-lp="bulk2">70</span> ₽</b></div>
         </div>
     </div>
     <div class="top-row">
@@ -2354,8 +2360,8 @@ function fortuneUpdateUI() {
       k = "Колесо фортуны"; t = "Попытка использована";
       x = "Следующая прокрутка через " + fortuneFmtCooldown(cooldownLeft) + "."; b = "Открыть";
     } else {
-      k = "Гарантия 100%"; t = "Скидка до \u2212" + max + "%";
-      x = "Каждая прокрутка колеса фортуны выигрышная. Действует 30 минут на всю корзину (приложения по обычной цене)."; b = "Крутить";
+      k = "Колесо фортуны"; t = "Скидка до \u2212" + max + "%";
+      x = "Крутите колесо — приз есть всегда. Выигранную скидку нужно использовать за 30 минут."; b = "Крутить";
     }
     [["fpKicker", k], ["fpTitle", t], ["fpText", x], ["fpBtn", b]].forEach(([id, v]) => { if ($(id).textContent !== v) $(id).textContent = v; });
   }
@@ -2882,6 +2888,27 @@ function clearCart() {
     updateCartUI();
 }
 
+// корзина помещается на один экран и не листается, пока список приложений свёрнут (или приложение одно)
+function fitCart() {
+    const screen = document.getElementById("cartApp");
+    const box = screen && screen.querySelector(".auth-box");
+    if (!box) return;
+    box.style.zoom = "";
+    const lock = screen.classList.contains("active-screen") && (cartItems.size < 2 || !isCartListVisible);
+    let fits = false;
+    if (lock) {
+        let top = parseFloat(getComputedStyle(screen).paddingTop) || 0;
+        for (let n = screen; n; n = n.offsetParent) top += n.offsetTop;
+        const room = window.innerHeight - top - 8;
+        const zoom = Math.min(1, room / box.offsetHeight);
+        fits = zoom >= 0.7; // мельче не уменьшаем: тогда остаётся обычная прокрутка
+        if (fits && zoom < 1) box.style.zoom = zoom.toFixed(3);
+        if (fits) { document.body.scrollTop = 0; window.scrollTo(0, 0); }
+    }
+    document.body.classList.toggle("cart-lock", fits);
+}
+window.addEventListener("resize", () => requestAnimationFrame(fitCart));
+
 function toggleCartList() {
     isCartListVisible = !isCartListVisible;
     renderCartScreen();
@@ -2902,6 +2929,7 @@ function openCartScreen() {
 }
 
 function renderCartScreen() {
+    requestAnimationFrame(fitCart);
     const titleEl = document.getElementById("cartScreenTitle");
     const subtitleEl = document.getElementById("cartScreenSubtitle");
     const listEl = document.getElementById("cartItemsList");
@@ -3503,6 +3531,7 @@ function switchScreen(id, pushHistory = true) {
 
     document.querySelectorAll(".container").forEach(el => el.classList.remove("active-screen"));
     document.getElementById(id)?.classList.add("active-screen");
+    requestAnimationFrame(fitCart);
 
     if (id === "myOrdersApp") {
         renderMyOrdersList();
