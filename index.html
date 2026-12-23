@@ -868,7 +868,6 @@
       .fw-info { border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; background: rgba(245,158,11,0.1); border: 1.5px solid rgba(245,158,11,0.35); font-size: 12.5px; line-height: 1.45; color: var(--muted); display: none; }
       .fw-info b { color: var(--text); }
       .fw-timer { font-size: 28px; font-weight: 850; font-variant-numeric: tabular-nums; color: #fbbf24; letter-spacing: 0.5px; line-height: 1.2; }
-      .fw-msg { font-size: 12px; font-weight: 600; color: #fca5a5; min-height: 0; margin-bottom: 8px; display: none; }
       .fw-card .btn:disabled { opacity: 0.55; cursor: default; }
       .fw-rules { font-size: 11px; color: var(--muted); line-height: 1.45; margin-top: 12px; }
       .fw-confetti { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 6; }
@@ -1026,7 +1025,6 @@
           <li><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><div><b>Применится самая выгодная</b><span>С другими акциями не складывается</span></div></li>
         </ul>
         <div class="fw-info" id="fortuneInfo"></div>
-        <div class="fw-msg" id="fortuneMsg"></div>
         <button type="button" class="btn btn-primary" id="fortuneBtn" onclick="fortuneBtnClick()">Крутить колесо</button>
     </div>
 </div>
@@ -1990,7 +1988,7 @@ const FORTUNE_CACHE_KEY = "apprestore_fortune_cache";
 const FORTUNE_LOCAL_KEY = "apprestore_fortune_local";
 const PROMO_FORTUNE_BLOCK_TEXT = "Скидка колеса выгоднее — применена она. Промокод не потрачен";
 
-let fortune = { pct: 0, expiresAt: 0, nextSpinAt: 0, used: false, offset: 0, loaded: false, err: false, busy: false, local: false, frozen: false, wheelRot: 0, spinRaf: 0, msg: "" };
+let fortune = { pct: 0, expiresAt: 0, nextSpinAt: 0, used: false, offset: 0, loaded: false, err: false, busy: false, local: false, frozen: false, wheelRot: 0, spinRaf: 0 };
 let fortuneWasActive = false;
 let fortuneEnabled = true;
 
@@ -2256,14 +2254,12 @@ function fortuneConfetti() {
 async function fortuneSpin() {
     if (!fortuneCanSpin()) return;
     fortune.busy = true;
-    fortune.msg = "";
     fortuneUpdateUI();
     fortuneFreeSpinStart();                      // колесо крутится сразу, не дожидаясь сервера
     const [res] = await Promise.all([fortuneSpinRequest(), fortuneLoadConfig(), new Promise(r => setTimeout(r, 700))]);
     if (!res || (!res.ok && res.error !== "cooldown")) {
         fortuneFreeSpinStop();
         fortune.busy = false;
-        fortune.msg = "Не удалось связаться с сервером. Попробуйте ещё раз.";
         fortuneUpdateUI();
         return;
     }
@@ -2279,7 +2275,6 @@ async function fortuneSpin() {
         fortuneFreeSpinStop();
         fortune.busy = false;
         fortuneApplyStatus(res);
-        fortune.msg = "Ошибка настройки: обновите функции в Supabase (fortune_wheel.sql).";
         fortuneUpdateUI();
         return;
     }
@@ -2308,7 +2303,6 @@ function openFortune() {
   if (!fortuneEnabled && !fortuneIsActive()) return;
     document.getElementById("burgerMenuModal")?.classList.remove("active");
     document.getElementById("fortuneModal")?.classList.add("active");
-    fortune.msg = "";
     if (!fortune.busy && fortune.pct) fortuneWheelRotateTo(fortune.pct);
     fortuneUpdateUI();
     fortuneRefresh();
@@ -2383,7 +2377,7 @@ function fortuneUpdateUI() {
 
     const modal = $("fortuneModal");
     if (!modal || !modal.classList.contains("active")) return;
-    const title = $("fortuneTitle"), sub = $("fortuneSub"), info = $("fortuneInfo"), btn = $("fortuneBtn"), msg = $("fortuneMsg");
+    const title = $("fortuneTitle"), sub = $("fortuneSub"), info = $("fortuneInfo"), btn = $("fortuneBtn");
     let tText, sText, iHtml = "", bText, bDis = false;
 
     if (fortune.busy) {
@@ -2391,19 +2385,20 @@ function fortuneUpdateUI() {
         bText = "Крутим\u2026"; bDis = true;
     } else if (!fortune.loaded) {
         tText = "Колесо фортуны"; sText = "Выиграйте скидку на приложения";
-        bText = fortune.err ? "Нет связи. Повторить" : "Проверяем\u2026"; bDis = !fortune.err;
+        bText = fortune.err ? "Крутить колесо" : "Проверяем\u2026"; bDis = !fortune.err;
     } else if (active) {
-        tText = "Ваша скидка \u2212" + fortune.pct + "%";
-        sText = "Добавьте приложения в корзину \u2014 скидка применится автоматически.";
-        iHtml = `<div>Скидка сгорит через</div><div class="fw-timer">${fortuneFmtTimer(fortune.expiresAt - now)}</div>`
+        tText = "Попытка использована";
+        sText = "Успейте заказать приложения по скидке";
+        iHtml = `<div>Ваша скидка <b>\u2212${fortune.pct}%</b> сгорит через</div><div class="fw-timer">${fortuneFmtTimer(fortune.expiresAt - now)}</div>`
               + `<div>Следующая прокрутка через <b>${fortuneFmtCooldown(cooldownLeft)}</b></div>`;
         bText = "Выбрать приложение";
     } else if (canSpin) {
         tText = "Колесо фортуны"; sText = "Выиграйте скидку на приложения";
         bText = "Крутить колесо";
     } else {
-        tText = fortune.used || !fortune.pct ? "Попытка использована" : "Попытка сгорела";
-        sText = "Следующая прокрутка через " + fortuneFmtCooldown(cooldownLeft) + ".";
+        const burned = fortune.pct && !fortune.used;
+        tText = burned ? "Попытка сгорела" : "Попытка использована";
+        sText = burned ? "Не успели воспользоваться скидкой" : "Следующая прокрутка через " + fortuneFmtCooldown(cooldownLeft) + ".";
         bText = "Доступно через " + fortuneFmtCooldown(cooldownLeft); bDis = true;
     }
 
@@ -2413,8 +2408,6 @@ function fortuneUpdateUI() {
     info.style.display = iHtml ? "block" : "none";
     if (btn.textContent !== bText) btn.textContent = bText;
     btn.disabled = bDis;
-    msg.textContent = fortune.msg;
-    msg.style.display = fortune.msg ? "block" : "none";
 }
 
 function fortuneTick() {
