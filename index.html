@@ -785,7 +785,6 @@
 #welcomeApp .icon-ticker { margin:2px -16px 0; gap:4px; }
 #welcomeApp #lp-about { margin-top:-16px; }
 #welcomeApp .lp-footer { padding:18px 0 4px; }
-#welcomeApp .ticker-row.reverse { display:none; }
 #welcomeApp .icon-ticker { margin:2px -16px 0; }
 #welcomeApp .lp-section { padding-top:20px; }
 #welcomeApp #lp-about { margin-top:0; padding-top:20px; }
@@ -881,7 +880,73 @@
       .qr-code { width: 240px; height: 240px; padding: 12px; border-radius: 16px; background: #fff; color: #0b0f17; display: flex; align-items: center; justify-content: center; font-size: 13px; }
       .qr-code svg { width: 100%; height: 100%; display: block; }
       .qr-note { font-size: 12px; line-height: 1.5; color: #94a3b8; }
-    </style>
+    
+      .bulk-banner { display: block; padding: 12px; }
+      .tier-tag, .tiers-note, .tier-price { display: none; }
+      #welcomeApp .lp-panel.lp-promo[data-lp-bulk]:not([style*="none"]) { display: block; }
+      .bulk-progress-title, .bulk-progress-status { white-space: nowrap; font-size: clamp(11px, 3.3vw, 13px); }
+      .tiers-title { width: 100%; font-size: 14.5px; font-weight: 750; color: var(--text); text-align: center; margin-bottom: 9px; }
+      .tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .tier { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; gap: 2px; text-align: center; padding: 8px 4px; border-radius: 10px; background: rgba(59,130,246,0.14); border: 1px solid rgba(96,165,250,0.35); }
+      .tier-max { background: rgba(34,197,94,0.15); border-color: rgba(74,222,128,0.55); }
+      .tier-from { order: 1; font-size: 13px; font-weight: 650; color: var(--text); }
+      .tier-off { order: 2; font-size: 17px; font-weight: 800; color: #93c5fd; white-space: nowrap; }
+      .tier-off::after { content: " на каждое"; font-size: 11.5px; font-weight: 600; }
+      .tier-max .tier-off { color: #4ade80; }
+      #bulkProgress { gap: 5px; margin: 0; }
+      #bulkProgress .bulk-progress-status { text-align: center; }
+      #bulkProgress { --bar: #60a5fa; padding-right: 7px; }
+      #bulkProgress.done { --bar: #4ade80; }
+      #bulkProgress.max { --bar: #fbbf24; }
+      #bulkProgress .bulk-progress-status { color: var(--bar); }
+      .bulk-line { position: relative; height: 6px; margin: 4px 0; border-radius: 99px; background: rgba(148,163,184,0.2); }
+      .bulk-line-fill { height: 100%; width: 0; border-radius: 99px; background: var(--bar); transition: width .35s ease, background .35s ease; }
+      .bulk-dot { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #1e293b; border: 2px solid #64748b; box-sizing: border-box; }
+      .bulk-dot.on { background: var(--bar); border-color: #fff; }
+      .bulk-marks { position: relative; height: 12px; font-size: 11px; font-weight: 750; line-height: 12px; color: var(--muted); white-space: nowrap; }
+      .bulk-marks > span { position: absolute; transform: translateX(-50%); }
+      .bulk-marks > span.end { right: -7px; transform: none; }
+      /* корзина без прокрутки, пока список свёрнут */
+      body:has(#cartApp.active-screen) { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+      #cartApp .auth-box { padding: 12px 14px !important; }
+      @media (max-height: 660px) { #cartApp .auth-box { gap: 6px; } #cartApp .cart-summary-card { gap: 3px; } #cartApp .btn { min-height: 38px; padding: 7px; } }
+      #cartScreenSubtitle { margin: 0 !important; line-height: 1.35; }
+      #cartApp .cart-toggle-btn { margin: 0; padding: 8px 12px; }
+      #cartApp .promo-toggle-link { margin: 0; padding: 4px 0; }
+      #cartApp .cart-summary-card { padding: 10px 14px; gap: 5px; margin-top: 0; }
+      #cartApp .cart-summary-row.total { padding-top: 6px; }
+      #cartApp .btn { min-height: 42px; padding: 9px; }
+      #cartApp .cart-offer-note { margin: 0; font-size: 10.5px; line-height: 1.35; }
+
+      body:has(#welcomeApp.active-screen) { padding-bottom: 12px; }
+      #welcomeApp .lp-hero { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 0; }
+      #welcomeApp .lp-hero .icon-ticker { margin: 0 -16px; gap: 12px; }
+      .lp-more-btn { width: 100%; min-height: 50px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 18px; border: 1.5px solid rgba(96,165,250,0.45); background: rgba(59,130,246,0.14); color: #fff; font-family: inherit; font-size: 15px; font-weight: 750; cursor: pointer; }
+      .lp-more-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; transition: transform .25s ease; }
+      .lp-more-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+      #welcomeApp #lpMore[hidden] { display: none; }
+      #welcomeApp #lpMore .lp-section { margin: 0; padding: 12px 0 0; }
+      #welcomeApp #lpMore .lp-grid, #welcomeApp #lpMore .lp-for, #welcomeApp #lpMore .lp-price { gap: 12px; }
+      #welcomeApp #lpMore .lp-footer { padding: 12px 0 0; }
+      @media (max-height: 720px) {
+        #welcomeApp .lp-hero { gap: 8px; }
+        #welcomeApp .lp-hero .icon-ticker { gap: 8px; }
+        #welcomeApp .lp-hero-card { padding: 12px 14px; }
+        #welcomeApp .lp-hero-card h1 { font-size: 26px; margin: 8px 0 6px; }
+        #welcomeApp .lp-lead { font-size: 13px; margin-bottom: 10px; line-height: 1.35; }
+        #welcomeApp .lp-logo { width: 52px; height: 52px; }
+        #welcomeApp .lp-btn { min-height: 40px; }
+        .lp-more-btn { min-height: 42px; }
+      }
+      /* компактный раскрывающийся список */
+      #welcomeApp #lpMore .lp-section { padding-top: 24px; }
+      #welcomeApp #lpMore h2 { font-size: 19px; margin: 8px 0 12px; }
+      #welcomeApp #lpMore .lp-sub { font-size: 12.5px; margin: 8px 0 12px; }
+      #welcomeApp #lpMore .lp-grid, #welcomeApp #lpMore .lp-for, #welcomeApp #lpMore .lp-price { gap: 14px; }
+      #welcomeApp #lpMore .lp-feat, #welcomeApp #lpMore .lp-panel { padding: 12px 14px; border-radius: 14px; }
+      #welcomeApp #lpMore .lp-feat h3 { font-size: 13.5px; margin: 0 0 4px; }
+      #welcomeApp #lpMore .lp-feat p { font-size: 12px; line-height: 1.3; }
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1004,20 +1069,22 @@
           <a class="lp-btn lp-btn-main" href="#" onclick="openCatalog();return false;">Открыть каталог <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a class="lp-btn lp-btn-ghost" href="https://t.me/apprestore_ios" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg> Мы в Telegram</a>
         </div>
-        <a class="lp-scroll" href="#lp-first" onclick="lpScrollTo('lp-first');return false;"><div><b>Листайте вниз</b><small>Ниже — о проекте, преимущества и цены</small></div><span class="lp-chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></a>
       </div>
 
       <div class="icon-ticker" aria-hidden="true">
         <div class="ticker-row"><div class="ticker-track" id="tickerTrack1"></div></div>
         <div class="ticker-row reverse"><div class="ticker-track" id="tickerTrack2"></div></div>
     </div>
-    </div>
 
-    <!-- ABOUT -->
+    <button type="button" class="lp-more-btn" id="lpMoreBtn" aria-expanded="false" aria-controls="lpMore" onclick="toggleLpMore()"><span>Что такое AppRestore IOS?</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+
+  <div id="lpMore" hidden>
+  <!-- ABOUT -->
     <section id="lp-about" class="lp-section">
       <div class="lp-tag lp-reveal"><i></i>О проекте</div>
-      <h2 class="lp-reveal">Что такое AppRestore IOS?</h2>
-      <p class="lp-sub lp-reveal">Сервис, который собирает нужные приложения для iPhone в одном каталоге и помогает установить их без лишней суеты.</p>
+      
+      <p class="lp-sub lp-reveal">Нужные приложения в одном каталоге с установкой на iPhone и iPad.</p>
       <div class="lp-for">
         <div class="lp-feat lp-reveal" id="lp-first" style="--ac:#60a5fa"><h3>Вы выбираете — мы готовим</h3><p>Добавляйте приложения в корзину и оплачивайте на сайте. У каждого заказа есть номер — всегда видно, на каком он этапе.</p></div>
         <div class="lp-feat lp-reveal" style="--ac:#a78bfa"><h3>Зачем это нужно</h3><p>Банки, соцсети и мессенджеры бывает неудобно или невозможно поставить обычным способом. Подготовку установки мы берём на себя.</p></div>
@@ -1029,7 +1096,7 @@
       <div class="lp-tag lp-reveal"><i></i>Для кого <em>· <span data-lp="forCount">3</span> <span data-lp="forWord">группы</span></em></div>
       <h2 class="lp-reveal">Кому подойдёт сервис?</h2>
       <div class="lp-for">
-        <div class="lp-feat lp-reveal" style="--ac:#60a5fa"><h3>Владельцам iPhone</h3><p>Выбор, оплата и установка — прямо с телефона, без компьютера.</p></div>
+        <div class="lp-feat lp-reveal" style="--ac:#60a5fa"><h3>Владельцам iPhone и iPad</h3><p>Выбор, оплата и установка — прямо на устройстве, без компьютера.</p></div>
         <div class="lp-feat lp-reveal" style="--ac:#a78bfa"><h3>Тем, кто ценит время</h3><p>Никаких долгих поисков — нужное приложение находится за пару минут.</p></div>
         <div class="lp-feat lp-reveal" style="--ac:#4ade80"><h3>Тем, кому нужно несколько приложений</h3><p>Чем больше в заказе, тем выгоднее каждое из них.</p></div>
       </div>
@@ -1067,9 +1134,9 @@
           </ul>
         </div>
         <div class="lp-panel lp-promo lp-reveal" data-lp-bulk>
-          <span class="lp-badge">ВЫГОДА</span>
-          <div class="lp-big" style="font-size:clamp(44px,12vw,66px)">−<span data-lp="bulk">40</span><small>₽</small></div>
-          <p style="margin-top:10px">на каждое приложение при покупке от <span data-lp="min">3</span> <span data-lp="minWord">штук</span></p>
+          <div class="tiers-title">Чем больше приложений — тем выгоднее</div>
+          <div class="tiers"><div class="tier"><div class="tier-off">−<span data-lp="bulk">40</span> ₽</div><div class="tier-from">от <span data-lp="min">3</span> приложений</div><div class="tier-price">по <b><span data-lp="tierPrice">250</span> ₽</b> вместо <s><span data-lp="price">290</span> ₽</s></div></div><div class="tier tier-max"><span class="tier-tag">Выгоднее</span><div class="tier-off">−<span data-lp="bulkMax">70</span> ₽</div><div class="tier-from">от <span data-lp="minMax">5</span> приложений</div><div class="tier-price">по <b><span data-lp="tierPriceMax">220</span> ₽</b> вместо <s><span data-lp="price">290</span> ₽</s></div></div></div>
+          <p class="tiers-note">Скидка действует на каждое приложение в корзине</p>
           <ul class="lp-list">
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Скидка считается в корзине автоматически</li>
             <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Промокод суммируется с этой акцией</li>
@@ -1079,6 +1146,7 @@
     </section>
 
     <div class="lp-footer">© <span id="lpYear"></span> AppRestore IOS</div>
+  </div>
 
 </div>
 
@@ -1114,13 +1182,8 @@
 </div>
 
     <div class="bulk-banner" id="bulkBanner">
-        <div class="bulk-banner-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>
-        </div>
-        <div>
-            <div class="bulk-banner-title">Скидка <b>-40 ₽</b> на каждое приложение</div>
-            <div class="bulk-banner-sub">При покупке от <span data-lp="min">3</span> <span data-lp="minAppsWord">приложений</span></div>
-        </div>
+        <div class="tiers-title">Чем больше приложений — тем выгоднее</div>
+        <div class="tiers"><div class="tier"><div class="tier-off">−<span data-lp="bulk">40</span> ₽</div><div class="tier-from">от <span data-lp="min">3</span> приложений</div><div class="tier-price">по <b><span data-lp="tierPrice">250</span> ₽</b> вместо <s><span data-lp="price">290</span> ₽</s></div></div><div class="tier tier-max"><span class="tier-tag">Выгоднее</span><div class="tier-off">−<span data-lp="bulkMax">70</span> ₽</div><div class="tier-from">от <span data-lp="minMax">5</span> приложений</div><div class="tier-price">по <b><span data-lp="tierPriceMax">220</span> ₽</b> вместо <s><span data-lp="price">290</span> ₽</s></div></div></div>
     </div>
     <div class="top-row">
     <div class="apps-info">
@@ -1180,13 +1243,12 @@
         <div class="auth-description" id="cartScreenSubtitle" style="text-align: center; font-size: 12.5px; margin-top: -6px;">Проверьте выбранные приложения перед оформлением заказа</div>
 
         <div class="bulk-progress" id="bulkProgress">
-            <div class="bulk-progress-head">
-                <div class="bulk-progress-title">Скидка на заказ от <span data-lp="min">3</span> <span data-lp="minAppsWord">приложений</span></div>
-                <div class="bulk-progress-status" id="bulkProgressStatus"></div>
+            <div class="bulk-progress-status" id="bulkProgressStatus"></div>
+            <div class="bulk-line">
+                <div class="bulk-line-fill" id="bulkLineFill"></div>
+                <i class="bulk-dot" style="left:60%"></i><i class="bulk-dot" style="left:100%"></i>
             </div>
-            <div class="bulk-progress-segments">
-                <div class="bulk-seg"></div><div class="bulk-seg"></div><div class="bulk-seg"></div>
-            </div>
+            <div class="bulk-marks"><span style="left:60%">−<span data-lp="bulk">40</span> ₽</span><span class="end">−<span data-lp="bulkMax">70</span> ₽</span></div>
         </div>
 
         <button type="button" class="cart-toggle-btn" id="cartToggleListBtn" onclick="toggleCartList()">
@@ -1217,7 +1279,7 @@
                 <span id="cartScreenOldPrice" style="color: var(--muted); text-decoration: line-through; font-weight: 600;">0 ₽</span>
             </div>
             <div class="cart-summary-row" id="cartBulkDiscountRow" style="display: none; color: #4ade80;">
-                <span>Скидка от <span data-lp="min">3</span> <span data-lp="minAppsWord">приложений</span>:</span>
+                <span>Скидка за количество:</span>
                 <span id="cartScreenBulkDiscount">-0 ₽</span>
             </div>
             <div class="cart-summary-row" id="cartPromoRow" style="display: none; color: #4ade80;">
@@ -1228,7 +1290,7 @@
                 <span id="cartFortuneLabel">Колесо фортуны:</span>
                 <span id="cartScreenFortune">-0 ₽</span>
             </div>
-            <div id="cartFortuneNote" style="display: none; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px;">Применяется самая выгодная скидка: колесо фортуны или акция от 3 приложений с промокодом. Колесо действует на все приложения в корзине по обычной цене.</div>
+            <div id="cartFortuneNote" style="display: none; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px;">Применяется самая выгодная скидка: колесо фортуны или скидка за количество с промокодом. Колесо действует на все приложения в корзине по обычной цене.</div>
             <div class="cart-summary-row total">
                 <span>Итого к оплате:</span>
                 <span id="cartScreenTotal">0 ₽</span>
@@ -1471,7 +1533,7 @@
             </div>
             <div class="faq-item">
                 <button type="button" class="faq-q" aria-expanded="false"><span>6. Как работает промокод?</span><svg class="sf-icon faq-chev" viewBox="0 0 24 24"><use href="#i-fwd"/></svg></button>
-                <div class="faq-a"><div class="faq-a-inner"><div class="faq-text">Промокод действует <b>один раз</b> и суммируется только с акцией при покупке <b>от 3 приложений</b>.</div></div></div>
+                <div class="faq-a"><div class="faq-a-inner"><div class="faq-text">Промокод действует <b>один раз</b> и суммируется только со скидкой при покупке <b>от 3 приложений</b> (в том числе от 5).</div></div></div>
             </div>
             <div class="faq-item">
                 <button type="button" class="faq-q" aria-expanded="false"><span>7. Для каких устройств подходит?</span><svg class="sf-icon faq-chev" viewBox="0 0 24 24"><use href="#i-fwd"/></svg></button>
@@ -1876,6 +1938,13 @@ function getOrCreateDeviceId() {
 const BASE_PRICE = 290;       // обычная цена приложения
 const BULK_MIN = 3;           // от скольки приложений действует скидка
 const BULK_PER_ITEM = 40;     // скидка на каждое приложение
+const BULK_MAX_MIN = 5;       // со скольки приложений действует увеличенная скидка
+const BULK_MAX_PER_ITEM = 70; // увеличенная скидка на каждое приложение
+// Скидка на одно приложение в зависимости от их количества в корзине
+function getBulkPerItem(count) {
+    if (count >= BULK_MAX_MIN) return BULK_MAX_PER_ITEM;
+    return count >= BULK_MIN ? BULK_PER_ITEM : 0;
+}
 // ===================== КОЛЕСО ФОРТУНЫ =====================
 // Шансы (сумма = 100). Порядок в массиве = порядок секторов по часовой стрелке от указателя.
 let FORTUNE_PRIZES = [
@@ -1944,7 +2013,7 @@ function getFortuneInfo() {
     // выбираем самое выгодное: колесо или скидка от 3 приложений + промокод (вместе они не складываются)
     let count = 0;
     cartItems.forEach(k => { if (isAppVisible(k)) count++; });
-    const bulk = (bulkDiscountEnabled && count >= BULK_MIN) ? count * BULK_PER_ITEM : 0;
+    const bulk = bulkDiscountEnabled ? count * getBulkPerItem(count) : 0;
     if (!fortune.frozen && amount <= bulk + currentPromoDiscount) return null;
     return { pct: fortune.pct, amount, keys: used };
 }
@@ -2370,7 +2439,7 @@ function getCartBulkDiscount() {
     if (getFortuneInfo()) return 0; // скидка колеса не суммируется со скидкой от 3 приложений
     let visibleCount = 0;
     cartItems.forEach(k => { if (isAppVisible(k)) visibleCount++; });
-    return visibleCount >= BULK_MIN ? visibleCount * BULK_PER_ITEM : 0;
+    return visibleCount * getBulkPerItem(visibleCount);
 }
 
 
@@ -2392,6 +2461,10 @@ function updateLanding() {
     set("price", BASE_PRICE);
     set("bulk", BULK_PER_ITEM);
     set("min", BULK_MIN);
+    set("bulkMax", BULK_MAX_PER_ITEM);
+    set("minMax", BULK_MAX_MIN);
+    set("tierPrice", BASE_PRICE - BULK_PER_ITEM);
+    set("tierPriceMax", BASE_PRICE - BULK_MAX_PER_ITEM);
     set("appsWordGen", lpPluralGen(visible, "приложения", "приложений"));
     set("minWord", lpPluralGen(BULK_MIN, "штуки", "штук"));
     set("minAppsWord", lpPluralGen(BULK_MIN, "приложения", "приложений"));
@@ -2400,10 +2473,11 @@ function updateLanding() {
     set("forCount", forN); set("forWord", lpPlural(forN, "группа", "группы", "групп"));
     set("whyCount", whyN); set("whyWord", lpPlural(whyN, "причина", "причины", "причин"));
     root.querySelectorAll("[data-lp-bulk]").forEach(el => { el.style.display = bulkDiscountEnabled ? "" : "none"; });
+    if (window.tickerKeys) renderIconTicker();
 }
 function updateBulkBanner() {
     const banner = document.getElementById("bulkBanner");
-    if (banner) banner.style.display = bulkDiscountEnabled ? "flex" : "none";
+    if (banner) banner.style.display = bulkDiscountEnabled ? "block" : "none";
     updateLanding();
 }
 
@@ -2418,10 +2492,16 @@ function updateBulkProgress() {
     cartItems.forEach(k => { if (isAppVisible(k)) count++; });
     const statusEl = document.getElementById("bulkProgressStatus");
     const left = BULK_MIN - count;
+    const leftMax = BULK_MAX_MIN - count;
     box.style.display = "flex";
     box.classList.toggle("done", left <= 0);
-    box.querySelectorAll(".bulk-seg").forEach((seg, i) => seg.classList.toggle("on", i < count));
-    if (statusEl) statusEl.textContent = left <= 0 ? "Активна ✓" : "ещё " + left;
+    box.classList.toggle("max", leftMax <= 0);
+    const fill = document.getElementById("bulkLineFill");
+    if (fill) fill.style.width = Math.min(count / BULK_MAX_MIN, 1) * 100 + "%";
+    box.querySelectorAll(".bulk-dot").forEach((d, i) => d.classList.toggle("on", count >= [BULK_MIN, BULK_MAX_MIN][i]));
+        if (statusEl) statusEl.textContent = leftMax <= 0 ? "Скидка −" + BULK_MAX_PER_ITEM + " ₽ на каждое ✓"
+        : left <= 0 ? "−" + BULK_PER_ITEM + " ₽ есть · ещё " + leftMax + " до −" + BULK_MAX_PER_ITEM + " ₽"
+        : "Ещё " + left + " до скидки −" + BULK_PER_ITEM + " ₽ на каждое";
 }
 
 // Есть ли в корзине приложения с ценой из раздела «Акции»
@@ -2874,8 +2954,10 @@ function renderCartScreen() {
     const fortuneAmt = fortuneInfo ? fortuneInfo.amount : 0;
     const anyDiscount = getCartOldTotal() > Math.max(0, rawSum - getCartBulkDiscount() - currentPromoDiscount - fortuneAmt);
 
-    // Скидка от 3 приложений — по 40 ₽ на каждое, показываем её прямо в цене позиции
-    const bulkPerItem = getCartBulkDiscount() > 0 ? BULK_PER_ITEM : 0;
+    // Скидка за количество (от 3 — по 40 ₽, от 5 — по 70 ₽), показываем её прямо в цене позиции
+    let bulkCount = 0;
+    cartItems.forEach(k => { if (isAppVisible(k)) bulkCount++; });
+    const bulkPerItem = getCartBulkDiscount() > 0 ? getBulkPerItem(bulkCount) : 0;
 
     let total = 0, html = "";
     cartItems.forEach(k => {
@@ -4326,16 +4408,41 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 });
 
+var tickerKeys = "";
 function renderIconTicker() {
+    const apps = appsData.filter(a => isAppVisible(a.key));
+    const keys = apps.map(a => a.key).join();
+    if (keys === tickerKeys) return; // не перезапускаем анимацию без изменений
+    tickerKeys = keys;
+    const half = Math.ceil(apps.length / 2);
     const fill = (id, list) => {
         const track = document.getElementById(id);
-        if (!track || !list.length) return;
+        if (!track) return;
         const one = list.map(a => `<img class="ticker-item" src="${a.icon}" alt="" draggable="false" onerror="this.style.opacity='0'">`).join("");
         track.innerHTML = one + one;
+        track.style.animationDuration = Math.max(30, list.length * 3) + "s";
     };
-    fill("tickerTrack1", appsData.slice(0, 12));
-    fill("tickerTrack2", appsData.slice(12, 24));
+    fill("tickerTrack1", apps.slice(0, half));
+    fill("tickerTrack2", apps.slice(half));
 }
+// свёрнутая главная занимает ровно один экран
+function fitLanding() {
+    const hero = document.querySelector("#welcomeApp .lp-hero");
+    if (hero) hero.style.minHeight = (window.innerHeight - parseFloat(getComputedStyle(document.body).paddingTop) - 18) + "px";
+}
+function toggleLpMore() {
+    const more = document.getElementById("lpMore");
+    const open = more.hidden;
+    more.hidden = !open;
+    const btn = document.getElementById("lpMoreBtn");
+    btn.setAttribute("aria-expanded", String(open));
+    // прокручиваться может и body, и окно — двигаем тот, что прокручивает
+    const sc = document.body.scrollHeight > document.body.clientHeight && getComputedStyle(document.body).overflowY !== "visible" ? document.body : window;
+    if (open) sc.scrollBy({ top: btn.getBoundingClientRect().top - 90, behavior: "smooth" });
+    else { document.body.scrollTo({ top: 0 }); window.scrollTo({ top: 0 }); }
+}
+window.addEventListener("resize", fitLanding);
+fitLanding();
 renderIconTicker();
 fortuneInit();
 </script>
