@@ -946,6 +946,29 @@
       #welcomeApp #lpMore .lp-feat, #welcomeApp #lpMore .lp-panel { padding: 12px 14px; border-radius: 14px; }
       #welcomeApp #lpMore .lp-feat h3 { font-size: 13.5px; margin: 0 0 4px; }
       #welcomeApp #lpMore .lp-feat p { font-size: 12px; line-height: 1.3; }
+      /* главная без пустот: свободную высоту забирает карточка */
+      #welcomeApp .lp-hero { justify-content: flex-start; gap: 16px; }
+      #welcomeApp .lp-hero .lp-hero-card { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; }
+      #welcomeApp .lp-hero-card h1 { font-size: clamp(30px, 8.8vw, 38px); margin: 8px 0 6px; }
+      #welcomeApp .lp-hero-card .lp-lead { font-size: 14.5px; line-height: 1.35; margin-bottom: 8px; }
+      #welcomeApp .lp-hero .icon-ticker { gap: 10px; }
+      #welcomeApp .ticker-item { width: clamp(46px, 7dvh, 56px); height: clamp(46px, 7dvh, 56px); margin-right: 10px; border-radius: 15px; }
+      #welcomeApp .lp-btn { min-height: 44px; }
+      @media (max-height: 720px) {
+        #welcomeApp .lp-hero { gap: 12px; }
+        #welcomeApp .lp-btn { min-height: 42px; }
+      }
+      @media (max-height: 640px) {
+        #welcomeApp .lp-hero-card h1 { font-size: 26px; }
+        #welcomeApp .lp-hero-card .lp-lead { font-size: 13px; line-height: 1.35; }
+        #welcomeApp .ticker-item { width: 40px; height: 40px; border-radius: 11px; }
+        #welcomeApp .lp-btn { min-height: 38px; }
+      }
+      .fw-notice { display: flex; flex-direction: column; align-items: stretch; gap: 10px; list-style: none; padding: 12px 14px; margin: 0 0 14px; }
+      .fw-notice li { display: grid; grid-template-columns: 20px 1fr; column-gap: 11px; align-items: center; text-align: left; }
+      .fw-notice svg { width: 20px; height: 20px; fill: none; stroke: #60a5fa; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .fw-notice b { display: block; font-size: 13px; line-height: 1.3; }
+      .fw-notice span { display: block; font-size: 11.5px; line-height: 1.3; }
 </style>
 </head>
 <body>
@@ -996,7 +1019,11 @@
             <div class="fw-hub"><svg class="sf-icon" viewBox="0 0 24 24" style="stroke-width:2.4;"><use href="#i-wheel"/></svg></div>
             <div class="fw-confetti" id="fortuneConfetti"></div>
         </div>
-        <div class="fw-notice"><svg class="sf-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg><span>Выпавшая скидка действует <b>30 минут</b> и только <b>на этом устройстве</b>.</span></div>
+        <ul class="fw-notice">
+          <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><div><b>Действует 30 минут</b><span>Успейте оформить заказ</span></div></li>
+          <li><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><div><b>Только на этом устройстве</b><span>На другое устройство не переносится</span></div></li>
+          <li><svg viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg><div><b>Применится самая выгодная</b><span>С другими акциями не складывается</span></div></li>
+        </ul>
         <div class="fw-info" id="fortuneInfo"></div>
         <div class="fw-msg" id="fortuneMsg"></div>
         <button type="button" class="btn btn-primary" id="fortuneBtn" onclick="fortuneBtnClick()">Крутить колесо</button>
@@ -1177,7 +1204,7 @@
   <div class="fp-kicker" id="fpKicker">Гарантия 100%</div>
   <div class="fp-title" id="fpTitle">Скидка до −80%</div>
   <div class="fp-text" id="fpText">Каждая прокрутка колеса фортуны выигрышная.</div>
-  <div class="fp-rule">Не суммируется с другими акциями: применяется самая выгодная скидка. Действует на все приложения в корзине по обычной цене.</div>
+  <div class="fp-rule">Скидка действует на все приложения по стандартной цене. Не суммируется с другими акциями и предложениями! Применится самая выгодная скидка!</div>
   <button type="button" class="fp-btn" id="fpBtn">Крутить</button>
 </div>
 
@@ -2371,7 +2398,7 @@ function fortuneUpdateUI() {
               + `<div>Следующая прокрутка через <b>${fortuneFmtCooldown(cooldownLeft)}</b></div>`;
         bText = "Выбрать приложение";
     } else if (canSpin) {
-        tText = "Испытайте удачу!"; sText = "Крутите колесо: выигранная скидка действует 30 минут.";
+        tText = "Испытайте удачу!"; sText = "Выпавшая скидка действует на приложения по обычной цене.";
         bText = "Крутить колесо";
     } else {
         tText = "Попытка использована";
