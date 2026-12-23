@@ -832,6 +832,7 @@
       .fp-text { display: none; }
       .fp[data-mode="active"] { cursor: default; }
       .fp[data-mode="active"] .fp-btn { display: none; }
+      .fp[data-mode="wait"] .fp-wheel { animation: none; }
       .fp-rule { grid-area: 3 / 1 / 4 / 4; margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.14); font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.72); }
       .fp-btn { grid-area: 1 / 3 / 3 / 4; padding: 9px 12px; border: 0; border-radius: 11px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; background: #fbbf24; color: #1f1300; }
 
@@ -2362,7 +2363,7 @@ function fortuneUpdateUI() {
       k = "Ваша скидка \u2212" + fortune.pct + "%"; t = fortuneFmtTimer(fortune.expiresAt - now);
       x = "До конца скидки."; b = "";
     } else if (spun && cooldownLeft > 0) {
-      k = "Колесо фортуны"; t = "Попытка использована";
+      k = "Колесо фортуны"; t = fortune.used ? "Попытка использована" : "Попытка сгорела";
       x = "Следующая прокрутка через " + fortuneFmtCooldown(cooldownLeft) + "."; b = "Открыть";
     } else {
       k = "Гарантия 100%"; t = "Скидка до \u2212" + max + "%";
@@ -2401,11 +2402,8 @@ function fortuneUpdateUI() {
         tText = "Испытайте удачу!"; sText = "Выпавшая скидка действует на приложения по обычной цене.";
         bText = "Крутить колесо";
     } else {
-        tText = "Попытка использована";
-        sText = "Следующая прокрутка будет доступна через " + fortuneFmtCooldown(cooldownLeft) + ".";
-        if (fortune.pct) iHtml = fortune.used
-            ? `Скидка <b>\u2212${fortune.pct}%</b> была использована в заказе.`
-            : `Скидка <b>\u2212${fortune.pct}%</b> сгорела: она действует только 30 минут.`;
+        tText = fortune.used || !fortune.pct ? "Попытка использована" : "Попытка сгорела";
+        sText = "Следующая прокрутка через " + fortuneFmtCooldown(cooldownLeft) + ".";
         bText = "Доступно через " + fortuneFmtCooldown(cooldownLeft); bDis = true;
     }
 
