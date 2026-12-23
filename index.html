@@ -2387,19 +2387,19 @@ function fortuneUpdateUI() {
     let tText, sText, iHtml = "", bText, bDis = false;
 
     if (fortune.busy) {
-        tText = "Крутим колесо\u2026"; sText = "Удача уже в пути";
+        tText = "Крутим колесо\u2026"; sText = "Скидка уже в пути";
         bText = "Крутим\u2026"; bDis = true;
     } else if (!fortune.loaded) {
         tText = "Колесо фортуны"; sText = "Выиграйте скидку на приложения";
         bText = fortune.err ? "Нет связи. Повторить" : "Проверяем\u2026"; bDis = !fortune.err;
     } else if (active) {
         tText = "Ваша скидка \u2212" + fortune.pct + "%";
-        sText = "Добавьте приложение по обычной цене в корзину \u2014 скидка применится автоматически.";
+        sText = "Добавьте приложения в корзину \u2014 скидка применится автоматически.";
         iHtml = `<div>Скидка сгорит через</div><div class="fw-timer">${fortuneFmtTimer(fortune.expiresAt - now)}</div>`
               + `<div>Следующая прокрутка через <b>${fortuneFmtCooldown(cooldownLeft)}</b></div>`;
         bText = "Выбрать приложение";
     } else if (canSpin) {
-        tText = "Испытайте удачу!"; sText = "Выпавшая скидка действует на приложения по обычной цене.";
+        tText = "Колесо фортуны"; sText = "Выиграйте скидку на приложения";
         bText = "Крутить колесо";
     } else {
         tText = fortune.used || !fortune.pct ? "Попытка использована" : "Попытка сгорела";
