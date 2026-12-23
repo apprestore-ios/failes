@@ -951,7 +951,7 @@ function renderOrdersList() {
         const hasBulk = disc > 0 && bulkAmount > 0 && disc >= bulkAmount;
         const promoAmount = order.promo_code ? Math.max(0, disc - (hasBulk ? bulkAmount : 0)) : 0;
         const tags = (fortuneDisc > 0 ? `<div class="o-tag">${ic('gift')}Колесо фортуны −${Number(order.fortune_percent) || 0}% (−${fortuneDisc} ₽)</div>` : '')
-      + (hasBulk ? `<div class="o-tag">${ic('tag')}Скидка от 3 приложений −${bulkAmount} ₽</div>` : '')
+      + (hasBulk ? `<div class="o-tag">${ic('tag')}Скидка за количество −${bulkAmount} ₽</div>` : '')
             + (order.promo_code ? `<div class="o-tag">${ic('tag')}Промокод ${order.promo_code}${promoAmount > 0 ? ` −${promoAmount} ₽` : ''}</div>` : '')
             + (!fortuneDisc && !hasBulk && !order.promo_code && disc > 0 ? `<div class="o-tag">${ic('tag')}Скидка −${disc} ₽</div>` : '');
         const linkUrl = order.link_token ? `${CLIENT_SITE_URL}/?${order.link_token}` : "";
@@ -1567,7 +1567,7 @@ async function toggleBulk() {
     if (result === null) { globalData.bulkDiscountEnabled = prev; showToast("Не удалось сохранить настройку скидки"); }
     else {
         try { localStorage.setItem("apprestore_bulk_discount_enabled_cache", String(newState)); } catch(e) {}
-        showToast(newState ? "Скидка от 3 приложений включена" : "Скидка от 3 приложений выключена");
+        showToast(newState ? "Скидка за количество включена" : "Скидка за количество выключена");
     }
     renderSettings();
 }
