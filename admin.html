@@ -168,8 +168,9 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 .sheet h2{margin:8px 0 4px;font-size:20px;font-weight:800}
 .sheet p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.4;font-weight:500}
 .bigic{width:62px;height:62px;border-radius:20px;margin:6px auto 4px;display:flex;align-items:center;justify-content:center;font-size:30px}
-#toast{position:fixed;top:calc(var(--st) + 14px);left:50%;transform:translate(-50%,-120px);z-index:99;background:rgba(17,24,39,.96);color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:650;border:1px solid var(--line);transition:.3s cubic-bezier(.16,1,.3,1);max-width:90%;text-align:center}
-#toast.show{transform:translate(-50%,0)}
+#toast{position:fixed;top:calc(var(--st) + 14px);left:50%;transform:translate(-50%,-120px);z-index:99;background:rgba(17,24,39,.96);color:#fff;padding:11px 16px;border-radius:99px;font-size:14px;font-weight:650;border:1px solid var(--line);transition:transform .3s cubic-bezier(.16,1,.3,1);max-width:90%;text-align:center;width:max-content;max-width:calc(100vw - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.show{transform:translate(-50%,0);animation:toastBlink .5s ease-in-out .3s 3}
+@keyframes toastBlink{50%{opacity:.55;border-color:var(--blue)}}
 .hide{display:none!important}
 .ar{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .ar .ibox{background:rgba(96,165,250,.16);color:var(--blue)}
@@ -299,7 +300,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
 <section class="page" id="page-system">
   <div class="top"><div><h1>Настройки</h1></div></div>
   <div class="card"><div class="row" onclick="toggleSite()"><span class="ibox" style="background:rgba(52,211,153,.18);color:var(--green)"><svg class="ic"><use href="#i-power"/></svg></span><div class="t"><b>Сайт</b><span id="site-state">Работает</span></div><div class="switch" id="sw-site"></div></div></div>
-  <div class="card"><div class="row" onclick="toggleBulk()"><span class="ibox" style="background:rgba(251,191,36,.18);color:var(--amber)"><svg class="ic"><use href="#i-percent"/></svg></span><div class="t"><b>Скидка от 3 приложений</b><span id="bulk-state">Включена</span></div><div class="switch" id="sw-bulk"></div></div></div>
+  <div class="card"><div class="row" onclick="toggleBulk()"><span class="ibox" style="background:rgba(251,191,36,.18);color:var(--amber)"><svg class="ic"><use href="#i-percent"/></svg></span><div class="t"><b>Скидка за количество</b><span id="bulk-state">Включена</span></div><div class="switch" id="sw-bulk"></div></div></div>
 <div class="card">
   <div class="row" onclick="toggleFortune()"><span class="ibox" style="background:rgba(236,72,153,.18);color:#f472b6"><svg class="ic"><use href="#i-gift"/></svg></span><div class="t"><b>Колесо фортуны</b><span id="fw-state">Включено</span></div><div class="switch" id="sw-fortune"></div></div>
   <details class="fw-more">
@@ -719,6 +720,11 @@ function setStatPeriod(p) {
 function showToast(msg) {
     const t = $('toast');
     t.innerText = msg;
+    // длинный текст уменьшаем, чтобы он помещался в одну строку
+    t.style.fontSize = '';
+    for (let size = 14; t.scrollWidth > t.clientWidth && size > 10; ) t.style.fontSize = (size -= 0.5) + 'px';
+    t.classList.remove('show');
+    void t.offsetWidth; // перезапуск мигания
     t.classList.add('show');
     tg.HapticFeedback.notificationOccurred('success');
     clearTimeout(toastTimeout);
@@ -1123,7 +1129,7 @@ async function createPromoCode() {
         icon: 'gift', bg: 'rgba(52,211,153,.18)', color: '#4ade80', title: 'Промокод создан',
         desc: `Скидка ${discount} ₽ · активаций: ${maxUses}` + (expiresAt ? ` · до ${new Date(expiresAt).toLocaleDateString('ru-RU')}` : ''), value: promoText,
         onForward: () => {
-            const text = `🎁 Промокод на скидку ${discount} ₽\n\nКод: ${promoText}\n\n• Работает при любом количестве приложений\n• Суммируется только со скидкой от 3 приложений\n• С другими акциями не работает\n• ${maxUses === 1 ? 'Одноразовый' : 'Активаций: ' + maxUses}${expiresAt ? '\n• Действует до ' + new Date(expiresAt).toLocaleDateString('ru-RU') : ''}\n\nЗаказать со скидкой: ${CLIENT_SITE_URL}`;
+            const text = `🎁 Промокод на скидку ${discount} ₽\n\nКод: ${promoText}\n\n• Работает при любом количестве приложений\n• Суммируется только со скидкой за количество\n• С другими акциями не работает\n• ${maxUses === 1 ? 'Одноразовый' : 'Активаций: ' + maxUses}${expiresAt ? '\n• Действует до ' + new Date(expiresAt).toLocaleDateString('ru-RU') : ''}\n\nЗаказать со скидкой: ${CLIENT_SITE_URL}`;
             shareViaTelegram(text);
         }
     });
@@ -1260,7 +1266,7 @@ async function saveSaleApps(list) {
         headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify({ key: "promo_sale_apps", value: JSON.stringify(list) })
     });
-    if (res === null) { globalData.saleApps = prev; showToast("Не удалось сохранить список акционных приложений"); renderAppsList(); return false; }
+    if (res === null) { globalData.saleApps = prev; showToast("Не удалось сохранить список акций"); renderAppsList(); return false; }
     renderAppsList();
     return true;
 }
