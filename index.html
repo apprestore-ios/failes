@@ -283,39 +283,8 @@
       }
       .ver-chip.hidden { display: none; }
       
-      /* Карточка с несколькими версиями и выпадающий список */
-      #appListContainer .app-grid-card.has-versions { cursor: pointer; }
-      .app-grid-card.has-versions:has(.app-cart-btn.in-cart) { border-color: rgba(34, 197, 94, 0.55); }
-      .app-grid-card.versions-open { border-color: rgba(96, 165, 250, 0.8); }
-      .ver-toggle { display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 2px 8px 2px 9px; border-radius: 99px; border: 1px solid rgba(96,165,250,0.35); background: rgba(59,130,246,0.16); color: #93c5fd; font: inherit; font-size: 11px; font-weight: 700; line-height: 1.3; cursor: pointer; }
-      .ver-toggle svg { width: 11px; height: 11px; transition: transform 0.2s ease; }
-      .versions-open .ver-toggle svg { transform: rotate(180deg); }
-      .ver-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; background: rgba(5,7,12,0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); animation: verFade 0.2s ease; }
-      .ver-sheet { position: relative; width: 100%; max-width: 430px; max-height: 88vh; max-height: 88dvh; display: flex; flex-direction: column; padding: 10px 16px max(18px, env(safe-area-inset-bottom)); border-radius: 32px 32px 0 0; border: 1px solid rgba(255,255,255,0.14); border-bottom: none; background: radial-gradient(120% 55% at 50% 0%, #1e3660 0%, rgba(30,54,96,0) 70%), #0e131e; box-shadow: 0 -16px 48px rgba(0,0,0,0.5); animation: verUp 0.28s cubic-bezier(0.2,0.8,0.2,1); transition: transform 0.2s ease; }
-      .ver-head { flex-shrink: 0; text-align: center; touch-action: none; }
-      .ver-grip { width: 40px; height: 4px; margin: 0 auto 12px; border-radius: 99px; background: rgba(148,163,184,0.45); }
-      .ver-head img { display: block; width: 76px; height: 76px; margin: 0 auto 10px; border-radius: 22px; object-fit: cover; border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 10px 34px rgba(59,130,246,0.45); }
-      .ver-title { font-size: 21px; font-weight: 800; color: var(--text); line-height: 1.2; }
-      .ver-hint { margin: 6px 0 14px; font-size: 13px; font-weight: 600; color: var(--muted); }
-      .ver-close { position: absolute; top: 18px; right: 16px; width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; background: rgba(148,163,184,0.16); color: #cbd5e1; font-size: 22px; line-height: 1; cursor: pointer; }
-      .ver-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
-      .ver-row { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); background: rgba(148,163,184,0.09); cursor: pointer; text-align: left; transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease; }
-      .ver-row:active { transform: scale(0.98); }
-      .ver-row.in-cart { background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.5); }
-      .ver-row img { width: 50px; height: 50px; border-radius: 14px; object-fit: cover; border: 1px solid rgba(255,255,255,0.15); flex-shrink: 0; }
-      .ver-row-info { flex: 1; min-width: 0; }
-      .ver-row-name { display: flex; align-items: center; flex-wrap: wrap; row-gap: 2px; font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.25; }
-      .ver-row-ios { margin-top: 3px; font-size: 12px; color: var(--muted); }
-      .ver-row-price { flex-shrink: 0; font-size: 14.5px; font-weight: 800; color: #4ade80; white-space: nowrap; text-align: right; }
-      .ver-done { flex-shrink: 0; width: 100%; margin-top: 14px; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; font: inherit; font-size: 14px; font-weight: 800; box-shadow: 0 10px 28px rgba(37,99,235,0.4); cursor: pointer; }
-      body.ver-lock { overflow: hidden; }
-      @keyframes verFade { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes verUp { from { transform: translateY(100%); } to { transform: none; } }
-      @media (prefers-reduced-motion: reduce) { .ver-overlay, .ver-sheet { animation: none; } .ver-toggle svg, .ver-sheet, .ver-row { transition: none; } }
-
       /* Каталог: вертикальные карточки (пропорции как на фото) и круглая кнопка «+» */
-      #appListContainer .app-grid-card, #singleTokenAppContainer .app-grid-card { border-radius: 28px; padding: 12px 10px 10px; align-items: center; gap: 6px; min-height: 204px; }
-      #singleTokenAppContainer .app-grid-card { aspect-ratio: 525 / 564; min-height: 0; }
+      #appListContainer .app-grid-card, #singleTokenAppContainer .app-grid-card { border-radius: 28px; padding: 12px 10px 10px; align-items: center; gap: 6px; aspect-ratio: 525 / 564; min-height: 0; }
       #appListContainer .app-grid-icon, #singleTokenAppContainer .app-grid-icon { width: 64px; height: 64px; }
       #appListContainer .app-grid-name, #appListContainer .app-grid-subname, #singleTokenAppContainer .app-grid-name, #singleTokenAppContainer .app-grid-subname { text-align: center; }
       .app-grid-bottom { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 4px 4px 4px 6px; border-radius: 99px; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.14); }
@@ -1255,7 +1224,7 @@
     </div>
     <div class="app-search-wrap">
         <span class="search-icon"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-search"/></svg></span>
-        <input type="text" id="appSearchInput" class="app-search" placeholder="Найти приложение..." autocomplete="off" oninput="closeVersionsMenu(); filterApps()">
+        <input type="text" id="appSearchInput" class="app-search" placeholder="Найти приложение..." autocomplete="off" oninput="filterApps()">
         <button type="button" id="searchClear" class="search-clear" onclick="clearAppSearch()"><svg class="sf-icon" viewBox="0 0 24 24"><use href="#i-clear"/></svg></button>
         <button type="button" id="filterBtn" class="filter-btn" onclick="toggleCatMenu(event)" aria-label="Категории" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
@@ -2732,226 +2701,51 @@ function startTokenCountdown(expiresAtTimestamp) {
     tokenCountdownInterval = setInterval(updateTimer, 1000);
 }
 
-// ============ Группы версий одного приложения ============
-const VER_PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-let openVersionsId = null;
-
-function splitAppName(name) {
-    const i = name.indexOf(" (");
-    return (i !== -1 && name.endsWith(")")) ? [name.substring(0, i), name.substring(i + 2, name.length - 1)] : [name, ""];
-}
-
-// id группы — ключ первой версии в списке
-function getAppGroups() {
-    const map = new Map();
-    appsData.forEach(app => {
-        const title = splitAppName(app.name)[0];
-        if (!map.has(title)) map.set(title, { id: app.key, title, apps: [] });
-        map.get(title).apps.push(app);
-    });
-    return Array.from(map.values());
-}
-
-// Видимые версии, LATEST — сверху (остальной порядок сохраняется)
-function getGroupVersions(group) {
-    return group.apps.filter(a => isAppVisible(a.key))
-        .sort((a, b) => Number(isAppLatest(b.key)) - Number(isAppLatest(a.key)));
-}
-
-// Иконка на главной: от оригинала, если он есть
-function getGroupIcon(group) {
-    return (group.apps.find(a => splitAppName(a.name)[1] === "Оригинал") || group.apps[0]).icon;
-}
-
-function priceMarkup(p) {
-    const now = `<span class="new-price-bold">${p} ₽</span>`;
-    return p < BASE_PRICE ? `<span class="diagonal-strike">${BASE_PRICE}</span> ${now}` : now;
-}
-
-function minIos(apps) {
-    const num = a => parseFloat(a.ios.replace(/[^0-9.]/g, "")) || 0;
-    return apps.reduce((m, a) => num(a) < num(m) ? a : m).ios;
-}
-
-function versionsWord(n) {
-    const d = n % 10, h = n % 100;
-    if (d === 1 && h !== 11) return n + " версия";
-    if (d >= 2 && d <= 4 && (h < 12 || h > 14)) return n + " версии";
-    return n + " версий";
-}
-
-function setHtml(el, html) {
-    if (el && el._html !== html) { el.innerHTML = html; el._html = html; }
-}
-
-function updateGroupCard(group) {
-    const card = document.getElementById("groupCard_" + group.id);
-    if (!card) return;
-    const list = getGroupVersions(group);
-    card.classList.toggle("app-unavailable", list.length === 0);
-    if (!list.length) return;
-
-    const multi = list.length > 1;
-    const inCart = list.filter(a => cartItems.has(a.key)).length;
-    card.classList.toggle("has-versions", multi);
-
-    const sub = splitAppName(list[0].name)[1];
-    setHtml(card.querySelector(".group-sub"), multi
-        ? `<button type="button" class="ver-toggle" aria-expanded="${openVersionsId === group.id}">${versionsWord(list.length)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`
-        : (sub ? `<div class="app-grid-subname">${sub}</div>` : ""));
-    setHtml(card.querySelector(".group-ios"), minIos(list));
-    card.querySelector(".ver-chip").classList.toggle("hidden", !list.some(a => isAppLatest(a.key)));
-    card.querySelector(".app-new-badge").classList.toggle("visible", list.some(a => isAppNew(a.key)));
-
-    const prices = list.map(a => getAppPrice(a.key));
-    const low = Math.min(...prices);
-    setHtml(card.querySelector(".app-price-tag"), low === Math.max(...prices)
-        ? priceMarkup(low)
-        : `<span class="new-price-bold">от ${low} ₽</span>`);
-    card.querySelector(".app-sale-badge").classList.toggle("visible", low < BASE_PRICE);
-
-    const btn = card.querySelector(".app-cart-btn");
-    btn.classList.toggle("in-cart", inCart > 0);
-    btn.setAttribute("aria-label", multi ? "Выбрать версию" : (inCart ? "Убрать из корзины" : "В корзину"));
-    setHtml(btn, inCart ? `<span style="font-size: ${inCart > 1 ? 14 : 18}px; font-weight: 800;">✓${inCart > 1 ? inCart : ""}</span>` : VER_PLUS);
-}
-
-function updateGroupCards() {
-    getAppGroups().forEach(updateGroupCard);
-    renderVersionsMenu();
-}
-
-function closeVersionsMenu() {
-    openVersionsId = null;
-    document.getElementById("verMenu")?.remove();
-    document.body.classList.remove("ver-lock");
-    document.querySelectorAll(".versions-open").forEach(c => {
-        c.classList.remove("versions-open");
-        c.querySelector(".ver-toggle")?.setAttribute("aria-expanded", "false");
-    });
-}
-
-function renderVersionsMenu() {
-    if (!openVersionsId) return;
-    const group = getAppGroups().find(g => g.id === openVersionsId);
-    const card = document.getElementById("groupCard_" + openVersionsId);
-    const list = group ? getGroupVersions(group) : [];
-    if (!card || list.length < 2 || card.style.display === "none") { closeVersionsMenu(); return; }
-
-    let menu = document.getElementById("verMenu");
-    if (!menu) menu = createVersionsSheet(group);
-    setHtml(menu.querySelector(".ver-list"), list.map(a => {
-        const on = cartItems.has(a.key);
-        return `<div class="ver-row ${on ? "in-cart" : ""}" data-key="${a.key}">
-            <img src="${a.icon}" alt="">
-            <div class="ver-row-info">
-                <div class="ver-row-name">${splitAppName(a.name)[1] || group.title}${isAppLatest(a.key) ? '<span class="ver-chip">LATEST</span>' : ''}</div>
-                <div class="ver-row-ios">${a.ios}</div>
-            </div>
-            <div class="ver-row-price">${priceMarkup(getAppPrice(a.key))}</div>
-            <button type="button" class="app-cart-btn ${on ? "in-cart" : ""}" aria-label="${on ? "Убрать из корзины" : "В корзину"}">${on ? '<span style="font-size: 18px; font-weight: 800;">✓</span>' : VER_PLUS}</button>
-        </div>`;
-    }).join(""));
-}
-
-// Панель выбора версии, выезжающая снизу
-function createVersionsSheet(group) {
-    const menu = document.createElement("div");
-    menu.id = "verMenu";
-    menu.className = "ver-overlay";
-    menu.innerHTML = `<div class="ver-sheet" role="dialog" aria-modal="true" aria-label="${group.title}: выберите версию">
-        <div class="ver-head">
-            <div class="ver-grip"></div>
-            <img src="${getGroupIcon(group)}" alt="">
-            <div class="ver-title">${group.title}</div>
-            <div class="ver-hint">Выберите версию</div>
-        </div>
-        <button type="button" class="ver-close" aria-label="Закрыть">×</button>
-        <div class="ver-list"></div>
-        <button type="button" class="ver-done">Готово</button>
-    </div>`;
-    document.body.appendChild(menu);
-    document.body.classList.add("ver-lock");
-
-    // смахивание вниз за верхнюю часть закрывает панель
-    const sheet = menu.firstElementChild, head = menu.querySelector(".ver-head");
-    let startY = null, dy = 0;
-    head.addEventListener("touchstart", e => { startY = e.touches[0].clientY; dy = 0; }, { passive: true });
-    head.addEventListener("touchmove", e => {
-        if (startY === null) return;
-        dy = Math.max(0, e.touches[0].clientY - startY);
-        sheet.style.transform = "translateY(" + dy + "px)";
-    }, { passive: true });
-    const end = () => {
-        startY = null;
-        if (dy > 80) closeVersionsMenu();
-        else sheet.style.transform = "";
-    };
-    head.addEventListener("touchend", end);
-    head.addEventListener("touchcancel", end);
-    return menu;
-}
-
-function onGroupCardClick(id) {
-    const group = getAppGroups().find(g => g.id === id);
-    const list = group ? getGroupVersions(group) : [];
-    if (list.length < 2) return;
-    const wasOpen = openVersionsId === id;
-    closeVersionsMenu();
-    if (wasOpen) return;
-    openVersionsId = id;
-    const card = document.getElementById("groupCard_" + id);
-    card.classList.add("versions-open");
-    card.querySelector(".ver-toggle")?.setAttribute("aria-expanded", "true");
-    renderVersionsMenu();
-}
-
-document.addEventListener("click", e => {
-    const row = e.target.closest(".ver-row");
-    if (row) { toggleCart(row.dataset.key); return; }
-    if (e.target.closest("#verMenu")) {
-        if (e.target.id === "verMenu" || e.target.closest(".ver-close, .ver-done")) closeVersionsMenu();
-        return;
-    }
-    const card = e.target.closest("#appListContainer .app-grid-card");
-    if (!card) { closeVersionsMenu(); return; }
-    const group = getAppGroups().find(g => "groupCard_" + g.id === card.id);
-    const list = getGroupVersions(group);
-    if (list.length > 1) onGroupCardClick(group.id);
-    else {
-        closeVersionsMenu();
-        const btn = e.target.closest(".app-cart-btn");
-        if (btn && list.length) toggleCart(list[0].key, btn);
-    }
-});
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeVersionsMenu(); });
-
 function generateAppsGrid() {
     const container = document.getElementById("appListContainer");
     if (!container) return;
-    const groups = getAppGroups();
-    container.innerHTML = groups.map(g => {
-        const search = g.apps.map(a => splitAppName(a.name)[1] + " " + a.key.replace(/_/g, " ")).join(" ");
-        return `
-        <div class="app-grid-card" id="groupCard_${g.id}" data-key="${g.id}" data-category="${g.apps[0].category}" data-search="${search}">
-            <span class="app-sale-badge">SALE</span>
-            <span class="app-new-badge">NEW</span>
+    let html = "";
+    appsData.forEach(app => {
+        const price = getAppPrice(app.key);
+        const isInCart = cartItems.has(app.key);
+        const isVisible = isAppVisible(app.key);
+        const isNew = isAppNew(app.key);
+        
+        let mainName = app.name, subName = "";
+        let bracketIdx = app.name.indexOf(" (");
+        if (bracketIdx !== -1 && app.name.endsWith(")")) {
+            mainName = app.name.substring(0, bracketIdx);
+            subName = app.name.substring(bracketIdx + 2, app.name.length - 1);
+        }
+        
+        let priceHtml = `<span class="new-price-bold">${price} ₽</span>`;
+        if (price < BASE_PRICE) {
+            priceHtml = `<span class="diagonal-strike">${BASE_PRICE}</span> <span class="new-price-bold">${price} ₽</span>`;
+        }
+        
+        html += `
+        <div class="app-grid-card ${isVisible ? '' : 'app-unavailable'}" id="appCard_${app.key}" data-key="${app.key}" data-category="${app.category}">
+            <span class="app-sale-badge ${price < BASE_PRICE ? 'visible' : ''}" id="gridSale_${app.key}">SALE</span>
+            <span class="app-new-badge ${isNew ? 'visible' : ''}" id="gridNew_${app.key}">NEW</span>
             <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; flex: 1; min-width: 0;">
-                <img loading="lazy" src="${getGroupIcon(g)}" class="app-grid-icon" alt="${g.title}">
+                <img loading="lazy" src="${app.icon}" class="app-grid-icon" alt="${app.name}">
                 <div style="display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; width: 100%; min-width: 0;">
-                    <div class="app-grid-name">${g.title}</div>
-                    <div class="group-sub" style="width: 100%;"></div>
-                    <div class="app-grid-version"><span class="group-ios"></span><span class="ver-chip hidden">LATEST</span></div>
+                    <div class="app-grid-name">${mainName}</div>
+                    ${subName ? '<div class="app-grid-subname">' + subName + '</div>' : ''}
+                    <div class="app-grid-version">${app.ios}<span class="ver-chip ${isAppLatest(app.key) ? '' : 'hidden'}" id="gridLatest_${app.key}">LATEST</span></div>
                 </div>
             </div>
             <div class="app-grid-bottom">
-                <div class="app-price-tag" style="margin-top: 0;"></div>
-                <button type="button" class="app-cart-btn"></button>
+                <div class="app-price-tag" id="gridPrice_${app.key}" style="margin-top: 0;">${priceHtml}</div>
+                <button type="button" class="app-cart-btn ${isInCart ? 'in-cart' : ''}" id="gridBtn_${app.key}" onclick="toggleCart('${app.key}', this)">
+                    ${isInCart 
+                        ? '<span style="font-size: 18px; font-weight: 800;">✓</span>' 
+                        : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'}
+                </button>
             </div>
         </div>`;
-    }).join("");
-    openVersionsId = null;
-    updateGroupCards();
+    });
+    container.innerHTML = html;
     filterApps();
 }
 
@@ -3276,7 +3070,6 @@ function renderCartScreen() {
 
 function updateCartUI() {
     updateBulkBanner();
-    updateGroupCards();
     appsData.forEach(app => {
         const card = document.getElementById("appCard_" + app.key);
         const btn = document.getElementById("gridBtn_" + app.key);
@@ -4109,7 +3902,6 @@ function installFromToken(key, appUrl) {
 }
 
 function setCategory(cat, btn) {
-    closeVersionsMenu();
     currentCategory = cat;
     document.querySelectorAll(".cat-item").forEach(o => o.classList.toggle("active", o.dataset.cat === cat));
     document.getElementById("filterBtn")?.classList.toggle("has-filter", cat !== "all");
@@ -4295,7 +4087,7 @@ function editDistance(a, b, max) {
 function buildSearchIndex(card) {
     const key = card.getAttribute("data-key") || "";
     const nameText = (card.querySelector(".app-grid-name")?.textContent || "") + " " +
-                     (card.querySelector(".app-grid-subname")?.textContent || "") + " " + (card.dataset.search || key.replace(/_/g, " "));
+                     (card.querySelector(".app-grid-subname")?.textContent || "") + " " + key.replace(/_/g, " ");
     const nameWords = Array.from(new Set(searchTokens(nameText)));
     const nameCompact = searchCompact(nameText);
     const aliasSet = new Set();
@@ -4399,7 +4191,7 @@ function filterApps() {
     const inCategory = card => {
         const cat = card.getAttribute("data-category");
         const key = card.getAttribute("data-key");
-        if (card.classList.contains("app-unavailable")) return false;
+        if (!isAppVisible(key)) return false;
         if (currentCategory === "all") return true;
         return cat === currentCategory;
     };
@@ -4423,8 +4215,6 @@ function filterApps() {
         card.style.order = rawQuery && show ? String(100 - Math.round(scores[i] * 10)) : "";
         if (show) count++;
     });
-
-    renderVersionsMenu();
 
     const emptyEl = document.getElementById("searchEmpty");
     if (emptyEl) {
