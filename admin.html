@@ -357,6 +357,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
                         "apikey": SUPABASE_KEY,
                         "Authorization": `Bearer ${SUPABASE_KEY}`,
                         "Content-Type": "application/json",
+                        "x-telegram-init": (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || "",
                         ...(options.headers || {})
                     }
                 });
@@ -421,7 +422,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
           { key: "sovkombank_sinoptik", name: "Совкомбанк (Синоптик+)", category: "banks", url: "/manifests/sovkombank_sinoptik.plist", icon: L_BASE + "sinoptik.png", ios: "iOS 17.0+" },
           { key: "avito_patrolkit", name: "Авито (PatrolKit)", category: "other", url: "/manifests/avito_patrolkit.plist", icon: L_BASE + "avito_patrolkit.png", ios: "iOS 16.0+" },
           { key: "tbank_spotluna", name: "Т-Банк (Spotluna)", category: "banks", url: "/manifests/tbank_spotluna.plist", icon: L_BASE + "tbank.png", ios: "iOS 16.0+" },
-          { key: "tinvest", name: "Т-Инвестиции (EatsRate)", category: "investmens", url: "/manifests/tinvest.plist", icon: L_BASE + "tinvest.png", ios: "iOS 16.0+" },
+          { key: "tinvest", name: "Т-Инвестиции (EatsRate)", category: "investments", url: "/manifests/tinvest.plist", icon: L_BASE + "tinvest.png", ios: "iOS 16.0+" },
           { key: "sberinvest2", name: "СберИнвестиции (Горизонт)", category: "investments", url: "/manifests/sberinvest2.plist", icon: L_BASE + "sberinvest2.png", ios: "iOS 16.0+" },
           { key: "lenta_original", name: "Лента", category: "other", url: "/manifests/lenta_original.plist", icon: L_BASE + "lenta.png", ios: "iOS 14.4+" },
           { key: "renesans", name: "Ренессанс Банк (Оригинал)", category: "banks", url: "/manifests/renesans.plist", icon: L_BASE + "renesans.png", ios: "iOS 15.0+" },
@@ -440,7 +441,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
           { key: "ubrir_rubli", name: "УБРиР (РУбли)", category: "banks", url: "/manifests/ubrir_rubli.plist", icon: L_BASE + "ubrir_rybli.png", ios: "iOS 15.0+" },
           { key: "sberkids", name: "СберKids (SpeakaBoo)", category: "banks", url: "/manifests/sberkids.plist", icon: L_BASE + "sberkids.png", ios: "iOS 15.0+" },
           { key: "lenta_bystro", name: "Лента (Быстро Продукты)", category: "other", url: "/manifests/lenta_bystro.plist", icon: L_BASE + "lenta_bistropodukti.png", ios: "iOS 16.0+" },
-          { key: "avito_anero", name: "Авито (Anero)", category: "other", url: "/manifests/avito_anero.png", icon: L_BASE + "avito_anero.png", ios: "iOS 16.0+" },
+          { key: "avito_anero", name: "Авито (Anero)", category: "other", url: "/manifests/avito_anero.plist", icon: L_BASE + "avito_anero.png", ios: "iOS 16.0+" },
           { key: "craftersy", name: "Т-Банк (Craftersy)", category: "banks", url: "/manifests/craftersy.plist", icon: L_BASE + "tbank_craftersy.png", ios: "iOS 16.0+" },
           { key: "scbnotes", name: "СовкомБанк (SCB Notes)", category: "banks", url: "/manifests/scbnotes.plist", icon: L_BASE + "scbnotes.png", ios: "iOS 17.0+" },
           { key: "akbarsbank_vseychteno", name: "АК Барс (Всё Учтено)", category: "banks", url: "/manifests/akbarsbank_vseychteno.plist", icon: L_BASE + "akbarsbank_vseychteno.png", ios: "iOS 15.0+" },

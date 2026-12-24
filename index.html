@@ -2726,7 +2726,7 @@ async function applyPromoCode() {
     msgEl.style.color = "var(--muted)";
     msgEl.textContent = "Проверка...";
 
-    const res = await sbFetch(`promo_codes?code=eq.${code}&select=*`);
+    const res = await sbFetch("rpc/check_promo", { method: "POST", body: JSON.stringify({ p_code: code }) });
     if (res && Array.isArray(res) && res.length > 0) {
         const promo = res[0];
         const blockReason = promoBlockReason(promo);
@@ -3086,13 +3086,13 @@ async function confirmOrderPaid() {
 
     try {
         let orderRow = null;
-        const existing = await sbFetch(`orders?order_number=eq.${encodeURIComponent(currentOrderNumber)}&select=*`);
+        const existing = await sbFetch("rpc/find_order", { method: "POST", body: JSON.stringify({ p_number: currentOrderNumber, p_device: getOrCreateDeviceId() }) });
 
         // Перед созданием заказа ещё раз проверяем, что промокод не успели использовать
         const sameOrderHasPromo = !!currentPromoCode && Array.isArray(existing) && existing.length > 0 && existing[0].promo_code === currentPromoCode;
         if (currentPromoCode) {
             if (!sameOrderHasPromo) {
-                const chk = await sbFetch(`promo_codes?code=eq.${encodeURIComponent(currentPromoCode)}&select=*`);
+                const chk = await sbFetch("rpc/check_promo", { method: "POST", body: JSON.stringify({ p_code: currentPromoCode }) });
                 const chkReason = Array.isArray(chk) && chk.length > 0 ? promoBlockReason(chk[0]) : null;
                 if (chkReason) {
                     currentPromoCode = null;
@@ -3110,56 +3110,23 @@ async function confirmOrderPaid() {
             }
         }
 
-        if (Array.isArray(existing) && existing.length > 0) {
-            orderRow = existing[0];
-            await sbFetch(`orders?id=eq.${orderRow.id}`, {
-                method: "PATCH",
-                body: JSON.stringify({
-                    status: "pending",
-                    total_price: finalTotal,
-                    promo_code: currentPromoCode || orderRow.promo_code || null,
-                    discount: totalOrderDiscount,
-                    app_keys: appKeysArr.length > 0 ? appKeysArr : orderRow.app_keys,
-                    app_names: appNamesArr.length > 0 ? appNamesArr : orderRow.app_names,
-                    updated_at: new Date().toISOString()
-                })
-            });
-        } else {
-            const inserted = await sbFetch("orders", {
-                method: "POST",
-                headers: { "Prefer": "return=representation" },
-                body: JSON.stringify({
-                    order_number: currentOrderNumber,
-                    app_keys: appKeysArr,
-                    app_names: appNamesArr,
-                    total_price: finalTotal,
-                    promo_code: currentPromoCode || null,
-                    discount: totalOrderDiscount,
-                    status: "pending",
-                    device_id: deviceId
-                })
-            });
-            if (Array.isArray(inserted) && inserted.length > 0) orderRow = inserted[0];
-        }
+const prev = Array.isArray(existing) && existing.length > 0 ? existing[0] : null;
+const saved = await sbFetch("rpc/save_order", { method: "POST", body: JSON.stringify({ p_device: getOrCreateDeviceId(), p: {
+order_number: currentOrderNumber,
+app_keys: appKeysArr.length > 0 || !prev ? appKeysArr : prev.app_keys,
+app_names: appNamesArr.length > 0 || !prev ? appNamesArr : prev.app_names,
+total_price: finalTotal,
+promo_code: currentPromoCode || (prev && prev.promo_code) || null,
+discount: totalOrderDiscount,
+fortune_percent: fortuneInfo ? fortuneInfo.pct : 0,
+fortune_discount: fortuneAmount
+} }) });
+if (Array.isArray(saved) && saved.length > 0) orderRow = saved[0];
 
-        if (orderRow && orderRow.id) {
-            activeOrderId = orderRow.id;
-  // отдельным запросом: если колонок ещё нет в базе, заказ всё равно оформится
-  await sbFetch(`orders?id=eq.${orderRow.id}`, {
-    method: "PATCH",
-    body: JSON.stringify({ fortune_percent: fortuneInfo ? fortuneInfo.pct : 0, fortune_discount: fortuneAmount })
-  });
+if (orderRow && orderRow.id) {
+activeOrderId = orderRow.id;
 
-            // Заказ создан — только теперь сжигаем промокод
-            // (если этот же заказ уже содержал промокод — повторно активацию не списываем)
-            if (currentPromoCode && !sameOrderHasPromo) {
-                await sbFetch("rpc/use_promo", {
-                    method: "POST",
-                    body: JSON.stringify({ p_code: currentPromoCode })
-                });
-            }
-            
-            if (!myLocalOrders.some(o => o.id === orderRow.id)) {
+if (!myLocalOrders.some(o => o.id === orderRow.id)) {
                 myLocalOrders.unshift({ id: orderRow.id, order_number: currentOrderNumber });
                 saveMyLocalOrders();
             }
@@ -3210,7 +3177,7 @@ function startOrderStatusPolling(orderId) {
     if (orderPollingInterval) clearInterval(orderPollingInterval);
 
     async function checkStatus() {
-        const res = await sbFetch(`orders?id=eq.${orderId}&select=*`);
+        const res = await sbFetch("rpc/get_orders", { method: "POST", body: JSON.stringify({ p_device: getOrCreateDeviceId(), p_ids: [String(orderId)] }) });
         if (!Array.isArray(res) || res.length === 0) return;
         const order = res[0];
 
@@ -3323,14 +3290,14 @@ async function renderMyOrdersList() {
     container.innerHTML = '<div style="text-align:center; padding: 10px; color: var(--muted); font-size: 12px;">Загрузка данных...</div>';
 
     // 1-й запрос: все заказы сразу
-    const ordersRes = await sbFetch(`orders?id=in.(${toInFilter(myLocalOrders.map(o => o.id))})&select=*`);
+    const ordersRes = await sbFetch("rpc/get_orders", { method: "POST", body: JSON.stringify({ p_device: getOrCreateDeviceId(), p_ids: myLocalOrders.map(o => String(o.id)) }) });
     const orders = Array.isArray(ordersRes) ? ordersRes : [];
     const ordersById = new Map(orders.map(o => [String(o.id), o]));
 
     // 2-й запрос: статусы всех ссылок сразу
     const tokens = orders.filter(o => o.status === "approved" && o.link_token).map(o => o.link_token);
     const linksRes = tokens.length > 0
-        ? await sbFetch(`app_links?token=in.(${toInFilter(tokens)})&select=token,is_used,activated_at`)
+        ? await sbFetch("rpc/link_status", { method: "POST", body: JSON.stringify({ p_tokens: tokens.map(String) }) })
         : [];
     const linksByToken = new Map((Array.isArray(linksRes) ? linksRes : []).map(l => [l.token, l]));
 
@@ -3520,7 +3487,7 @@ function setTokenOrderNum(num) {
 async function loadTokenOrderNumber(token, knownNum) {
     if (knownNum) { setTokenOrderNum(knownNum); return; }
     try {
-        const res = await sbFetch(`orders?link_token=eq.${encodeURIComponent(token)}&select=order_number`);
+        const res = await sbFetch("rpc/order_number_by_link", { method: "POST", body: JSON.stringify({ p_token: String(token) }) });
         if (Array.isArray(res) && res.length > 0 && res[0].order_number) setTokenOrderNum(res[0].order_number);
     } catch (e) {}
 }
@@ -4166,7 +4133,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         let isValidToken = false, sessionTtlMinutes = 15, sessionExpiresAt = 0, sessionAppKeys = [], sessionOrderNum = "";
 
         try {
-            const linkRes = await sbFetch(`app_links?token=eq.${token}&select=*`);
+            const linkRes = await sbFetch("rpc/open_link", { method: "POST", body: JSON.stringify({ p_token: String(token), p_device: currentDevice }) });
             if (Array.isArray(linkRes) && linkRes.length > 0) {
                 const row = linkRes[0];
                 const ttlMins = Number(row.ttl_minutes) || 15;
@@ -4182,10 +4149,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 let activatedAt = Number(row.activated_at) || 0;
                 if (!row.is_used || !activatedAt) {
                     activatedAt = now;
-                    await sbFetch(`app_links?token=eq.${token}`, {
-                        method: "PATCH",
-                        body: JSON.stringify({ is_used: true, activated_at: activatedAt, device_id: currentDevice })
-                    });
+                    
                 }
 
                 const expiresAt = activatedAt + ttlMs;
@@ -4222,7 +4186,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (activeOrderId) {
-        const checkRes = await sbFetch(`orders?id=eq.${activeOrderId}&select=*`);
+        const checkRes = await sbFetch("rpc/get_orders", { method: "POST", body: JSON.stringify({ p_device: getOrCreateDeviceId(), p_ids: [String(activeOrderId)] }) });
         if (Array.isArray(checkRes) && checkRes.length > 0) {
             const activeOrder = checkRes[0];
             if (activeOrder.status === "pending") {
