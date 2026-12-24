@@ -1,6 +1,40 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head><style data-hera-map-attribution>.leaflet-control-attribution .leaflet-attribution-flag,.leaflet-control-attribution a[href="https://leafletjs.com"] svg,.leaflet-control-attribution a[href="https://leafletjs.com/"] svg{display:none!important}</style>
+<head><style data-hera-map-attribution>.leaflet-control-attribution .leaflet-attribution-flag,.leaflet-control-attribution a[href="https://leafletjs.com"] svg,.leaflet-control-attribution a[href="https://leafletjs.com/"] svg{display:none!important}
+/* ===== AppRestore · New Year festive layer ===== */
+:root{--ny-red:#e85b66;--ny-gold:#f4ce78;--ny-green:#65c99a;--ny-ice:#b9e8ff}
+body{padding-top:calc(max(12px, env(safe-area-inset-top)) + 116px)}
+.newyear-greeting{position:fixed;z-index:95;top:calc(max(58px, env(safe-area-inset-top) + 52px));left:50%;transform:translateX(-50%);width:calc(100% - 34px);max-width:390px;min-height:39px;padding:8px 13px;border-radius:15px;border:1px solid rgba(244,206,120,.28);background:linear-gradient(110deg,rgba(116,35,49,.72),rgba(23,66,58,.72));box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);display:flex;align-items:center;justify-content:center;gap:8px;color:#fff3d3;font-size:11.5px;font-weight:700;letter-spacing:.1px;text-align:center}
+.newyear-greeting .ny-spark{color:var(--ny-gold);font-size:14px;line-height:1}
+.nav-brand{position:relative}
+.nav-brand:after{content:"";position:absolute;left:49px;right:0;bottom:-5px;height:7px;pointer-events:none;background:radial-gradient(circle at 5% 50%,#f5d27d 0 2px,transparent 2.7px),radial-gradient(circle at 23% 50%,#e86b75 0 2px,transparent 2.7px),radial-gradient(circle at 42% 50%,#7bd7b0 0 2px,transparent 2.7px),radial-gradient(circle at 61% 50%,#a8dfff 0 2px,transparent 2.7px),radial-gradient(circle at 80% 50%,#f5d27d 0 2px,transparent 2.7px),radial-gradient(circle at 98% 50%,#e86b75 0 2px,transparent 2.7px);filter:drop-shadow(0 0 4px rgba(244,206,120,.45))}
+.nav-brand:before{content:"";position:absolute;z-index:3;left:2px;top:-10px;width:27px;height:17px;background:linear-gradient(145deg,#fff 0 17%,#e94e5b 19% 75%,#b92d43 100%);border-radius:15px 15px 4px 4px;transform:rotate(-23deg);box-shadow:0 2px 5px #0008;pointer-events:none}
+.nav-brand .nav-logo{position:relative}
+.nav-brand .nav-logo:after{content:""}
+.nav-title{position:relative}
+.nav-title:after{content:"✦  ✧  ✦";position:absolute;left:0;right:0;bottom:-10px;text-align:center;font-size:7px;letter-spacing:4px;color:#e9c879;-webkit-text-fill-color:#e9c879;opacity:.95;white-space:nowrap}
+/* Festive evergreen details, without changing the existing layout */
+.lp-hero-card,.auth-box,.info-box,.lp-feat,.catalog-header,.tier,.app-grid-card,.cart-item-row,.order-card,.story-card,.menu-sheet,.fw-content{position:relative;overflow:hidden}
+.lp-hero-card:after{content:"";position:absolute;top:0;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,#e9c879,#e86b75,#75d5ad,#a8dfff,transparent);opacity:.9}
+.lp-hero-top{position:relative}
+.lp-hero-top:after{content:"🎄";position:absolute;right:4px;top:-3px;font-size:25px;filter:drop-shadow(0 3px 6px #0008);transform:rotate(7deg)}
+.app-grid-card{border-color:rgba(191,224,211,.2);background:linear-gradient(150deg,rgba(27,56,52,.44),rgba(30,41,59,.48) 48%,rgba(73,37,48,.28));box-shadow:0 12px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08)}
+.app-grid-card:before{content:"";position:absolute;left:10px;right:10px;top:5px;height:5px;pointer-events:none;opacity:.8;background:radial-gradient(circle at 4% 50%,#f3d27c 0 1.7px,transparent 2.4px),radial-gradient(circle at 22% 50%,#e96b75 0 1.7px,transparent 2.4px),radial-gradient(circle at 40% 50%,#78d7ae 0 1.7px,transparent 2.4px),radial-gradient(circle at 58% 50%,#a8dfff 0 1.7px,transparent 2.4px),radial-gradient(circle at 76% 50%,#f3d27c 0 1.7px,transparent 2.4px),radial-gradient(circle at 96% 50%,#e96b75 0 1.7px,transparent 2.4px)}
+.app-grid-card:after{content:"✦";position:absolute;right:9px;top:12px;color:rgba(244,206,120,.7);font-size:9px;pointer-events:none}
+.app-grid-card:has(.app-cart-btn.in-cart){border-color:rgba(101,201,154,.6);background:linear-gradient(150deg,rgba(25,82,61,.48),rgba(30,41,59,.5))}
+.catalog-header{border-color:rgba(244,206,120,.24);background:linear-gradient(100deg,rgba(91,48,42,.3),rgba(29,74,61,.3))}
+.catalog-header:after{content:"✦  ❄  ✦";position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:rgba(244,206,120,.65);letter-spacing:3px;pointer-events:none}
+.auth-box,.info-box,.lp-feat,.tier,.cart-item-row{border-color:rgba(202,220,208,.2)}
+.auth-box:before,.lp-feat:before,.tier:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(244,206,120,.55),rgba(101,201,154,.4),transparent);pointer-events:none}
+.btn-primary,.lp-btn-main{background-image:linear-gradient(110deg,rgba(255,255,255,.15),transparent 45%),linear-gradient(115deg,#a83d4c,#9b6239 52%,#28785f)!important;border-color:rgba(255,230,184,.36)!important;box-shadow:0 8px 22px rgba(107,43,48,.25),inset 0 1px 0 rgba(255,255,255,.2)!important}
+.cart-fab-btn{border-color:rgba(244,206,120,.38);background:linear-gradient(115deg,rgba(100,46,49,.5),rgba(20,66,58,.5)),rgba(17,24,39,.36)}
+.menu-sheet{border-color:rgba(244,206,120,.22)}
+#fortuneModal .fw-panel,#fortuneModal .fw-modal-card{border-color:rgba(244,206,120,.28)}
+#nyFireworks{position:fixed;inset:0;width:100%;height:100%;z-index:999;pointer-events:none;opacity:1;transition:opacity .8s ease}
+@media(prefers-reduced-motion:reduce){#nyFireworks{display:none!important}*{scroll-behavior:auto!important}}
+@media(max-width:380px){.newyear-greeting{font-size:10.5px;padding:7px 9px}.nav-brand:after{left:46px}}
+
+</style>
     <title>AppRestore IOS</title>
     <meta name="format-detection" content="telephone=no">
     <meta charset="UTF-8">
@@ -928,6 +962,8 @@
         </button>
     </div>
 </header>
+<div class="newyear-greeting" role="note"><span class="ny-spark">✦</span><span>С Новым годом! Пусть всё задуманное сбывается 🎄</span><span class="ny-spark">✦</span></div>
+<canvas id="nyFireworks" aria-hidden="true"></canvas>
 
 <div class="menu-modal" id="burgerMenuModal" onclick="toggleBurgerMenu()">
     <div class="menu-sheet" onclick="event.stopPropagation()">
@@ -4279,6 +4315,22 @@ window.addEventListener("resize", fitLanding);
 fitLanding();
 renderIconTicker();
 fortuneInit();
+
+// Новогодний салют при первом открытии сайта: работает на главной и в каталоге.
+(function launchNewYearFireworks(){
+  const canvas=document.getElementById('nyFireworks');
+  if(!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx=canvas.getContext('2d'); if(!ctx) return;
+  let w=0,h=0,raf=0,started=Date.now(),particles=[];
+  const palette=['#f7d98b','#f18b91','#8be0b8','#a9ddff','#e9b7ff','#ffffff'];
+  function resize(){const d=Math.min(window.devicePixelRatio||1,2);w=canvas.width=Math.floor(innerWidth*d);h=canvas.height=Math.floor(innerHeight*d);canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.setTransform(d,0,0,d,0,0);w=innerWidth;h=innerHeight;}
+  function burst(x,y){const color=palette[Math.floor(Math.random()*palette.length)],n=34+Math.floor(Math.random()*22);for(let i=0;i<n;i++){const a=Math.PI*2*i/n,spd=1.1+Math.random()*3.2;particles.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:48+Math.random()*28,max:76,color,r:1+Math.random()*1.5});}}
+  function frame(){ctx.clearRect(0,0,w,h);const elapsed=Date.now()-started;if(elapsed<3600 && Math.random()<.075)burst(w*(.15+Math.random()*.7),h*(.13+Math.random()*.38));
+    particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
+    ctx.globalAlpha=1;if(elapsed<4400 || particles.length){raf=requestAnimationFrame(frame);}else{canvas.style.opacity='0';setTimeout(()=>canvas.remove(),850);}}
+  resize();window.addEventListener('resize',resize,{passive:true});
+  burst(w*.28,h*.25);burst(w*.72,h*.22);setTimeout(()=>burst(w*.5,h*.34),420);raf=requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
