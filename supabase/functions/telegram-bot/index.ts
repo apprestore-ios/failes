@@ -5,7 +5,8 @@ const ADMIN_CHAT_ID = Deno.env.get('ADMIN_CHAT_ID') || Deno.env.get('TELEGRAM_AD
 
 // Подключение к Supabase (используются встроенные переменные окружения Edge Functions или твои данные проекта)
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || "https://gwypxcdnefxlhwvtkvkc.supabase.co"
-const SUPABASE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_ANON_KEY') || "sb_publishable_x-5_3tc8EOyJDb06MH5XWg_bsGu1qfg"
+const SUPABASE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+const WEBHOOK_SECRET = Deno.env.get('WEBHOOK_SECRET')
 const CLIENT_SITE_URL = "https://apprestore-ios.ru"
 
 const corsHeaders = {
@@ -67,9 +68,22 @@ serve(async (req) => {
 
     const body = await req.json()
 
+    // Команды и кнопки принимаются только от Telegram и только от администратора
+    if (body.message || body.callback_query) {
+      if (!WEBHOOK_SECRET || req.headers.get('x-telegram-bot-api-secret-token') !== WEBHOOK_SECRET) {
+        return new Response('Forbidden', { status: 403 })
+      }
+      const fromId = (body.callback_query || body.message).from?.id
+      if (String(fromId) !== String(ADMIN_CHAT_ID)) return new Response('OK', { status: 200 })
+    }
+
     // 1. Уведомление об активации разовой ссылки
     if (body.action === 'notify_activation') {
       const { token, app_keys, device_name, device_model } = body
+      const links = await sbFetch(`app_links?token=eq.${encodeURIComponent(String(token))}&select=token`)
+      if (!Array.isArray(links) || links.length === 0) {
+        return new Response(JSON.stringify({ success: false }), { status: 404, headers: corsHeaders })
+      }
       const appsList = Array.isArray(app_keys) ? app_keys.join(', ') : (app_keys || 'Не указаны')
 
       const ekbTime = new Date().toLocaleTimeString("ru-RU", { timeZone: "Asia/Yekaterinburg", hour: '2-digit', minute: '2-digit' });
@@ -121,7 +135,13 @@ serve(async (req) => {
 
     // 2. Уведомление о новом заказе после нажатия «Я оплатил» на сайте
     if (body.action === 'notify_new_order') {
-      const { order_id, order_number, app_names, total_price, promo_code, discount, promo_discount, bulk_discount } = body
+      const { order_id, promo_discount, bulk_discount } = body
+      // Номер, приложения и сумма берутся из базы, а не из запроса
+      const found = await sbFetch(`orders?id=eq.${encodeURIComponent(String(order_id))}&status=eq.pending&select=*`)
+      if (!Array.isArray(found) || found.length === 0) {
+        return new Response(JSON.stringify({ success: false }), { status: 404, headers: corsHeaders })
+      }
+      const { order_number, app_names, total_price, promo_code, discount } = found[0]
       const appsList = Array.isArray(app_names) && app_names.length > 0
         ? app_names.map((n: string) => `• ${n}`).join('\n')
         : 'Не указаны'
