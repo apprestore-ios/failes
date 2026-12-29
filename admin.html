@@ -257,7 +257,10 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <div class="top"><div><h1>Каталог</h1></div></div>
   <div class="seg" id="apps-seg"><button class="active" onclick="setAppsMode('prices',this)">Цены</button><button onclick="setAppsMode('vis',this)">Видимость</button><button onclick="setAppsMode('promo',this)">Акции</button></div>
   <div class="sbox"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="apps-search" class="field" placeholder="Поиск приложения..." oninput="renderAppsList()"></div>
-  <button class="btn small" id="btn-all-prices" style="margin-bottom:10px" onclick="openAllPrices()"><svg class="ic"><use href="#i-tag"/></svg>Изменить все цены</button>
+  <div class="row" id="all-prices-row" style="gap:8px;margin-bottom:10px">
+    <button class="btn small" onclick="openAllPrices()"><svg class="ic"><use href="#i-tag"/></svg>Изменить все</button>
+    <button class="btn ghost small" onclick="resetAllPrices()"><svg class="ic"><use href="#i-x"/></svg>Сбросить цены</button>
+  </div>
   <div id="mass-panel" class="card hide">
     <div class="sale-head">
       <div class="sale-count"><span class="sale-b">SALE</span><span>В акции: <b id="sale-count">0</b></span></div>
@@ -726,7 +729,7 @@ function closeSheets(hide = true) {
 tg.BackButton.onClick(() => closeSheets());
 
 function setSeg(id, btn) { document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('active', b === btn)); }
-function setAppsMode(m, btn) { appsMode = m; setSeg('apps-seg', btn); $('mass-panel').classList.toggle('hide', m !== 'promo'); $('btn-all-prices').classList.toggle('hide', m !== 'prices'); renderAppsList(); }
+function setAppsMode(m, btn) { appsMode = m; setSeg('apps-seg', btn); $('mass-panel').classList.toggle('hide', m !== 'promo'); $('all-prices-row').classList.toggle('hide', m !== 'prices'); renderAppsList(); }
 function setToolMode(m) {
     toolMode = m;
     document.querySelectorAll('#tools-seg button').forEach((b, i) => b.classList.toggle('active', (i === 0) === (m === 'link')));
@@ -1326,10 +1329,21 @@ function openAllPrices() {
     focusAtEnd($('all-price-input'));
 }
 
-async function saveAllPrices() {
+const BASE_PRICE = 290;
+
+function saveAllPrices() {
     const price = parseInt($('all-price-input').value, 10);
     if (isNaN(price) || price < 0) { showToast('Введите цену'); tg.HapticFeedback.notificationOccurred('error'); return; }
     if (!confirm('Установить цену ' + price + ' ₽ для всех приложений (' + appsData.length + ')?')) return;
+    setAllPrices(price, 'Все цены изменены');
+}
+
+function resetAllPrices() {
+    if (!confirm('Вернуть базовую цену ' + BASE_PRICE + ' ₽ всем приложениям (' + appsData.length + ')?')) return;
+    setAllPrices(BASE_PRICE, 'Цены сброшены');
+}
+
+async function setAllPrices(price, okMsg) {
     const keys = appsData.map(a => a.key);
     closeSheets();
     try {
@@ -1342,7 +1356,7 @@ async function saveAllPrices() {
         keys.forEach(key => { globalData.state.prices[key] = String(price); });
         try { localStorage.setItem("apprestore_prices_cache", JSON.stringify(globalData.state.prices)); } catch(e) {}
         renderAppsList();
-        showToast('Все цены изменены');
+        showToast(okMsg);
         // Цена задана вручную — это обычная цена, пометки акций снимаются
         if ((globalData.saleApps || []).length) await saveSaleApps([]);
     } catch (e) { showToast("Ошибка сети"); }
