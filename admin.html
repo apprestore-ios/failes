@@ -1334,12 +1334,10 @@ const BASE_PRICE = 290;
 function saveAllPrices() {
     const price = parseInt($('all-price-input').value, 10);
     if (isNaN(price) || price < 0) { showToast('Введите цену'); tg.HapticFeedback.notificationOccurred('error'); return; }
-    if (!confirm('Установить цену ' + price + ' ₽ для всех приложений (' + appsData.length + ')?')) return;
     setAllPrices(price, 'Все цены изменены');
 }
 
 function resetAllPrices() {
-    if (!confirm('Вернуть базовую цену ' + BASE_PRICE + ' ₽ всем приложениям (' + appsData.length + ')?')) return;
     setAllPrices(BASE_PRICE, 'Цены сброшены');
 }
 
