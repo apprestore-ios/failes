@@ -257,6 +257,7 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <div class="top"><div><h1>Каталог</h1></div></div>
   <div class="seg" id="apps-seg"><button class="active" onclick="setAppsMode('prices',this)">Цены</button><button onclick="setAppsMode('vis',this)">Видимость</button><button onclick="setAppsMode('promo',this)">Акции</button></div>
   <div class="sbox"><svg class="ic"><use href="#i-search"/></svg><input type="search" id="apps-search" class="field" placeholder="Поиск приложения..." oninput="renderAppsList()"></div>
+  <button class="btn small" id="btn-all-prices" style="margin-bottom:10px" onclick="openAllPrices()"><svg class="ic"><use href="#i-tag"/></svg>Изменить все цены</button>
   <div id="mass-panel" class="card hide">
     <div class="sale-head">
       <div class="sale-count"><span class="sale-b">SALE</span><span>В акции: <b id="sale-count">0</b></span></div>
@@ -327,6 +328,12 @@ h1{margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.6px}
   <h2 id="detail-price-name"></h2><p>Стоимость установки в рублях</p>
   <input type="tel" inputmode="numeric" id="detail-price-input" class="field" placeholder="Цена" style="font-size:20px;font-weight:800;text-align:center">
   <button class="btn" id="btn-save-price"><svg class="ic"><use href="#i-check"/></svg>Сохранить цену</button>
+</div></div>
+<div class="sheet-wrap" id="sheet-all-prices" onclick="if(event.target===this)closeSheets()"><div class="sheet">
+  <div class="grab"></div>
+  <h2>Все цены</h2><p>Новая цена в рублях для всех приложений</p>
+  <input type="tel" inputmode="numeric" id="all-price-input" class="field" placeholder="Цена" style="font-size:20px;font-weight:800;text-align:center">
+  <button class="btn" id="btn-save-all-prices" onclick="saveAllPrices()"><svg class="ic"><use href="#i-check"/></svg>Изменить все цены</button>
 </div></div>
 <div class="sheet-wrap" id="sheet-apps" onclick="if(event.target===this)closeSheets()"><div class="sheet tall">
   <div class="grab"></div>
@@ -719,7 +726,7 @@ function closeSheets(hide = true) {
 tg.BackButton.onClick(() => closeSheets());
 
 function setSeg(id, btn) { document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('active', b === btn)); }
-function setAppsMode(m, btn) { appsMode = m; setSeg('apps-seg', btn); $('mass-panel').classList.toggle('hide', m !== 'promo'); renderAppsList(); }
+function setAppsMode(m, btn) { appsMode = m; setSeg('apps-seg', btn); $('mass-panel').classList.toggle('hide', m !== 'promo'); $('btn-all-prices').classList.toggle('hide', m !== 'prices'); renderAppsList(); }
 function setToolMode(m) {
     toolMode = m;
     document.querySelectorAll('#tools-seg button').forEach((b, i) => b.classList.toggle('active', (i === 0) === (m === 'link')));
@@ -1304,6 +1311,43 @@ async function applyPromo() {
     await savePricesBulk(updates, "Цены успешно обновлены!");
 }
 
+// Фокус на поле цены, курсор всегда в конце
+function focusAtEnd(input) {
+    const toEnd = () => { const n = input.value.length; input.setSelectionRange(n, n); };
+    input.onfocus = input.onclick = () => setTimeout(toEnd, 0);
+    input.focus();
+    toEnd();
+    setTimeout(toEnd, 50);
+}
+
+function openAllPrices() {
+    $('all-price-input').value = '';
+    openSheet('sheet-all-prices');
+    focusAtEnd($('all-price-input'));
+}
+
+async function saveAllPrices() {
+    const price = parseInt($('all-price-input').value, 10);
+    if (isNaN(price) || price < 0) { showToast('Введите цену'); tg.HapticFeedback.notificationOccurred('error'); return; }
+    if (!confirm('Установить цену ' + price + ' ₽ для всех приложений (' + appsData.length + ')?')) return;
+    const keys = appsData.map(a => a.key);
+    closeSheets();
+    try {
+        const res = await sbFetch("app_prices?on_conflict=app_key", {
+            method: "POST",
+            headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+            body: JSON.stringify(keys.map(key => ({ app_key: key, price })))
+        });
+        if (res === null) { showToast("Ошибка при обновлении цен в БД"); return; }
+        keys.forEach(key => { globalData.state.prices[key] = String(price); });
+        try { localStorage.setItem("apprestore_prices_cache", JSON.stringify(globalData.state.prices)); } catch(e) {}
+        renderAppsList();
+        showToast('Все цены изменены');
+        // Цена задана вручную — это обычная цена, пометки акций снимаются
+        if ((globalData.saleApps || []).length) await saveSaleApps([]);
+    } catch (e) { showToast("Ошибка сети"); }
+}
+
 function openPriceDetail(key) {
     const app = appsData.find(a => a.key === key);
     $('detail-price-name').innerText = app.name;
@@ -1329,6 +1373,7 @@ function openPriceDetail(key) {
         });
     };
     openSheet('sheet-price');
+    focusAtEnd(priceInput);
 }
 
 function toggleNewBadge(key, event) {
